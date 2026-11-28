@@ -42,10 +42,21 @@ LLM_ARGS: dict[str, Any] = json.loads(os.environ.get("BENCH_LLM_ARGS") or "{}")
 LEDGER = os.environ.get("BENCH_USAGE_LEDGER")
 MAX_USD = float(os.environ.get("BENCH_MAX_USD") or 0)
 PRICES = {
-    "support-agent": (float(os.environ.get("BENCH_PRICE_IN") or 0), float(os.environ.get("BENCH_PRICE_OUT") or 0)),
+    "support-agent": (
+        float(os.environ.get("BENCH_PRICE_IN") or 0),
+        float(os.environ.get("BENCH_PRICE_OUT") or 0),
+    ),
     "user-simulator": (
-        float(os.environ.get("BENCH_USER_PRICE_IN") or os.environ.get("BENCH_PRICE_IN") or 0),
-        float(os.environ.get("BENCH_USER_PRICE_OUT") or os.environ.get("BENCH_PRICE_OUT") or 0),
+        float(
+            os.environ.get("BENCH_USER_PRICE_IN")
+            or os.environ.get("BENCH_PRICE_IN")
+            or 0
+        ),
+        float(
+            os.environ.get("BENCH_USER_PRICE_OUT")
+            or os.environ.get("BENCH_PRICE_OUT")
+            or 0
+        ),
     ),
 }
 
@@ -64,18 +75,29 @@ def spent_usd() -> float:
 
 def _check_budget() -> None:
     if MAX_USD and spent_usd() >= MAX_USD:
-        raise BudgetExceeded(f"spending cap of ${MAX_USD:.2f} reached (ledger {LEDGER})")
+        raise BudgetExceeded(
+            f"spending cap of ${MAX_USD:.2f} reached (ledger {LEDGER})"
+        )
 
 
 def _charge(role: str, usage: Any) -> None:
     if not LEDGER:
         return
     usage = usage or {}
-    prompt, completion = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
+    prompt, completion = (
+        int(usage.get("prompt_tokens") or 0),
+        int(usage.get("completion_tokens") or 0),
+    )
     price_in, price_out = PRICES[role]
     usd = (prompt * price_in + completion * price_out) / 1_000_000
     with open(LEDGER, "a", encoding="utf-8") as ledger:
-        ledger.write(json.dumps({"role": role, "prompt": prompt, "completion": completion, "usd": usd}) + "\n")
+        ledger.write(
+            json.dumps(
+                {"role": role, "prompt": prompt, "completion": completion, "usd": usd}
+            )
+            + "\n"
+        )
+
 
 # Retail tools that change the database.
 WRITE_TOOLS = (
@@ -99,7 +121,9 @@ def _scripted(path: str) -> Any:
 
     script = json.loads(open(path, encoding="utf-8").read())
 
-    def generate(model: str, messages: list[Any], tools: Any = None, **kwargs: Any) -> Any:
+    def generate(
+        model: str, messages: list[Any], tools: Any = None, **kwargs: Any
+    ) -> Any:
         role = _ROLES.get(str(kwargs.get("call_name")), "support-agent")
         # Stateless, like a real model: the reply is chosen by how many replies this
         # role has already given in the conversation it is sent (its own earlier
@@ -116,7 +140,10 @@ def _scripted(path: str) -> Any:
         ]
         usage = reply.get("usage") or {"prompt_tokens": 1000, "completion_tokens": 100}
         return AssistantMessage(
-            role="assistant", content=reply.get("content"), tool_calls=calls or None, usage=usage
+            role="assistant",
+            content=reply.get("content"),
+            tool_calls=calls or None,
+            usage=usage,
         )
 
     return generate
@@ -147,7 +174,9 @@ def generate(model: str, messages: list[Any], tools: Any = None, **kwargs: Any) 
 
     def tokens(reply: Any) -> int | None:
         usage = getattr(reply, "usage", None) or {}
-        total = int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)
+        total = int(usage.get("prompt_tokens") or 0) + int(
+            usage.get("completion_tokens") or 0
+        )
         return total or None
 
     key = {
@@ -177,7 +206,9 @@ class Session:
     user: Any
     user_state: Any
     flaky_writes: int = 0  # writes still to time out after they commit (bug B1)
-    flaky_lookups: int = 0  # order lookups still to fail upstream, before running (bug B11)
+    flaky_lookups: int = (
+        0  # order lookups still to fail upstream, before running (bug B11)
+    )
     writes: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -213,9 +244,15 @@ class Session:
                     raise TimeoutError("payment gateway timed out")
             return str(self.env.to_json_str(result))
 
-        return str(call_through(
-            call, kind=SpanKind.TOOL, name=name, tool_name=name, input={"arguments": arguments},
-        ))
+        return str(
+            call_through(
+                call,
+                kind=SpanKind.TOOL,
+                name=name,
+                tool_name=name,
+                input={"arguments": arguments},
+            )
+        )
 
     def db_matches_gold(self) -> bool:
         """Whether the database ends as tau2's gold actions leave it (the live check)."""
@@ -230,9 +267,14 @@ class Session:
 
 def start(task_id: str) -> Session:
     task = next(t for t in get_tasks("base") if t.id == task_id)
-    user = UserSimulator(llm=USER_MODEL, instructions=str(task.user_scenario), llm_args=dict(LLM_ARGS))
+    user = UserSimulator(
+        llm=USER_MODEL, instructions=str(task.user_scenario), llm_args=dict(LLM_ARGS)
+    )
     session = Session(
-        task_id=task_id, env=get_environment(), task=task, user=user,
+        task_id=task_id,
+        env=get_environment(),
+        task=task,
+        user=user,
         user_state=user.get_init_state(),
         flaky_writes=int(os.environ.get("BENCH_FLAKY_WRITES", "0")),
         flaky_lookups=int(os.environ.get("BENCH_FLAKY_LOOKUPS", "0")),
@@ -246,5 +288,6 @@ def system_message(text: str) -> SystemMessage:
 
 def model(messages: list[Any], tools: list[Any]) -> Any:
     """The support agent's model call."""
-    return llm_utils.generate(MODEL, messages, tools=tools, call_name="support_agent", **LLM_ARGS)
-
+    return llm_utils.generate(
+        MODEL, messages, tools=tools, call_name="support_agent", **LLM_ARGS
+    )

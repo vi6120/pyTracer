@@ -119,6 +119,17 @@
 
 ### Fixed
 
+- **A failure the agent recovered from could decide a run's fingerprint.** The
+  fingerprint keyed on the latest-started failed span, so when an agent retried a
+  timeout or worked around an upstream error and then failed for another reason,
+  two branches that failed differently (a `NameError` and a `ValueError`, say) got
+  the same fingerprint, and `reproduce` called the second `still_failing` instead
+  of `diverged`. It now keys on the error that ended the run: at each level, the
+  call that started last, while it failed. Found by the scripted mutation benchmark
+  (all 22 of its 2,640 wrong verdicts); never an unsafe verdict. Fingerprints of
+  runs with no handled error are unchanged; a run with one can get a new
+  fingerprint, so `pytracer issues sync` may open a new issue for it once.
+
 - **`pytracer reproduce` quoted the collection path into its shell command.** The
   runner builds one shell command (it chains steps with `&&`, and `--install` takes a
   shell command), and pasted `--collection` into it unquoted, so a path with a space

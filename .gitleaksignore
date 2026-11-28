@@ -1,0 +1,11 @@
+# Findings gitleaks reports that are not secrets, each by its exact fingerprint
+# (commit:file:rule:line), so nothing else is exempted.
+#
+# The v2 GPT-5.2 benchmark recordings: the "key" in each pytracer.http entry is the
+# first 16 hex characters of a SHA-256 of the request's method, URL and body
+# (pytracer_sdk/http.py, used to spot duplicate requests), not a credential.
+bffafd13f1fab327224862e84fd7d54d85808f7a:benchmarks/verdicts/results/v2-gpt-5.2/B2/trace.jsonl:generic-api-key:4
+914372566c4a18cc14910d7e359780fa39bea9b2:benchmarks/verdicts/results/v2-gpt-5.2/B8/trace.jsonl:generic-api-key:8
+914372566c4a18cc14910d7e359780fa39bea9b2:benchmarks/verdicts/results/v2-gpt-5.2/B8/trace.jsonl:generic-api-key:17
+958b22d8ae680ea66ecb79baec6263224e9f33a1:benchmarks/verdicts/results/v2-gpt-5.2/B5/trace.jsonl:generic-api-key:12
+958b22d8ae680ea66ecb79baec6263224e9f33a1:benchmarks/verdicts/results/v2-gpt-5.2/B5/trace.jsonl:generic-api-key:16

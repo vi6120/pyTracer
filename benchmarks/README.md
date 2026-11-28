@@ -5,6 +5,7 @@
 | [`verdicts/`](verdicts/README.md) | When pyTracer says a branch fixed a bug, is it right? (seeded bugs on tau2-bench) |
 | [`overhead/`](#sdk-overhead) | How much time does the SDK add to an agent run? |
 | [`storage/`](#trace-storage) | What does a trace cost to keep, and how much of it repeats? |
+| [`replay_vs_live/`](#replay-versus-live) | What does one check of a branch cost, replayed versus run live? |
 | [`determinism/`](#determinism) | How often does a live test change its answer, and does a replay ever? |
 | [`mutation/`](#scripted-mutation-benchmark) | Are pyTracer's verdicts right on many mechanical bugs, not just 15 hand-written ones? |
 | this page | How much can one ingestion gateway take? (k6 + Prometheus) |
@@ -63,6 +64,22 @@ because every model call resends the policy and the conversation so far. That
 repetition compresses very well: zstd makes traces 16x smaller (gzip 13.5x, xz 18x),
 while storing each repeated value once saves only about 3x (2.9x within a run, 3.6x
 across runs), most of which compression already captures.
+
+## Replay versus live
+
+`replay_vs_live/replay_vs_live.py` reads a finished seeded-bug run and compares one
+live run of a scenario with one `pytracer reproduce` of a branch in each setting,
+from the run's own JSON (no model calls). On the v2 GPT-5.2 run (28 November 2026,
+`replay_vs_live/results/summary.md`): a live run took 32.8 s and 44,590 tokens at the
+median (480 runs); a strict replay took 5.5 s and calls no model, 5.9x faster.
+Fallback and cut-point are as fast until a branch leaves its recording, then run that
+part live; partial runs the model live for both the baseline and the branch, so it
+takes about two live runs. The run had no token ledger, so the tokens of the settings
+that call the model are not measured.
+
+```bash
+python benchmarks/replay_vs_live/replay_vs_live.py --results benchmarks/verdicts/results/v2-gpt-5.2
+```
 
 ## Determinism
 

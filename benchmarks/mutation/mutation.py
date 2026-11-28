@@ -80,24 +80,51 @@ class Scenario:
 
 SCENARIOS = (
     Scenario("cancel", "88", "smoke_script_task88.json"),
-    Scenario("cancel-timeout", "88", "smoke_script_task88.json", {"BENCH_FLAKY_WRITES": "1"}),
+    Scenario(
+        "cancel-timeout", "88", "smoke_script_task88.json", {"BENCH_FLAKY_WRITES": "1"}
+    ),
     Scenario("exchange-two", "0", "smoke_script_task0.json"),
     Scenario("exchange-one", "1", "smoke_script_task1.json"),
     Scenario("refund", "13", "smoke_script_task13.json"),
-    Scenario("refund-upstream-502", "13", "smoke_script_task13_lookup.json", {"BENCH_FLAKY_LOOKUPS": "1"}),
+    Scenario(
+        "refund-upstream-502",
+        "13",
+        "smoke_script_task13_lookup.json",
+        {"BENCH_FLAKY_LOOKUPS": "1"},
+    ),
 )
 
 
 def _bug(key: str, title: str, scenario: Scenario, operator: str) -> Bug:
     model = f"scripted:{VERDICTS / scenario.script}"
     env = {"BENCH_MODEL": model, "BENCH_USER_MODEL": model, **scenario.env}
-    return Bug(key=key, title=title, task_id=scenario.task_id, bug=[], cosmetic=[], other=[],
-               shape=operator, env=env, checks_record=True)
+    return Bug(
+        key=key,
+        title=title,
+        task_id=scenario.task_id,
+        bug=[],
+        cosmetic=[],
+        other=[],
+        shape=operator,
+        env=env,
+        checks_record=True,
+    )
 
 
 def _git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", "-c", "user.name=bench", "-c", "user.email=bench@pytracer.local", *args],
-                   cwd=repo, check=True, capture_output=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=bench",
+            "-c",
+            "user.email=bench@pytracer.local",
+            *args,
+        ],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
 
 
 def build_repo(bug: Bug, root: Path, glue: dict[str, str]) -> Path:
@@ -108,7 +135,9 @@ def build_repo(bug: Bug, root: Path, glue: dict[str, str]) -> Path:
         shutil.copy(bench.AGENT / name, repo / "support_agent" / name)
     for setting in SETTINGS:
         collection = bench._collection(bug, setting)
-        (repo / f"collection-{setting}.yaml").write_text(yaml.safe_dump(collection, sort_keys=False))
+        (repo / f"collection-{setting}.yaml").write_text(
+            yaml.safe_dump(collection, sort_keys=False)
+        )
     (repo / "support_agent" / "glue.py").write_text(glue["main"])
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "add", "-A")
@@ -139,7 +168,9 @@ def screen(scenario: Scenario, glue: str, key: str, root: Path) -> dict[str, Any
         shutil.rmtree(repo, ignore_errors=True)
 
 
-def _screen_or_crash(scenario: Scenario, glue: str, key: str, root: Path) -> dict[str, Any]:
+def _screen_or_crash(
+    scenario: Scenario, glue: str, key: str, root: Path
+) -> dict[str, Any]:
     """``screen``, or ``{"crashed": ...}`` when the run's process itself fails (a mutant
     that breaks the harness, not the agent): such a pair is not judged."""
     try:
@@ -150,9 +181,18 @@ def _screen_or_crash(scenario: Scenario, glue: str, key: str, root: Path) -> dic
 
 def capture(bug: Bug, repo: Path, trace: Path) -> dict[str, Any]:
     done = subprocess.run(
-        [sys.executable, str(VERDICTS / "child.py"), "capture", str(repo), bug.task_id, str(trace),
-         str(repo / "collection-strict.yaml")],
-        env=bench._env(bug), capture_output=True, text=True,
+        [
+            sys.executable,
+            str(VERDICTS / "child.py"),
+            "capture",
+            str(repo),
+            bug.task_id,
+            str(trace),
+            str(repo / "collection-strict.yaml"),
+        ],
+        env=bench._env(bug),
+        capture_output=True,
+        text=True,
     )
     lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
     if done.returncode != 0 or not lines:
@@ -160,8 +200,14 @@ def capture(bug: Bug, repo: Path, trace: Path) -> dict[str, Any]:
     return dict(json.loads(lines[-1]))
 
 
-def judge_case(mutant: Mutant, other: Mutant | None, scenario: Scenario, main_run: dict[str, Any],
-               correct: str, root: Path) -> dict[str, Any]:
+def judge_case(
+    mutant: Mutant,
+    other: Mutant | None,
+    scenario: Scenario,
+    main_run: dict[str, Any],
+    correct: str,
+    root: Path,
+) -> dict[str, Any]:
     key = f"{mutant.id}-{scenario.name}"
     bug = _bug(key, mutant.description, scenario, mutant.operator)
     glue = {"main": mutant.source, "fix": correct, "nofix": mutant.cosmetic}
@@ -171,31 +217,54 @@ def judge_case(mutant: Mutant, other: Mutant | None, scenario: Scenario, main_ru
     try:
         nofix = bench._live_once(bug, bench._checkout(repo, "nofix", root), "nofix")
         if _failure(nofix) != _failure(main_run):
-            raise RuntimeError(f"{key}: nofix (a comment-only edit) did not fail as main does")
+            raise RuntimeError(
+                f"{key}: nofix (a comment-only edit) did not fail as main does"
+            )
         trace = root / "traces" / f"{key}.jsonl"  # deterministic: rerun to get it back
         recorded = capture(bug, repo, trace)
         if _failure(recorded) != _failure(main_run):
-            raise RuntimeError(f"{key}: the recording did not fail as the screening run did")
-        labels = {"masked": None, "fix": {"label": "fixed"}, "nofix": {"label": "still_failing"},
-                  "other": {"label": "diverged"}}
+            raise RuntimeError(
+                f"{key}: the recording did not fail as the screening run did"
+            )
+        labels = {
+            "masked": None,
+            "fix": {"label": "fixed"},
+            "nofix": {"label": "still_failing"},
+            "other": {"label": "diverged"},
+        }
         branches = [b for b in BRANCHES if b in glue]
         reported: dict[str, Any] = {}
         for setting in SETTINGS:
-            got = bench.reproduce(bug, repo, trace, setting) if len(branches) == 3 else _reproduce(
-                bug, repo, trace, setting, branches)
+            got = (
+                bench.reproduce(bug, repo, trace, setting)
+                if len(branches) == 3
+                else _reproduce(bug, repo, trace, setting, branches)
+            )
             reported[setting] = {b: got[b] for b in branches}
-        scores = {s: {b: v for b, v in _score(labels, r).items()} for s, r in reported.items()}
-        return {"case": key, "mutant": mutant.id, "operator": mutant.operator, "where": mutant.where,
-                "description": mutant.description, "scenario": scenario.name,
-                "other": other.id if other else None, "failure": list(_failure(main_run) or ()),
-                "reproduce": reported, "scores": scores}
+        scores = {
+            s: {b: v for b, v in _score(labels, r).items()} for s, r in reported.items()
+        }
+        return {
+            "case": key,
+            "mutant": mutant.id,
+            "operator": mutant.operator,
+            "where": mutant.where,
+            "description": mutant.description,
+            "scenario": scenario.name,
+            "other": other.id if other else None,
+            "failure": list(_failure(main_run) or ()),
+            "reproduce": reported,
+            "scores": scores,
+        }
     finally:
         shutil.rmtree(repo, ignore_errors=True)
         for branch in BRANCHES:
             shutil.rmtree(root / f"{key}-{branch}", ignore_errors=True)
 
 
-def _reproduce(bug: Bug, repo: Path, trace: Path, setting: str, branches: list[str]) -> dict[str, Any]:
+def _reproduce(
+    bug: Bug, repo: Path, trace: Path, setting: str, branches: list[str]
+) -> dict[str, Any]:
     """``bench.reproduce`` for a repository without an ``other`` branch."""
     saved = bench.BRANCHES
     bench.BRANCHES = tuple(branches)  # type: ignore[assignment]
@@ -209,20 +278,39 @@ def _score(labels: dict[str, Any], reported: dict[str, Any]) -> dict[str, Any]:
     out = {}
     for branch, got in reported.items():
         label, verdict = labels[branch]["label"], got["verdict"]
-        outcome = ("abstained" if verdict in bench.ABSTAIN else "correct" if verdict == label else "wrong")
-        out[branch] = {"truth": label, "verdict": verdict, "outcome": outcome,
-                       "unsafe": verdict == "fixed" and label != "fixed"}
+        outcome = (
+            "abstained"
+            if verdict in bench.ABSTAIN
+            else "correct"
+            if verdict == label
+            else "wrong"
+        )
+        out[branch] = {
+            "truth": label,
+            "verdict": verdict,
+            "outcome": outcome,
+            "unsafe": verdict == "fixed" and label != "fixed",
+        }
     return out
 
 
 def _no_keys() -> None:
     for name in list(os.environ):
-        if name.endswith(KEY_SUFFIXES) or name in ("BENCH_USAGE_LEDGER", "BENCH_MAX_USD"):
+        if name.endswith(KEY_SUFFIXES) or name in (
+            "BENCH_USAGE_LEDGER",
+            "BENCH_MAX_USD",
+        ):
             del os.environ[name]
 
 
-def summary(cases: list[dict[str, Any]], survivors: dict[str, list[str]], crashed: list[str], total: int,
-            scenarios: list[Scenario], seconds: float) -> str:
+def summary(
+    cases: list[dict[str, Any]],
+    survivors: dict[str, list[str]],
+    crashed: list[str],
+    total: int,
+    scenarios: list[Scenario],
+    seconds: float,
+) -> str:
     shown = {c["mutant"] for c in cases}
     never = sorted(m for m, names in survivors.items() if len(names) == len(scenarios))
     lines = [
@@ -237,15 +325,24 @@ def summary(cases: list[dict[str, Any]], survivors: dict[str, list[str]], crashe
         "behaviour; see the seeded-bug benchmark for that.",
     ]
     for setting in SETTINGS:
-        rows = [(c["case"], b, s) for c in cases for b, s in c["scores"][setting].items()]
+        rows = [
+            (c["case"], b, s) for c in cases for b, s in c["scores"][setting].items()
+        ]
         if not rows:
             continue
         unsafe = [r for r in rows if r[2]["unsafe"]]
-        unsafe_mutants = sorted({c["mutant"] for c in cases
-                                 if any(s["unsafe"] for s in c["scores"][setting].values())})
+        unsafe_mutants = sorted(
+            {
+                c["mutant"]
+                for c in cases
+                if any(s["unsafe"] for s in c["scores"][setting].values())
+            }
+        )
         lo, hi = bench._interval(len(unsafe), len(rows))
         lines += [
-            "", f"## {setting}", "",
+            "",
+            f"## {setting}",
+            "",
             *bench._scores(rows),
             "",
             f"Unsafe (reported `fixed`, not fixed): {len(unsafe)} of {len(rows)} verdicts "
@@ -256,36 +353,61 @@ def summary(cases: list[dict[str, Any]], survivors: dict[str, list[str]], crashe
             "|---|---|---|---|",
         ]
         for branch in BRANCHES:
-            counts = collections.Counter(s["outcome"] for _, b, s in rows if b == branch)
-            lines.append(f"| {branch} | {counts['correct']} | {counts['abstained']} | {counts['wrong']} |")
-        lines += ["", "| Operator | Cases | Correct | Abstained | Wrong | Unsafe |", "|---|---|---|---|---|---|"]
+            counts = collections.Counter(
+                s["outcome"] for _, b, s in rows if b == branch
+            )
+            lines.append(
+                f"| {branch} | {counts['correct']} | {counts['abstained']} | {counts['wrong']} |"
+            )
+        lines += [
+            "",
+            "| Operator | Cases | Correct | Abstained | Wrong | Unsafe |",
+            "|---|---|---|---|---|---|",
+        ]
         by_op: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
         for c in cases:
             by_op[c["operator"]].extend(c["scores"][setting].values())
         for op, scores in sorted(by_op.items()):
             n = collections.Counter(s["outcome"] for s in scores)
             cases_n = sum(c["operator"] == op for c in cases)
-            lines.append(f"| {op} | {cases_n} | {n['correct']} | {n['abstained']} | {n['wrong']} "
-                         f"| {sum(s['unsafe'] for s in scores)} |")
-    wrong = [(c["case"], s, b, v) for c in cases for s in SETTINGS for b, v in c["scores"][s].items()
-             if v["outcome"] == "wrong"]
+            lines.append(
+                f"| {op} | {cases_n} | {n['correct']} | {n['abstained']} | {n['wrong']} "
+                f"| {sum(s['unsafe'] for s in scores)} |"
+            )
+    wrong = [
+        (c["case"], s, b, v)
+        for c in cases
+        for s in SETTINGS
+        for b, v in c["scores"][s].items()
+        if v["outcome"] == "wrong"
+    ]
     lines += ["", "## Wrong verdicts", ""]
-    lines += [f"- {case} {setting} {branch}: reported `{v['verdict']}`, truly `{v['truth']}`"
-              for case, setting, branch, v in wrong] or ["None."]
+    lines += [
+        f"- {case} {setting} {branch}: reported `{v['verdict']}`, truly `{v['truth']}`"
+        for case, setting, branch, v in wrong
+    ] or ["None."]
     lines += ["", "## Survivors (no scenario shows them)", ""]
     lines += [f"- {m}" for m in never] or ["None."]
-    lines += ["", "## Not judged: the agent's process crashed before it could be checked", ""]
+    lines += [
+        "",
+        "## Not judged: the agent's process crashed before it could be checked",
+        "",
+    ]
     lines += [f"- {c}" for c in crashed] or ["None."]
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mutants", help="comma-separated ids, e.g. M012,M040 (default: all)")
+    parser.add_argument(
+        "--mutants", help="comma-separated ids, e.g. M012,M040 (default: all)"
+    )
     parser.add_argument("--scenarios", help="comma-separated names (default: all)")
     parser.add_argument("--jobs", type=int, default=4, help="cases run at once")
     parser.add_argument("--out", type=Path, default=HERE / "results")
-    parser.add_argument("--list", action="store_true", help="print the mutants and stop")
+    parser.add_argument(
+        "--list", action="store_true", help="print the mutants and stop"
+    )
     args = parser.parse_args()
     correct = (bench.AGENT / "glue.py").read_text()
     every = mutants(correct)
@@ -294,7 +416,11 @@ def main() -> None:
             print(f"{m.id} line {m.line} {m.where}: {m.operator}: {m.description}")
         return
     chosen = [m for m in every if not args.mutants or m.id in args.mutants.split(",")]
-    scenarios = [s for s in SCENARIOS if not args.scenarios or s.name in args.scenarios.split(",")]
+    scenarios = [
+        s
+        for s in SCENARIOS
+        if not args.scenarios or s.name in args.scenarios.split(",")
+    ]
     if "TAU2_DATA_DIR" not in os.environ:
         sys.exit("set TAU2_DATA_DIR to tau2-bench's data folder")
     _no_keys()
@@ -303,14 +429,37 @@ def main() -> None:
     root = Path(tempfile.mkdtemp(prefix="pytracer-mutation-"))
     try:
         with ThreadPoolExecutor(args.jobs) as pool:
-            baseline = list(pool.map(lambda s: screen(s, correct, f"correct-{s.name}", root), scenarios))
-            broken = [s.name for s, r in zip(scenarios, baseline) if _failure(r) is not None]
+            baseline = list(
+                pool.map(
+                    lambda s: screen(s, correct, f"correct-{s.name}", root), scenarios
+                )
+            )
+            broken = [
+                s.name for s, r in zip(scenarios, baseline) if _failure(r) is not None
+            ]
             if broken:
-                sys.exit(f"the correct glue fails scenarios {broken}: fix the scripts first")
-            pairs = [(m, s) for m in every for s in scenarios]  # every mutant: ``other`` draws from all
-            runs = {(m.id, s.name): r for (m, s), r in zip(
-                pairs, pool.map(lambda p: _screen_or_crash(p[1], p[0].source, f"{p[0].id}-{p[1].name}", root), pairs))}
-            print(f"screened {len(pairs)} pairs in {(time.monotonic() - started) / 60:.1f} min", file=sys.stderr)
+                sys.exit(
+                    f"the correct glue fails scenarios {broken}: fix the scripts first"
+                )
+            pairs = [
+                (m, s) for m in every for s in scenarios
+            ]  # every mutant: ``other`` draws from all
+            runs = {
+                (m.id, s.name): r
+                for (m, s), r in zip(
+                    pairs,
+                    pool.map(
+                        lambda p: _screen_or_crash(
+                            p[1], p[0].source, f"{p[0].id}-{p[1].name}", root
+                        ),
+                        pairs,
+                    ),
+                )
+            }
+            print(
+                f"screened {len(pairs)} pairs in {(time.monotonic() - started) / 60:.1f} min",
+                file=sys.stderr,
+            )
             rng = random.Random(SEED)
             jobs = []
             for m in chosen:
@@ -318,20 +467,53 @@ def main() -> None:
                     failure = _failure(runs[(m.id, s.name)])
                     if failure is None or "crashed" in runs[(m.id, s.name)]:
                         continue
-                    others = [o for o in every if o.id != m.id and "crashed" not in runs[(o.id, s.name)]
-                              and _failure(runs[(o.id, s.name)]) not in (None, failure)]
+                    others = [
+                        o
+                        for o in every
+                        if o.id != m.id
+                        and "crashed" not in runs[(o.id, s.name)]
+                        and _failure(runs[(o.id, s.name)]) not in (None, failure)
+                    ]
                     jobs.append((m, rng.choice(others) if others else None, s))
-            cases = list(pool.map(lambda j: judge_case(j[0], j[1], j[2], runs[(j[0].id, j[2].name)], correct,
-                                                       root), jobs))
+            cases = list(
+                pool.map(
+                    lambda j: judge_case(
+                        j[0], j[1], j[2], runs[(j[0].id, j[2].name)], correct, root
+                    ),
+                    jobs,
+                )
+            )
     finally:
         shutil.rmtree(root, ignore_errors=True)
-    survivors = {m.id: [s.name for s in scenarios if _failure(runs[(m.id, s.name)]) is None] for m in chosen}
+    survivors = {
+        m.id: [s.name for s in scenarios if _failure(runs[(m.id, s.name)]) is None]
+        for m in chosen
+    }
     crashed = sorted(f"{m}-{s}" for (m, s), r in runs.items() if "crashed" in r)
-    screening = {f"{m}-{s}": r.get("crashed") or list(_failure(r) or ()) for (m, s), r in runs.items()}
-    (args.out / "cases.json").write_text(json.dumps(
-        {"mutants": [{k: v for k, v in m.__dict__.items() if k not in ("source", "cosmetic")} for m in every],
-         "screening": screening, "cases": cases}, indent=1))
-    text = summary(cases, survivors, crashed, len(chosen), scenarios, time.monotonic() - started)
+    screening = {
+        f"{m}-{s}": r.get("crashed") or list(_failure(r) or ())
+        for (m, s), r in runs.items()
+    }
+    (args.out / "cases.json").write_text(
+        json.dumps(
+            {
+                "mutants": [
+                    {
+                        k: v
+                        for k, v in m.__dict__.items()
+                        if k not in ("source", "cosmetic")
+                    }
+                    for m in every
+                ],
+                "screening": screening,
+                "cases": cases,
+            },
+            indent=1,
+        )
+    )
+    text = summary(
+        cases, survivors, crashed, len(chosen), scenarios, time.monotonic() - started
+    )
     (args.out / "summary.md").write_text(text)
     print(text)
 

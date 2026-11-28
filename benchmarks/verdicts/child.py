@@ -37,7 +37,9 @@ def capture(checkout: str, task_id: str, trace: str, collection: str) -> None:
 
     agent = _agent(checkout)
     sink = InMemoryTransport()
-    pytracer.configure(sink, service_name="seeded-bugs", branch="main", commit="baseline")
+    pytracer.configure(
+        sink, service_name="seeded-bugs", branch="main", commit="baseline"
+    )
     error: Exception | None = None
     returned: object = None
     try:
@@ -49,7 +51,9 @@ def capture(checkout: str, task_id: str, trace: str, collection: str) -> None:
         error = exc
     pytracer.get_tracer().flush()
     Path(trace).parent.mkdir(parents=True, exist_ok=True)
-    Path(trace).write_text("".join(s.to_json() + "\n" for s in sink.spans), encoding="utf-8")
+    Path(trace).write_text(
+        "".join(s.to_json() + "\n" for s in sink.spans), encoding="utf-8"
+    )
     result = ReplayResult(
         return_value=returned,  # the run's record, which B6 to B10 check
         status=SpanStatus.ERROR if error else SpanStatus.OK,
@@ -67,7 +71,9 @@ def live(checkout: str, task_id: str, collection: str) -> None:
     agent = _agent(checkout)
     result = ReplayEngine(ReplayMode.LIVE).replay(lambda: agent.run(task_id), MockSet())  # type: ignore[attr-defined]
     if result.error_type == "BudgetExceeded":
-        sys.exit(f"stopped: {result.error_message}")  # not a run outcome; the benchmark stops
+        sys.exit(
+            f"stopped: {result.error_message}"
+        )  # not a run outcome; the benchmark stops
     _report(agent, result, collection)
 
 
@@ -82,12 +88,20 @@ def _report(agent: object, result: ReplayResult, collection: str) -> None:
     assertions = [build_assertion(a, scenario.writes) for a in scenario.assertions]
     checks = run_assertions(result, assertions)
     session = getattr(agent.run, "last_session", None)  # type: ignore[attr-defined]
-    print(json.dumps({
-        "assertions": {c.name: {"passed": c.passed, "detail": c.detail} for c in checks},
-        "db_matches_gold": bool(session.db_matches_gold()) if session is not None else False,
-        "error_type": result.error_type,
-        "tokens": sum(s.token_count or 0 for s in result.spans),
-    }))
+    print(
+        json.dumps(
+            {
+                "assertions": {
+                    c.name: {"passed": c.passed, "detail": c.detail} for c in checks
+                },
+                "db_matches_gold": bool(session.db_matches_gold())
+                if session is not None
+                else False,
+                "error_type": result.error_type,
+                "tokens": sum(s.token_count or 0 for s in result.spans),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

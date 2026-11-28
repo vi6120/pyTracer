@@ -40,7 +40,9 @@ def _zstd(data: bytes) -> int | None:
 
 
 def _canonical(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), default=str
+    ).encode()
 
 
 def _unique_bytes(value: Any, seen: set[str], blob_bytes: int) -> int:
@@ -52,7 +54,10 @@ def _unique_bytes(value: Any, seen: set[str], blob_bytes: int) -> int:
             return 64  # a reference to the stored blob
         seen.add(key)
     if isinstance(value, dict):
-        inner = sum(_unique_bytes(v, seen, blob_bytes) + len(_canonical(k)) + 2 for k, v in value.items())
+        inner = sum(
+            _unique_bytes(v, seen, blob_bytes) + len(_canonical(k)) + 2
+            for k, v in value.items()
+        )
         return min(len(data), inner + 2) if len(data) >= blob_bytes else len(data)
     if isinstance(value, list):
         inner = sum(_unique_bytes(v, seen, blob_bytes) + 1 for v in value)
@@ -86,19 +91,31 @@ def main() -> None:
     args = parser.parse_args()
     seen: set[str] = set()
     rows = [measure(p, seen, args.blob_bytes) for p in args.traces]
-    total = {k: sum(r[k] or 0 for r in rows) for k in ("spans", "raw", "gzip", "zstd", "xz",
-                                                       "dedupe_within", "dedupe_across")}
+    total = {
+        k: sum(r[k] or 0 for r in rows)
+        for k in (
+            "spans",
+            "raw",
+            "gzip",
+            "zstd",
+            "xz",
+            "dedupe_within",
+            "dedupe_across",
+        )
+    }
     have_zstd = all(r["zstd"] is not None for r in rows)
 
     def ratio(k: str) -> str:
         return f"{total['raw'] / total[k]:.1f}x" if total[k] else "-"
 
     lines = [
-        "# Trace storage", "",
+        "# Trace storage",
+        "",
         f"{len(rows)} trace file(s), {total['spans']} spans, {total['raw'] / 1024:.0f} KiB raw. "
         f"Median run: {statistics.median(r['raw'] for r in rows) / 1024:.0f} KiB raw, "
         f"{statistics.median(r['spans'] for r in rows):.0f} spans; "
-        f"{total['raw'] / total['spans'] / 1024:.1f} KiB per span on average.", "",
+        f"{total['raw'] / total['spans'] / 1024:.1f} KiB per span on average.",
+        "",
         "| Stored as | Size | Smaller by |",
         "|---|---|---|",
         f"| JSONL as written | {total['raw'] / 1024:.0f} KiB | 1.0x |",

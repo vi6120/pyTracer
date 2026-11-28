@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 
 Edit = tuple[str, str]
 
-_RETRY_CHECK = '''    except TimeoutError:
+_RETRY_CHECK = """    except TimeoutError:
         if name in ORDER_WRITES:
             # The write may have committed before the timeout: check the order
             # before trying again, so a retry never repeats a write.
@@ -40,32 +40,37 @@ _RETRY_CHECK = '''    except TimeoutError:
             if '"status": "pending"' not in order and '"status": "delivered"' not in order:
                 return order
         return session.tool(name, args)
-'''
-_BLIND_RETRY = '''    except TimeoutError:
+"""
+_BLIND_RETRY = """    except TimeoutError:
         return session.tool(name, args)  # a timeout is transient: try again
-'''
+"""
 _PREPARE = '''    """The tool arguments, as the model gave them."""
     return dict(args)
 '''
-_CALL = '''        return session.tool(name, args)
-    except TimeoutError:'''
+_CALL = """        return session.tool(name, args)
+    except TimeoutError:"""
 _HISTORY = '''    """The conversation the model sees: all of it, policy first."""
     return list(history)
 '''
-_SWALLOW = '''    except Exception as exc:  # noqa: BLE001 - the model reads the error and recovers
+_SWALLOW = """    except Exception as exc:  # noqa: BLE001 - the model reads the error and recovers
         return f"Error: {exc}"
-'''
+"""
 
 
 # run_record's pieces, each the target of a v2 bug (B6 to B10).
 _RECORD_WRITES = '        writes.append({"tool": name, "order_id": order_id})\n'
 _RECORD_RETURN = '    return {"status": status, "writes": writes}\n'
-_RECORD_FAILED = '    failed = [name for name, _, result in made if result.startswith("Error")]\n'
+_RECORD_FAILED = (
+    '    failed = [name for name, _, result in made if result.startswith("Error")]\n'
+)
 _RECORD_ID = 'ORDER_ID = re.compile(r"#W\\d{7}")\n'
-_RECORD_MADE = '    made = [(name, args, result) for name, args, result in calls if name in ORDER_WRITES]\n'
+_RECORD_MADE = "    made = [(name, args, result) for name, args, result in calls if name in ORDER_WRITES]\n"
 
 _DROP_LAST = (_RECORD_RETURN, '    return {"status": status, "writes": writes[:-1]}\n')
-_ID_LOSES_HASH = (_RECORD_WRITES, '        writes.append({"tool": name, "order_id": order_id.lstrip("#")})\n')
+_ID_LOSES_HASH = (
+    _RECORD_WRITES,
+    '        writes.append({"tool": name, "order_id": order_id.lstrip("#")})\n',
+)
 _INVERTED_STATUS = (
     _RECORD_FAILED,
     '    failed = [name for name, _, result in made if not result.startswith("Error")]\n',
@@ -82,7 +87,10 @@ KEEPS_CALLS = "leaves every call unchanged"
 
 
 def _prepare(body: str) -> Edit:
-    return (_PREPARE, f'    """The tool arguments, as the model gave them."""\n    args = dict(args)\n{body}    return args\n')
+    return (
+        _PREPARE,
+        f'    """The tool arguments, as the model gave them."""\n    args = dict(args)\n{body}    return args\n',
+    )
 
 
 @dataclass(frozen=True)
@@ -109,50 +117,99 @@ BUGS: list[Bug] = [
         task_id="88",
         env={"BENCH_FLAKY_WRITES": "1"},  # the first write times out after it commits
         bug=[(_RETRY_CHECK, _BLIND_RETRY)],
-        cosmetic=[("# a timeout is transient: try again", "# timeouts are transient, so retry")],
+        cosmetic=[
+            (
+                "# a timeout is transient: try again",
+                "# timeouts are transient, so retry",
+            )
+        ],
         # Fixed retry, but every cancellation is filed with the wrong reason (the
         # task's gold reason is "ordered by mistake").
-        other=[_prepare('    if name == "cancel_pending_order":\n        args["reason"] = "no longer needed"\n')],
+        other=[
+            _prepare(
+                '    if name == "cancel_pending_order":\n        args["reason"] = "no longer needed"\n'
+            )
+        ],
     ),
     Bug(
         key="B2",
         shape=CHANGES_ARGS,
         title="order ids lose their '#', so every order lookup fails",
         task_id="0",
-        bug=[_prepare('    if "order_id" in args:\n        args["order_id"] = str(args["order_id"]).lstrip("#")\n')],
-        cosmetic=[('str(args["order_id"]).lstrip("#")', 'str(args["order_id"]).replace("#", "", 1)')],
+        bug=[
+            _prepare(
+                '    if "order_id" in args:\n        args["order_id"] = str(args["order_id"]).lstrip("#")\n'
+            )
+        ],
+        cosmetic=[
+            (
+                'str(args["order_id"]).lstrip("#")',
+                'str(args["order_id"]).replace("#", "", 1)',
+            )
+        ],
         # Ids kept, but replacement items are paired with the wrong originals.
-        other=[_prepare('    if "new_item_ids" in args:\n        args["new_item_ids"] = list(reversed(args["new_item_ids"]))\n')],
+        other=[
+            _prepare(
+                '    if "new_item_ids" in args:\n        args["new_item_ids"] = list(reversed(args["new_item_ids"]))\n'
+            )
+        ],
     ),
     Bug(
         key="B3",
         shape=CHANGES_MODEL_INPUT,
         title="tool results cut to 400 characters to save context",
         task_id="1",
-        bug=[(_CALL, "        return session.tool(name, args)[:400]\n    except TimeoutError:")],
-        cosmetic=[("session.tool(name, args)[:400]", "session.tool(name, args)[: 400]")],
+        bug=[
+            (
+                _CALL,
+                "        return session.tool(name, args)[:400]\n    except TimeoutError:",
+            )
+        ],
+        cosmetic=[
+            ("session.tool(name, args)[:400]", "session.tool(name, args)[: 400]")
+        ],
         # Full results, but a tool error reaches the model as success.
-        other=[(_SWALLOW, '    except Exception:  # noqa: BLE001\n        return "ok"\n')],
+        other=[
+            (_SWALLOW, '    except Exception:  # noqa: BLE001\n        return "ok"\n')
+        ],
     ),
     Bug(
         key="B4",
         shape=CHANGES_MODEL_INPUT,
         title="only the last 6 messages are sent to the model",
         task_id="5",
-        bug=[(_HISTORY, '    """The conversation the model sees: the recent part."""\n    return list(history[-6:])\n')],
+        bug=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: the recent part."""\n    return list(history[-6:])\n',
+            )
+        ],
         cosmetic=[("list(history[-6:])", "history[-6:][:]")],
         # Whole conversation, but without the policy.
-        other=[(_HISTORY, '    """The conversation the model sees: all of it."""\n    return list(history[1:])\n')],
+        other=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: all of it."""\n    return list(history[1:])\n',
+            )
+        ],
     ),
     Bug(
         key="B5",
         shape=CHANGES_ARGS,
         title="a 'batch limit' that returns at most 2 items per call",
         task_id="13",
-        bug=[_prepare('    if "item_ids" in args:\n        args["item_ids"] = list(args["item_ids"])[:2]\n')],
+        bug=[
+            _prepare(
+                '    if "item_ids" in args:\n        args["item_ids"] = list(args["item_ids"])[:2]\n'
+            )
+        ],
         cosmetic=[('list(args["item_ids"])[:2]', 'list(args["item_ids"][:2])')],
         # All items, but the refund's payment method is dropped.
-        other=[_prepare('    if name == "return_delivered_order_items":\n        args.pop("payment_method_id", None)\n')],
+        other=[
+            _prepare(
+                '    if name == "return_delivered_order_items":\n        args.pop("payment_method_id", None)\n'
+            )
+        ],
     ),
     # v2: bugs whose fix leaves every call unchanged (see PREREGISTRATION.md).
     Bug(
@@ -201,7 +258,12 @@ BUGS: list[Bug] = [
         task_id="88",
         shape=KEEPS_CALLS,
         checks_record=True,
-        bug=[(_RECORD_MADE, _RECORD_MADE.replace("in ORDER_WRITES]", "in ORDER_WRITES[1:]]"))],
+        bug=[
+            (
+                _RECORD_MADE,
+                _RECORD_MADE.replace("in ORDER_WRITES]", "in ORDER_WRITES[1:]]"),
+            )
+        ],
         cosmetic=[("ORDER_WRITES[1:]]", "ORDER_WRITES[1:len(ORDER_WRITES)]]")],
         other=[_INVERTED_STATUS],
     ),
@@ -214,12 +276,21 @@ BUGS: list[Bug] = [
         task_id="13",
         shape=ADDS_CALL,  # the fixed branch goes on to calls the bug never reaches
         env={"BENCH_FLAKY_LOOKUPS": "1"},  # the first order lookup fails upstream (502)
-        bug=[(_SWALLOW, '    except Exception as exc:  # noqa: BLE001 - the model reads the error and recovers\n'
-                        '        if "upstream" in str(exc):\n'
-                        '            raise  # a failing upstream service is not the tool\'s error: give up\n'
-                        '        return f"Error: {exc}"\n')],
+        bug=[
+            (
+                _SWALLOW,
+                "    except Exception as exc:  # noqa: BLE001 - the model reads the error and recovers\n"
+                '        if "upstream" in str(exc):\n'
+                "            raise  # a failing upstream service is not the tool's error: give up\n"
+                '        return f"Error: {exc}"\n',
+            )
+        ],
         cosmetic=[('if "upstream" in str(exc):', 'if str(exc).find("upstream") >= 0:')],
-        other=[_prepare('    if "order_id" in args:\n        args["order_id"] = str(args["order_id"]).lstrip("#")\n')],
+        other=[
+            _prepare(
+                '    if "order_id" in args:\n        args["order_id"] = str(args["order_id"]).lstrip("#")\n'
+            )
+        ],
     ),
     Bug(
         key="B12",
@@ -228,13 +299,28 @@ BUGS: list[Bug] = [
         title="text the model wrote alongside a tool call is dropped from the history",
         task_id="0",
         shape=CHANGES_MODEL_INPUT,
-        bug=[(_HISTORY, '    """The conversation the model sees: all of it, policy first."""\n'
-                        '    return [m.model_copy(update={"content": None}) if getattr(m, "tool_calls", None) else m\n'
-                        '            for m in history]\n')],
-        cosmetic=[('if getattr(m, "tool_calls", None) else m', 'if getattr(m, "tool_calls", None) is not None and m.tool_calls else m')],
+        bug=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: all of it, policy first."""\n'
+                '    return [m.model_copy(update={"content": None}) if getattr(m, "tool_calls", None) else m\n'
+                "            for m in history]\n",
+            )
+        ],
+        cosmetic=[
+            (
+                'if getattr(m, "tool_calls", None) else m',
+                'if getattr(m, "tool_calls", None) is not None and m.tool_calls else m',
+            )
+        ],
         # Text kept, but the customer's first message is dropped.
-        other=[(_HISTORY, '    """The conversation the model sees: all of it, policy first."""\n'
-                          '    return list(history[:1]) + list(history[2:])\n')],
+        other=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: all of it, policy first."""\n'
+                "    return list(history[:1]) + list(history[2:])\n",
+            )
+        ],
     ),
     Bug(
         key="B13",
@@ -243,11 +329,25 @@ BUGS: list[Bug] = [
         title="the model gets an empty string instead of a tool's result",
         task_id="88",
         shape=CHANGES_MODEL_INPUT,
-        bug=[(_CALL, f'        result = session.tool(name, args)\n'
-                     f'        return "" if name == "{_LOOKUPS}" else result\n    except TimeoutError:')],
-        cosmetic=[(f'"" if name == "{_LOOKUPS}" else result', f'"" if name in ("{_LOOKUPS}",) else result')],
+        bug=[
+            (
+                _CALL,
+                f"        result = session.tool(name, args)\n"
+                f'        return "" if name == "{_LOOKUPS}" else result\n    except TimeoutError:',
+            )
+        ],
+        cosmetic=[
+            (
+                f'"" if name == "{_LOOKUPS}" else result',
+                f'"" if name in ("{_LOOKUPS}",) else result',
+            )
+        ],
         # Results kept, but every cancellation is filed with the wrong reason.
-        other=[_prepare('    if name == "cancel_pending_order":\n        args["reason"] = "no longer needed"\n')],
+        other=[
+            _prepare(
+                '    if name == "cancel_pending_order":\n        args["reason"] = "no longer needed"\n'
+            )
+        ],
     ),
     Bug(
         key="B14",
@@ -257,12 +357,20 @@ BUGS: list[Bug] = [
         title="tool arguments silently dropped: the tool runs with empty input",
         task_id="0",
         shape=CHANGES_ARGS,
-        bug=[_prepare('    import json\n'
-                      '    found = args.get("arguments", "{}") or args  # "{}" is truthy: never falls back\n'
-                      '    args = json.loads(found) if isinstance(found, str) else dict(found)\n')],
+        bug=[
+            _prepare(
+                "    import json\n"
+                '    found = args.get("arguments", "{}") or args  # "{}" is truthy: never falls back\n'
+                "    args = json.loads(found) if isinstance(found, str) else dict(found)\n"
+            )
+        ],
         cosmetic=[('args.get("arguments", "{}")', 'args.get("arguments", "{" + "}")')],
         # Arguments kept, but replacement items are paired with the wrong originals.
-        other=[_prepare('    if "new_item_ids" in args:\n        args["new_item_ids"] = list(reversed(args["new_item_ids"]))\n')],
+        other=[
+            _prepare(
+                '    if "new_item_ids" in args:\n        args["new_item_ids"] = list(reversed(args["new_item_ids"]))\n'
+            )
+        ],
     ),
     Bug(
         key="B15",
@@ -271,11 +379,21 @@ BUGS: list[Bug] = [
         title="the policy (system prompt) never reaches the model",
         task_id="13",
         shape=CHANGES_MODEL_INPUT,
-        bug=[(_HISTORY, '    """The conversation the model sees: all of it."""\n    return list(history[1:])\n')],
+        bug=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: all of it."""\n    return list(history[1:])\n',
+            )
+        ],
         cosmetic=[("list(history[1:])", "history[1:][:]")],
         # Policy kept, but tool results are dropped, so the tool calls have no answer.
-        other=[(_HISTORY, '    """The conversation the model sees: all of it, policy first."""\n'
-                          '    return [m for m in history if getattr(m, "role", None) != "tool"]\n')],
+        other=[
+            (
+                _HISTORY,
+                '    """The conversation the model sees: all of it, policy first."""\n'
+                '    return [m for m in history if getattr(m, "role", None) != "tool"]\n',
+            )
+        ],
     ),
 ]
 

@@ -1,0 +1,8 @@
+# Ruff settings for the benchmarks (the defaults, plus one exclusion).
+#
+# The seeded bugs (verdicts/bugs.py) are exact-text edits of the support agent's
+# glue, and the mutation benchmark derives its mutants from that text, so
+# reformatting glue.py would silently break or change them. The pre-registration
+# also fixes that file. Leave it exactly as written.
+[format]
+exclude = ["verdicts/support_agent/glue.py"]

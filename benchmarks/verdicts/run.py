@@ -399,9 +399,10 @@ def reproduce(bug: Bug, repo: Path, trace: Path, setting: str) -> dict[str, Any]
         started = time.monotonic()
         # An argument list, no shell: nothing in it can run as a command. The env is
         # the benchmark's own (set by whoever runs it).
-        done = subprocess.run(
-            command, env=_env(bug), capture_output=True, text=True
-        )  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+        # Kept on one line so the nosemgrep marker stays on the line semgrep reports.
+        # fmt: off
+        done = subprocess.run(command, env=_env(bug), capture_output=True, text=True)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+        # fmt: on
         seconds = round(time.monotonic() - started, 1)
         _check_budget()  # a reproduce stopped by the cap has no verdict to score
         verdict, reason = None, None

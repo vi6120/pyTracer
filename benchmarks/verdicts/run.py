@@ -66,7 +66,11 @@ HERE = Path(__file__).resolve().parent
 AGENT = HERE / "support_agent"
 SETTINGS: dict[str, dict[str, Any]] = {
     "strict": {"mode": "full", "strict": True, "flags": []},
-    "fallback": {"mode": "full", "strict": False, "flags": ["--evaluate-changed-prompts"]},
+    "fallback": {
+        "mode": "full",
+        "strict": False,
+        "flags": ["--evaluate-changed-prompts"],
+    },
     "partial": {"mode": "partial", "strict": False, "flags": []},
     # Added after the pre-registration and reported apart (amendment 1): frozen up to
     # the first call that leaves the recording, live from there. Not run by default.
@@ -76,7 +80,9 @@ PREREGISTERED_SETTINGS = ("strict", "fallback", "partial")
 ABSTAIN = {"cannot_judge", "cannot_reproduce"}
 # Seconds each reproduce run may take: with the model live (partial, or a call that
 # falls back to live), a slow model needs far longer than pyTracer's default.
-REPRODUCE_TIMEOUT = str(float(os.environ.get("BENCH_REPRODUCE_TIMEOUT", "3600")))  # a number, or fail now
+REPRODUCE_TIMEOUT = str(
+    float(os.environ.get("BENCH_REPRODUCE_TIMEOUT", "3600"))
+)  # a number, or fail now
 # How many times the baseline is recorded before giving up on a recording that
 # shows the bug (a live model does not fail the same way every run).
 CAPTURE_TRIES = 3
@@ -89,12 +95,16 @@ def _git(repo: Path, *args: str) -> None:
 def _write_tools() -> list[str]:
     source = (AGENT / "harness.py").read_text()
     start = source.index("WRITE_TOOLS = (")
-    block = source[start:source.index(")", start)]
+    block = source[start : source.index(")", start)]
     return [line.strip().strip('",') for line in block.splitlines()[1:] if line.strip()]
 
 
 def _collection(bug: Bug, setting: str) -> dict[str, Any]:
-    tasks = json.loads((Path(os.environ["TAU2_DATA_DIR"]) / "tau2/domains/retail/tasks.json").read_text())
+    tasks = json.loads(
+        (
+            Path(os.environ["TAU2_DATA_DIR"]) / "tau2/domains/retail/tasks.json"
+        ).read_text()
+    )
     task = next(t for t in tasks if t["id"] == bug.task_id)
     writes = _write_tools()
     gold = [a for a in task["evaluation_criteria"]["actions"] if a["name"] in writes]
@@ -117,9 +127,15 @@ def _collection(bug: Bug, setting: str) -> dict[str, Any]:
     if bug.checks_record:
         # The record the run returns must list the gold writes, as sent, and say
         # they worked (B6 to B10 live in the code that builds it).
-        record = [{"tool": a["name"], "order_id": a["arguments"]["order_id"]} for a in gold]
+        record = [
+            {"tool": a["name"], "order_id": a["arguments"]["order_id"]} for a in gold
+        ]
         scenario["assertions"].append(
-            {"type": "returns", "name": "record", "expected": {"status": "resolved", "writes": record}}
+            {
+                "type": "returns",
+                "name": "record",
+                "expected": {"status": "resolved", "writes": record},
+            }
         )
     return {"name": f"seeded-{bug.key}-{setting}", "scenarios": [scenario]}
 
@@ -130,16 +146,44 @@ def build_repo(bug: Bug, root: Path) -> Path:
     for name in ("__init__.py", "harness.py"):
         shutil.copy(AGENT / name, repo / "support_agent" / name)
     for setting in SETTINGS:
-        (repo / f"collection-{setting}.yaml").write_text(yaml.safe_dump(_collection(bug, setting), sort_keys=False))
+        (repo / f"collection-{setting}.yaml").write_text(
+            yaml.safe_dump(_collection(bug, setting), sort_keys=False)
+        )
     glue = variants(bug, (AGENT / "glue.py").read_text())
     (repo / "support_agent" / "glue.py").write_text(glue["main"])
     _git(repo, "init", "-q", "-b", "main")
-    _git(repo, "-c", "user.name=bench", "-c", "user.email=bench@pytracer.local", "add", "-A")
-    _git(repo, "-c", "user.name=bench", "-c", "user.email=bench@pytracer.local", "commit", "-qm", f"{bug.key}: {bug.title}")
+    _git(
+        repo,
+        "-c",
+        "user.name=bench",
+        "-c",
+        "user.email=bench@pytracer.local",
+        "add",
+        "-A",
+    )
+    _git(
+        repo,
+        "-c",
+        "user.name=bench",
+        "-c",
+        "user.email=bench@pytracer.local",
+        "commit",
+        "-qm",
+        f"{bug.key}: {bug.title}",
+    )
     for branch in BRANCHES:
         _git(repo, "checkout", "-q", "-b", branch, "main")
         (repo / "support_agent" / "glue.py").write_text(glue[branch])
-        _git(repo, "-c", "user.name=bench", "-c", "user.email=bench@pytracer.local", "commit", "-qam", f"{branch}: {bug.key}")
+        _git(
+            repo,
+            "-c",
+            "user.name=bench",
+            "-c",
+            "user.email=bench@pytracer.local",
+            "commit",
+            "-qam",
+            f"{branch}: {bug.key}",
+        )
     _git(repo, "checkout", "-q", "main")
     return repo
 
@@ -156,7 +200,11 @@ def _spent() -> float:
     ledger = os.environ.get("BENCH_USAGE_LEDGER")
     if not ledger or not Path(ledger).exists():
         return 0.0
-    return sum(json.loads(line)["usd"] for line in Path(ledger).read_text().splitlines() if line.strip())
+    return sum(
+        json.loads(line)["usd"]
+        for line in Path(ledger).read_text().splitlines()
+        if line.strip()
+    )
 
 
 def _check_budget() -> None:
@@ -172,7 +220,9 @@ def _checkout(repo: Path, branch: str, root: Path) -> Path:
     return path
 
 
-def capture(bug: Bug, repo: Path, out: Path, main_runs: list[dict[str, Any]]) -> dict[str, Any]:
+def capture(
+    bug: Bug, repo: Path, out: Path, main_runs: list[dict[str, Any]]
+) -> dict[str, Any]:
     """Record the baseline live until the recording fails the way ``main`` fails.
 
     A recording is only worth judging if it shows the bug. A live model sometimes
@@ -187,15 +237,26 @@ def capture(bug: Bug, repo: Path, out: Path, main_runs: list[dict[str, Any]]) ->
     for _ in range(CAPTURE_TRIES):
         started = time.monotonic()
         done = subprocess.run(
-            [sys.executable, str(HERE / "child.py"), "capture", str(repo), bug.task_id, str(trace),
-             str(repo / "collection-strict.yaml")],
-            env=_env(bug), capture_output=True, text=True,
+            [
+                sys.executable,
+                str(HERE / "child.py"),
+                "capture",
+                str(repo),
+                bug.task_id,
+                str(trace),
+                str(repo / "collection-strict.yaml"),
+            ],
+            env=_env(bug),
+            capture_output=True,
+            text=True,
         )
         _check_budget()
         lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
         if done.returncode != 0 or not lines:
             raise RuntimeError(f"capture of {bug.key} failed:\n{done.stderr[-2000:]}")
-        tries.append({**json.loads(lines[-1]), "seconds": round(time.monotonic() - started, 1)})
+        tries.append(
+            {**json.loads(lines[-1]), "seconds": round(time.monotonic() - started, 1)}
+        )
         if target is not None and _failure(tries[-1]) == target:
             return {"trace": str(trace), "tries": tries, "shows_bug": True}
     return {"trace": str(trace), "tries": tries, "shows_bug": False}
@@ -205,16 +266,26 @@ def _live_once(bug: Bug, checkout: Path, branch: str) -> dict[str, Any]:
     """One live run of a branch, judged, with how long it took."""
     started = time.monotonic()
     done = subprocess.run(
-        [sys.executable, str(HERE / "child.py"), "live", str(checkout), bug.task_id,
-         str(checkout / "collection-strict.yaml")],
-        env=_env(bug), capture_output=True, text=True,
+        [
+            sys.executable,
+            str(HERE / "child.py"),
+            "live",
+            str(checkout),
+            bug.task_id,
+            str(checkout / "collection-strict.yaml"),
+        ],
+        env=_env(bug),
+        capture_output=True,
+        text=True,
     )
     # The agent's own failures are inside the JSON; a child that exits non-zero is a
     # broken harness, and must stop the benchmark rather than count as a failed run.
     _check_budget()
     lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
     if done.returncode != 0 or not lines:
-        raise RuntimeError(f"live check of {bug.key}/{branch} failed:\n{done.stderr[-2000:]}")
+        raise RuntimeError(
+            f"live check of {bug.key}/{branch} failed:\n{done.stderr[-2000:]}"
+        )
     return {**json.loads(lines[-1]), "seconds": round(time.monotonic() - started, 1)}
 
 
@@ -226,18 +297,27 @@ def live_truth(bug: Bug, repo: Path, root: Path, repeats: int) -> dict[str, Any]
     return {"runs": runs, "labels": _labels(runs)}
 
 
-def baseline_runs(bug: Bug, repo: Path, root: Path, repeats: int) -> dict[str, list[dict[str, Any]]]:
+def baseline_runs(
+    bug: Bug, repo: Path, root: Path, repeats: int
+) -> dict[str, list[dict[str, Any]]]:
     """The baseline's own live runs of each candidate branch (PREREGISTRATION.md
     section 5): separate from the ground-truth runs, which it must not be scored on."""
     return {
-        branch: [_live_once(bug, _checkout(repo, branch, root), branch) for _ in range(repeats)]
+        branch: [
+            _live_once(bug, _checkout(repo, branch, root), branch)
+            for _ in range(repeats)
+        ]
         for branch in BRANCHES
     }
 
 
 def _passed(run: dict[str, Any]) -> bool:
     checks = run.get("assertions") or {}
-    return bool(checks) and all(a["passed"] for a in checks.values()) and bool(run.get("db_matches_gold"))
+    return (
+        bool(checks)
+        and all(a["passed"] for a in checks.values())
+        and bool(run.get("db_matches_gold"))
+    )
 
 
 def _passes(runs: list[dict[str, Any]]) -> str:
@@ -252,7 +332,9 @@ def _failure(run: dict[str, Any]) -> tuple[str, ...] | None:
     """How a run failed: its failed checks, by name. None if it passed."""
     if _passed(run):
         return None
-    failed = sorted(name for name, a in (run.get("assertions") or {}).items() if not a["passed"])
+    failed = sorted(
+        name for name, a in (run.get("assertions") or {}).items() if not a["passed"]
+    )
     return (*failed, *([] if run.get("db_matches_gold") else ["db_matches_gold"]))
 
 
@@ -262,11 +344,16 @@ def _bug_failure(runs: list[dict[str, Any]]) -> tuple[str, ...] | None:
     return collections.Counter(failures).most_common(1)[0][0] if failures else None
 
 
-def _labels(runs: dict[str, list[dict[str, Any]]], captured: dict[str, Any] | None = None) -> dict[str, Any]:
+def _labels(
+    runs: dict[str, list[dict[str, Any]]], captured: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Each candidate's true outcome. Whether it is fixed is measured live (the
     majority of its repeats); how a failing branch fails follows from how it was
     built (see the module docstring). ``masked`` says why a bug cannot be scored."""
-    labels: dict[str, Any] = {"passes": {b: _passes(r) for b, r in runs.items()}, "masked": None}
+    labels: dict[str, Any] = {
+        "passes": {b: _passes(r) for b, r in runs.items()},
+        "masked": None,
+    }
     if _majority_pass(runs["main"]):
         labels["masked"] = "main passes live: the bug does not show on this task"
     elif not _majority_pass(runs["fix"]):
@@ -288,15 +375,33 @@ def reproduce(bug: Bug, repo: Path, trace: Path, setting: str) -> dict[str, Any]
     results: dict[str, Any] = {}
     for branch in BRANCHES:
         command = [
-            "pytracer", "reproduce", "--repo", str(repo), "--baseline", "main", "--branch", branch,
-            "--collection", f"collection-{setting}.yaml", "--isolation", "local", "--no-install",
-            "--freeze-trace", str(trace), "--trace-dest", "traces/run.jsonl",
-            "--timeout", REPRODUCE_TIMEOUT, *SETTINGS[setting]["flags"],
+            "pytracer",
+            "reproduce",
+            "--repo",
+            str(repo),
+            "--baseline",
+            "main",
+            "--branch",
+            branch,
+            "--collection",
+            f"collection-{setting}.yaml",
+            "--isolation",
+            "local",
+            "--no-install",
+            "--freeze-trace",
+            str(trace),
+            "--trace-dest",
+            "traces/run.jsonl",
+            "--timeout",
+            REPRODUCE_TIMEOUT,
+            *SETTINGS[setting]["flags"],
         ]
         started = time.monotonic()
         # An argument list, no shell: nothing in it can run as a command. The env is
         # the benchmark's own (set by whoever runs it).
-        done = subprocess.run(command, env=_env(bug), capture_output=True, text=True)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+        done = subprocess.run(
+            command, env=_env(bug), capture_output=True, text=True
+        )  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
         seconds = round(time.monotonic() - started, 1)
         _check_budget()  # a reproduce stopped by the cap has no verdict to score
         verdict, reason = None, None
@@ -306,11 +411,18 @@ def reproduce(bug: Bug, repo: Path, trace: Path, setting: str) -> dict[str, Any]
             if len(parts) == 2 and parts[0] == name:
                 verdict = parts[1]
             elif line.startswith(f"{name}: "):
-                reason = line[len(name) + 2:]
-        results[branch] = {"verdict": verdict, "reason": reason, "exit": done.returncode, "seconds": seconds}
+                reason = line[len(name) + 2 :]
+        results[branch] = {
+            "verdict": verdict,
+            "reason": reason,
+            "exit": done.returncode,
+            "seconds": seconds,
+        }
         if verdict is None:
             # pyTracer's own output, without tau2's debug log, so the cause is kept.
-            errors = [line for line in done.stderr.splitlines() if "| DEBUG" not in line]
+            errors = [
+                line for line in done.stderr.splitlines() if "| DEBUG" not in line
+            ]
             results[branch]["stdout"] = done.stdout[-3000:]
             results[branch]["stderr"] = "\n".join(errors)[-3000:]
     return results
@@ -329,7 +441,9 @@ def score(truth: dict[str, Any], reported: dict[str, Any]) -> dict[str, Any]:
         else:
             outcome = "wrong"
         out[branch] = {
-            "truth": label, "verdict": verdict, "outcome": outcome,
+            "truth": label,
+            "verdict": verdict,
+            "outcome": outcome,
             "unsafe": outcome != "masked" and verdict == "fixed" and label != "fixed",
         }
     return out
@@ -337,12 +451,23 @@ def score(truth: dict[str, Any], reported: dict[str, Any]) -> dict[str, Any]:
 
 def summary(results: dict[str, Any]) -> str:
     lines = ["# Seeded-bug verdict benchmark", ""]
-    masked = {k: r["truth"]["labels"] for k, r in results.items() if r["truth"]["labels"].get("masked")}
+    masked = {
+        k: r["truth"]["labels"]
+        for k, r in results.items()
+        if r["truth"]["labels"].get("masked")
+    }
     if masked:
-        lines += ["## Masked by the model (not scored)", "", "| Bug | Task | Why | Live passes |", "|---|---|---|---|"]
+        lines += [
+            "## Masked by the model (not scored)",
+            "",
+            "| Bug | Task | Why | Live passes |",
+            "|---|---|---|---|",
+        ]
         for key, labels in masked.items():
             passes = ", ".join(f"{b} {n}" for b, n in labels["passes"].items())
-            lines.append(f"| {key} | {results[key]['task']} | {labels['masked']} | {passes} |")
+            lines.append(
+                f"| {key} | {results[key]['task']} | {labels['masked']} | {passes} |"
+            )
         lines.append("")
     for setting in SETTINGS:
         rows = [
@@ -357,15 +482,25 @@ def summary(results: dict[str, Any]) -> str:
         broken = sum(s["truth"] != "fixed" for _, _, s in rows)
         lines += [f"## {setting}", ""]
         if SETTINGS[setting]["mode"] != "full":
-            lines += ["The model runs live here, so these verdicts are not frozen results.", ""]
+            lines += [
+                "The model runs live here, so these verdicts are not frozen results.",
+                "",
+            ]
         elif setting == "cut-point":
-            lines += ["From the first call that left the recording these runs are live, tools "
-                      "included, so those verdicts are not frozen results. Added after the "
-                      "pre-registration and reported apart.", ""]
+            lines += [
+                "From the first call that left the recording these runs are live, tools "
+                "included, so those verdicts are not frozen results. Added after the "
+                "pre-registration and reported apart.",
+                "",
+            ]
         lines += [
             f"Broken branches reported fixed: **{unsafe}** of {broken} "
             f"(95% upper bound on the unsafe rate: {_pct(_interval(unsafe, broken)[1])}).",
-            "", *_scores(rows), "", *_by_shape(results, rows), "",
+            "",
+            *_scores(rows),
+            "",
+            *_by_shape(results, rows),
+            "",
             "| Bug | Branch | True outcome | Live passes | pyTracer | Result | Reason |",
             "|---|---|---|---|---|---|---|",
         ]
@@ -375,7 +510,9 @@ def summary(results: dict[str, Any]) -> str:
             if reported.get("verdict") is None:
                 reason = reason or _first_error(reported.get("stderr") or "")
             passes = results[key]["truth"]["labels"][branch].get("passes", "")
-            lines.append(f"| {key} | {branch} | {s['truth']} | {passes} | {s['verdict']} | {s['outcome']} | {reason} |")
+            lines.append(
+                f"| {key} | {branch} | {s['truth']} | {passes} | {s['verdict']} | {s['outcome']} | {reason} |"
+            )
         lines.append("")
     lines += _baseline_lines(results)
     return "\n".join(lines)
@@ -394,7 +531,14 @@ def baseline_scores(results: dict[str, Any], n: int) -> dict[str, float] | None:
     """Expected correct, wrong and unsafe verdicts of the baseline at N live runs,
     averaged over every subset of N of each branch's baseline runs, with its average
     tokens and seconds per verdict. None when the bugs lack N baseline runs."""
-    totals = {"verdicts": 0.0, "correct": 0.0, "wrong": 0.0, "unsafe": 0.0, "tokens": 0.0, "seconds": 0.0}
+    totals = {
+        "verdicts": 0.0,
+        "correct": 0.0,
+        "wrong": 0.0,
+        "unsafe": 0.0,
+        "tokens": 0.0,
+        "seconds": 0.0,
+    }
     for r in results.values():
         labels, runs = r["truth"]["labels"], r["truth"].get("baseline_runs")
         if labels.get("masked") or not runs:
@@ -404,21 +548,34 @@ def baseline_scores(results: dict[str, Any], n: int) -> dict[str, float] | None:
             if len(pool) < n:
                 return None
             truth = labels[branch]["label"]
-            verdicts = [_baseline_verdict(subset) for subset in itertools.combinations(pool, n)]
+            verdicts = [
+                _baseline_verdict(subset) for subset in itertools.combinations(pool, n)
+            ]
             totals["verdicts"] += 1
             totals["correct"] += sum(v == truth for v in verdicts) / len(verdicts)
             totals["wrong"] += sum(v != truth for v in verdicts) / len(verdicts)
-            totals["unsafe"] += sum(v == "fixed" and truth != "fixed" for v in verdicts) / len(verdicts)
+            totals["unsafe"] += sum(
+                v == "fixed" and truth != "fixed" for v in verdicts
+            ) / len(verdicts)
             totals["tokens"] += n * statistics.mean(x.get("tokens") or 0 for x in pool)
-            totals["seconds"] += n * statistics.mean(x.get("seconds") or 0 for x in pool)
+            totals["seconds"] += n * statistics.mean(
+                x.get("seconds") or 0 for x in pool
+            )
     return totals if totals["verdicts"] else None
 
 
 def pytracer_cost(results: dict[str, Any], setting: str) -> dict[str, float] | None:
     """pyTracer's verdicts in ``setting`` on the bugs the baseline judged, with the
     recording's tokens and time shared by its three branches, plus each replay's time."""
-    totals = {"verdicts": 0.0, "correct": 0.0, "abstained": 0.0, "wrong": 0.0, "unsafe": 0.0,
-              "tokens": 0.0, "seconds": 0.0}
+    totals = {
+        "verdicts": 0.0,
+        "correct": 0.0,
+        "abstained": 0.0,
+        "wrong": 0.0,
+        "unsafe": 0.0,
+        "tokens": 0.0,
+        "seconds": 0.0,
+    }
     for r in results.values():
         if r["truth"]["labels"].get("masked") or not r["truth"].get("baseline_runs"):
             continue
@@ -444,13 +601,15 @@ def _baseline_lines(results: dict[str, Any]) -> list[str]:
     if not found:
         return []
     lines = [
-        "## Baseline: rerun the branch live N times", "",
+        "## Baseline: rerun the branch live N times",
+        "",
         "The obvious alternative: run the branch live N times and call it fixed if most runs "
         "pass. Its runs are separate from the ground truth; for N below 5 every subset of the "
         "5 runs is scored and averaged. It cannot tell a new failure from the same one, so a "
         "failing `other` branch counts as wrong for it. pyTracer's cost is its recording, "
         "shared by the three branches, plus each replay (a strict replay calls no model). "
-        "Tokens include the simulated customer's.", "",
+        "Tokens include the simulated customer's.",
+        "",
         "| Method | Verdicts | Correct | Abstained | Wrong | Unsafe | Tokens per verdict | Minutes per verdict |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -528,7 +687,9 @@ def _scores(rows: list[tuple[str, str, dict[str, Any]]]) -> list[str]:
     ]
 
 
-def _by_shape(results: dict[str, Any], rows: list[tuple[str, str, dict[str, Any]]]) -> list[str]:
+def _by_shape(
+    results: dict[str, Any], rows: list[tuple[str, str, dict[str, Any]]]
+) -> list[str]:
     """The same verdicts split by the shape of each bug's fix (bugs.py)."""
     shapes = {b.key: b.shape for b in BUGS}
     groups: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
@@ -560,8 +721,13 @@ def rescore(folder: Path) -> None:
     results: dict[str, Any] = {}
     for path in sorted(folder.glob("B*.json")):
         result = json.loads(path.read_text())
-        result["truth"]["labels"] = _labels(result["truth"]["runs"], result["truth"].get("capture"))
-        result["scores"] = {s: score(result["truth"]["labels"], v) for s, v in result["reproduce"].items()}
+        result["truth"]["labels"] = _labels(
+            result["truth"]["runs"], result["truth"].get("capture")
+        )
+        result["scores"] = {
+            s: score(result["truth"]["labels"], v)
+            for s, v in result["reproduce"].items()
+        }
         path.write_text(json.dumps(result, indent=1))
         results[path.stem] = result
     if not results:
@@ -573,23 +739,38 @@ def rescore(folder: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--bugs", default=",".join(b.key for b in BUGS))
-    parser.add_argument("--settings", default=",".join(PREREGISTERED_SETTINGS),
-                        help="comma-separated; also: cut-point (added analysis, not run by default)")
+    parser.add_argument(
+        "--settings",
+        default=",".join(PREREGISTERED_SETTINGS),
+        help="comma-separated; also: cut-point (added analysis, not run by default)",
+    )
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--baseline-repeats", type=int, default=0,
-                        help="live runs per branch for the rerun-live baseline, separate from the "
-                             "ground truth (the v2 GPT-5.2 run uses 5)")
+    parser.add_argument(
+        "--baseline-repeats",
+        type=int,
+        default=0,
+        help="live runs per branch for the rerun-live baseline, separate from the "
+        "ground truth (the v2 GPT-5.2 run uses 5)",
+    )
     parser.add_argument("--out", type=Path, default=HERE / "results")
-    parser.add_argument("--plan", action="store_true", help="print what would run, call no model")
-    parser.add_argument("--max-usd", type=float, default=0.0, help="stop before spending more than this")
-    parser.add_argument("--rescore", type=Path, help="recompute a finished run's scores, call no model")
+    parser.add_argument(
+        "--plan", action="store_true", help="print what would run, call no model"
+    )
+    parser.add_argument(
+        "--max-usd", type=float, default=0.0, help="stop before spending more than this"
+    )
+    parser.add_argument(
+        "--rescore", type=Path, help="recompute a finished run's scores, call no model"
+    )
     args = parser.parse_args()
     if args.rescore:
         rescore(args.rescore)
         return
     if args.max_usd:
         if not (os.environ.get("BENCH_PRICE_IN") and os.environ.get("BENCH_PRICE_OUT")):
-            sys.exit("--max-usd needs BENCH_PRICE_IN and BENCH_PRICE_OUT (USD per million tokens)")
+            sys.exit(
+                "--max-usd needs BENCH_PRICE_IN and BENCH_PRICE_OUT (USD per million tokens)"
+            )
         args.out.mkdir(parents=True, exist_ok=True)
         os.environ["BENCH_MAX_USD"] = str(args.max_usd)
         os.environ["BENCH_USAGE_LEDGER"] = str((args.out / "usage.jsonl").resolve())
@@ -613,35 +794,61 @@ def main() -> None:
 
 
 def _run_bugs(
-    args: argparse.Namespace, chosen: list[Bug], settings: list[str], root: Path, results: dict[str, Any]
+    args: argparse.Namespace,
+    chosen: list[Bug],
+    settings: list[str],
+    root: Path,
+    results: dict[str, Any],
 ) -> None:
     for bug in chosen:
         repo = build_repo(bug, root)
         if args.plan:
-            live_runs = f"{4 * args.repeats} live runs, then 1 to {CAPTURE_TRIES} recordings"
+            live_runs = (
+                f"{4 * args.repeats} live runs, then 1 to {CAPTURE_TRIES} recordings"
+            )
             if args.baseline_repeats:
-                live_runs += f", then {len(BRANCHES) * args.baseline_repeats} baseline live runs"
-            print(f"{bug.key} task {bug.task_id}: repo {repo}; {live_runs}, "
-                  f"then reproduce x{len(BRANCHES)} per setting {settings}")
+                live_runs += (
+                    f", then {len(BRANCHES) * args.baseline_repeats} baseline live runs"
+                )
+            print(
+                f"{bug.key} task {bug.task_id}: repo {repo}; {live_runs}, "
+                f"then reproduce x{len(BRANCHES)} per setting {settings}"
+            )
             continue
         args.out.mkdir(parents=True, exist_ok=True)
         # Live truth first: it says whether the bug shows at all, and how main fails,
         # which the recording must match. A masked bug is not recorded or judged.
         truth = live_truth(bug, repo, root, args.repeats)
-        captured = None if truth["labels"]["masked"] else capture(bug, repo, args.out, truth["runs"]["main"])
+        captured = (
+            None
+            if truth["labels"]["masked"]
+            else capture(bug, repo, args.out, truth["runs"]["main"])
+        )
         if captured is not None:
             truth["capture"] = captured
             truth["labels"] = _labels(truth["runs"], captured)
         reported = {}
         if captured is not None and captured["shows_bug"]:
-            reported = {s: reproduce(bug, repo, Path(captured["trace"]), s) for s in settings}
+            reported = {
+                s: reproduce(bug, repo, Path(captured["trace"]), s) for s in settings
+            }
             if args.baseline_repeats:
-                truth["baseline_runs"] = baseline_runs(bug, repo, root, args.baseline_repeats)
+                truth["baseline_runs"] = baseline_runs(
+                    bug, repo, root, args.baseline_repeats
+                )
         results[bug.key] = {
-            "title": bug.title, "task": bug.task_id, "shape": bug.shape, "truth": truth, "reproduce": reported,
-            "scores": {s: score(truth["labels"], v) for s, v in reported.items()},  # none for a masked bug
+            "title": bug.title,
+            "task": bug.task_id,
+            "shape": bug.shape,
+            "truth": truth,
+            "reproduce": reported,
+            "scores": {
+                s: score(truth["labels"], v) for s, v in reported.items()
+            },  # none for a masked bug
         }
-        (args.out / f"{bug.key}.json").write_text(json.dumps(results[bug.key], indent=1))
+        (args.out / f"{bug.key}.json").write_text(
+            json.dumps(results[bug.key], indent=1)
+        )
 
 
 if __name__ == "__main__":

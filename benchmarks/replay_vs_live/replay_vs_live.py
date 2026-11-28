@@ -25,8 +25,12 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = ("strict", "fallback", "partial", "cut-point")
-CALLS_MODEL = {"strict": "no", "fallback": "only calls the recording lacks",
-               "partial": "yes, the model runs live", "cut-point": "after the cut"}
+CALLS_MODEL = {
+    "strict": "no",
+    "fallback": "only calls the recording lacks",
+    "partial": "yes, the model runs live",
+    "cut-point": "after the cut",
+}
 
 
 def _p(values: list[float], q: float) -> float:
@@ -40,15 +44,22 @@ def collect(folder: Path) -> tuple[list[dict[str, Any]], dict[str, list[float]]]
     for path in sorted(folder.glob("B*.json")):
         result = json.loads(path.read_text())
         truth = result["truth"]
-        for runs in [*truth["runs"].values(), *(truth.get("baseline_runs") or {}).values()]:
+        for runs in [
+            *truth["runs"].values(),
+            *(truth.get("baseline_runs") or {}).values(),
+        ]:
             live += [r for r in runs if r.get("seconds")]
         for setting, branches in result.get("reproduce", {}).items():
             if setting in replays:
-                replays[setting] += [v["seconds"] for v in branches.values() if v.get("seconds")]
+                replays[setting] += [
+                    v["seconds"] for v in branches.values() if v.get("seconds")
+                ]
     return live, replays
 
 
-def summary(folder: Path, live: list[dict[str, Any]], replays: dict[str, list[float]]) -> str:
+def summary(
+    folder: Path, live: list[dict[str, Any]], replays: dict[str, list[float]]
+) -> str:
     seconds = [r["seconds"] for r in live]
     tokens = [r.get("tokens") or 0 for r in live]
     live_median = statistics.median(seconds)
@@ -91,7 +102,9 @@ def summary(folder: Path, live: list[dict[str, Any]], replays: dict[str, list[fl
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--results", type=Path, required=True, help="a finished seeded-bug run folder")
+    parser.add_argument(
+        "--results", type=Path, required=True, help="a finished seeded-bug run folder"
+    )
     parser.add_argument("--out", type=Path, default=HERE / "results")
     args = parser.parse_args()
     live, replays = collect(args.results)

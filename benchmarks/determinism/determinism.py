@@ -62,12 +62,26 @@ def live_side(results: dict[str, dict[str, Any]]) -> dict[str, Any]:
             passed = sum(bench._passed(r) for r in branch_runs)
             n = len(branch_runs)
             minority = min(passed, n - passed)  # runs that disagree with the majority
-            rows.append({"bug": key, "branch": branch, "passed": passed, "runs": n, "minority": minority})
+            rows.append(
+                {
+                    "bug": key,
+                    "branch": branch,
+                    "passed": passed,
+                    "runs": n,
+                    "minority": minority,
+                }
+            )
             branches += 1
             flaky += 0 < passed < n
             misled += minority
             runs += n
-    return {"rows": rows, "branches": branches, "flaky": flaky, "misled": misled, "runs": runs}
+    return {
+        "rows": rows,
+        "branches": branches,
+        "flaky": flaky,
+        "misled": misled,
+        "runs": runs,
+    }
 
 
 def _no_keys() -> None:
@@ -77,7 +91,9 @@ def _no_keys() -> None:
             del os.environ[name]
 
 
-def replay_side(results: dict[str, dict[str, Any]], replays: int, folder: Path) -> dict[str, Any]:
+def replay_side(
+    results: dict[str, dict[str, Any]], replays: int, folder: Path
+) -> dict[str, Any]:
     _no_keys()
     by_key = {b.key: b for b in BUGS}
     root = Path(tempfile.mkdtemp(prefix="pytracer-determinism-"))
@@ -88,32 +104,52 @@ def replay_side(results: dict[str, dict[str, Any]], replays: int, folder: Path) 
             if not captured or not captured.get("shows_bug"):
                 continue
             trace = (VERDICTS / captured["trace"]).resolve()
-            if not trace.exists():  # the run was made from another folder: try beside the JSON
+            if (
+                not trace.exists()
+            ):  # the run was made from another folder: try beside the JSON
                 trace = (folder / key / Path(captured["trace"]).name).resolve()
             repo = bench.build_repo(by_key[key], root)
             seen: dict[str, list[tuple[Any, Any, Any]]] = {b: [] for b in BRANCHES}
             seconds: dict[str, list[float]] = {b: [] for b in BRANCHES}
             for i in range(replays):
-                for branch, got in bench.reproduce(by_key[key], repo, trace, "strict").items():
+                for branch, got in bench.reproduce(
+                    by_key[key], repo, trace, "strict"
+                ).items():
                     seen[branch].append((got["verdict"], got["reason"], got["exit"]))
                     seconds[branch].append(got["seconds"])
                 print(f"{key}: replay {i + 1}/{replays} done", file=sys.stderr)
             for branch in BRANCHES:
                 reported = result["reproduce"].get("strict", {}).get(branch, {})
                 distinct = sorted({s for s in seen[branch]}, key=repr)
-                rows.append({
-                    "bug": key, "branch": branch, "replays": replays,
-                    "verdicts": [s[0] for s in seen[branch]],
-                    "distinct": [{"verdict": v, "reason": r, "exit": e} for v, r, e in distinct],
-                    "matches_run": all(s[:2] == (reported.get("verdict"), reported.get("reason")) for s in seen[branch]),
-                    "seconds_median": sorted(seconds[branch])[len(seconds[branch]) // 2],
-                })
+                rows.append(
+                    {
+                        "bug": key,
+                        "branch": branch,
+                        "replays": replays,
+                        "verdicts": [s[0] for s in seen[branch]],
+                        "distinct": [
+                            {"verdict": v, "reason": r, "exit": e}
+                            for v, r, e in distinct
+                        ],
+                        "matches_run": all(
+                            s[:2] == (reported.get("verdict"), reported.get("reason"))
+                            for s in seen[branch]
+                        ),
+                        "seconds_median": sorted(seconds[branch])[
+                            len(seconds[branch]) // 2
+                        ],
+                    }
+                )
             shutil.rmtree(repo, ignore_errors=True)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     stable = sum(len(r["distinct"]) == 1 for r in rows)
-    return {"rows": rows, "branches": len(rows), "stable": stable,
-            "matches_run": sum(r["matches_run"] for r in rows)}
+    return {
+        "rows": rows,
+        "branches": len(rows),
+        "stable": stable,
+        "matches_run": sum(r["matches_run"] for r in rows),
+    }
 
 
 def _share(k: int, n: int) -> str:
@@ -148,10 +184,16 @@ def summary(folder: Path, live: dict[str, Any], replay: dict[str, Any] | None) -
     by_bug: dict[str, dict[str, str]] = {}
     for r in live["rows"]:
         mark = " (flaky)" if 0 < r["passed"] < r["runs"] else ""
-        by_bug.setdefault(r["bug"], {})[r["branch"]] = f"{r['passed']}/{r['runs']} pass{mark}"
+        by_bug.setdefault(r["bug"], {})[r["branch"]] = (
+            f"{r['passed']}/{r['runs']} pass{mark}"
+        )
     for bug in sorted(by_bug, key=bench._bug_order):
         cells = by_bug[bug]
-        lines.append(f"| {bug} | " + " | ".join(cells.get(b, "") for b in ("main", *BRANCHES)) + " |")
+        lines.append(
+            f"| {bug} | "
+            + " | ".join(cells.get(b, "") for b in ("main", *BRANCHES))
+            + " |"
+        )
     if replay is None:
         lines += ["", "Replays not run (`--live-only`)."]
         return "\n".join(lines) + "\n"
@@ -182,10 +224,18 @@ def summary(folder: Path, live: dict[str, Any], replay: dict[str, Any] | None) -
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--results", type=Path, default=VERDICTS / "results" / "v2-gpt-5.2",
-                        help="a finished seeded-bug run folder (B*.json)")
-    parser.add_argument("--replays", type=int, default=10, help="strict replays per branch")
-    parser.add_argument("--bugs", help="comma-separated, e.g. B1,B2 (default: every bug in the folder)")
+    parser.add_argument(
+        "--results",
+        type=Path,
+        default=VERDICTS / "results" / "v2-gpt-5.2",
+        help="a finished seeded-bug run folder (B*.json)",
+    )
+    parser.add_argument(
+        "--replays", type=int, default=10, help="strict replays per branch"
+    )
+    parser.add_argument(
+        "--bugs", help="comma-separated, e.g. B1,B2 (default: every bug in the folder)"
+    )
     parser.add_argument("--live-only", action="store_true", help="skip the replays")
     parser.add_argument("--out", type=Path, default=HERE / "results")
     args = parser.parse_args()
@@ -200,14 +250,20 @@ def main() -> None:
     replay = None
     if not args.live_only:
         if "TAU2_DATA_DIR" not in os.environ:
-            sys.exit("set TAU2_DATA_DIR to tau2-bench's data folder (or pass --live-only)")
+            sys.exit(
+                "set TAU2_DATA_DIR to tau2-bench's data folder (or pass --live-only)"
+            )
         if "BENCH_MODEL" not in os.environ:
             # The model names are part of every recorded input: a replay with other
             # names leaves the recording at once and says nothing about determinism.
-            sys.exit("set BENCH_MODEL (and BENCH_USER_MODEL if it differed) to the models the run recorded")
+            sys.exit(
+                "set BENCH_MODEL (and BENCH_USER_MODEL if it differed) to the models the run recorded"
+            )
         replay = replay_side(results, args.replays, folder)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "raw.json").write_text(json.dumps({"live": live, "replay": replay}, indent=1))
+    (args.out / "raw.json").write_text(
+        json.dumps({"live": live, "replay": replay}, indent=1)
+    )
     text = summary(folder, live, replay)
     (args.out / "summary.md").write_text(text)
     print(text)

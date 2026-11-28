@@ -1,21 +1,27 @@
 # gitleaks configuration for pyTracer.
 #
-# Extends the default ruleset and allowlists the synthetic secrets that the SDK
-# redaction tests use to prove those patterns get scrubbed. They are not real
-# credentials; the allowlist keeps them from showing up as false positives once
-# the repository is public and secret scanning runs.
+# Extends the default ruleset with two narrow allowlists. Each matches exact values
+# or an exact shape in exact files, so a real secret added later is still caught.
 
 title = "pyTracer"
 
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Synthetic secrets used only by the redaction/instrumentation tests"
-# Match the exact fake values (not whole files), so a real secret accidentally
-# added later would still be caught.
 regexes = [
   '''sk-abc123DEF456ghi789JKL012mno''',
   '''ghp_0123456789abcdefghijklmnopqrstuvwx''',
   '''AKIAIOSFODNN7EXAMPLE''',
 ]
+
+[[allowlists]]
+description = """Request digests in published benchmark recordings: the SDK's pytracer.http \
+attribute stores each HTTP request's "key", the first 16 hex characters of a SHA-256 of \
+its method, URL and body (pytracer_sdk/http.py), which the generic-api-key rule mistakes \
+for a credential. Only that exact shape, only in those files."""
+condition = "AND"
+paths = ['''^benchmarks/verdicts/results/[^/]+/B[0-9]+/trace\.jsonl$''']
+regexTarget = "match"
+regexes = ['''key":"[0-9a-f]{16}"''']

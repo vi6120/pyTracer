@@ -17,7 +17,9 @@ from tau2.data_model.message import ToolMessage
 
 from . import glue, harness
 
-MAX_TURNS = 15  # customer turns; a retail task needs far fewer, so a stuck loop ends early
+MAX_TURNS = (
+    15  # customer turns; a retail task needs far fewer, so a stuck loop ends early
+)
 MAX_STEPS = 12  # model calls per customer turn
 GREETING = "Hi! How can I help you today?"
 
@@ -28,7 +30,9 @@ def run(task_id: str) -> dict[str, Any]:
     run.last_session = session  # type: ignore[attr-defined]  # for the live check, even if the run raises
     history: list[Any] = [harness.system_message(session.policy)]
     agent_text = GREETING
-    calls: list[tuple[str, dict[str, Any], str]] = []  # every tool call: name, args as sent, result
+    calls: list[
+        tuple[str, dict[str, Any], str]
+    ] = []  # every tool call: name, args as sent, result
     for _ in range(MAX_TURNS):
         customer = session.user_says(agent_text)
         if customer is None:
@@ -44,5 +48,9 @@ def run(task_id: str) -> dict[str, Any]:
                 args = glue.prepare_args(call.name, call.arguments)
                 result = glue.call_tool(session, call.name, args)
                 calls.append((call.name, args, result))
-                history.append(ToolMessage(id=call.id, role="tool", content=result, requestor="assistant"))
+                history.append(
+                    ToolMessage(
+                        id=call.id, role="tool", content=result, requestor="assistant"
+                    )
+                )
     return {"task": task_id, "last_reply": agent_text, **glue.run_record(calls)}

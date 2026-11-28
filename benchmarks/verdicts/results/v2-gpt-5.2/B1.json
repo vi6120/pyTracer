@@ -1,0 +1,936 @@
+{
+ "title": "a write retried after a timeout that had already committed it",
+ "task": "88",
+ "shape": "adds a call",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 49808,
+     "seconds": 38.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 38344,
+     "seconds": 28.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 38188,
+     "seconds": 28.8
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37403,
+     "seconds": 26.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37398,
+     "seconds": 27.4
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 51252,
+     "seconds": 39.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45703,
+     "seconds": 32.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44829,
+     "seconds": 34.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45222,
+     "seconds": 32.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45358,
+     "seconds": 33.4
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37124,
+     "seconds": 26.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37423,
+     "seconds": 30.7
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37845,
+     "seconds": 29.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37036,
+     "seconds": 26.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 44157,
+     "seconds": 32.8
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44588,
+     "seconds": 32.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 58659,
+     "seconds": 43.8
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44695,
+     "seconds": 31.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44359,
+     "seconds": 30.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 58847,
+     "seconds": 37.7
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "5/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "5/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v2-gpt-5.2/B1/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37408,
+     "seconds": 27.5
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44808,
+     "seconds": 31.8
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44431,
+     "seconds": 31.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45578,
+     "seconds": 34.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45048,
+     "seconds": 31.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45588,
+     "seconds": 32.9
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37446,
+     "seconds": 27.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37245,
+     "seconds": 28.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37231,
+     "seconds": 27.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37730,
+     "seconds": 26.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times, expected 1: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 2 times: #1 failed (TimeoutError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 37865,
+     "seconds": 27.0
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44822,
+     "seconds": 30.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44460,
+     "seconds": 30.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44286,
+     "seconds": 30.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44520,
+     "seconds": 31.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 45906,
+     "seconds": 32.4
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' more often than the recording does. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 6.0
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'cancel_pending_order' with arguments the recording does not have. 1 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 6.1
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' more often than the recording does (it ran live). A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 5.9
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 6.0
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'cancel_pending_order' with arguments the recording does not have (it ran live). 3 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 11.6
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' more often than the recording does (it ran live). A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it. In partial mode the model runs live, so the branch may have left its recording because the model answered differently, not because of the change; full mode tells the two apart.",
+    "exit": 2,
+    "seconds": 52.0
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": "The model ran live (partial mode), so this verdict is not a frozen result and can change from run to run; repeat it, or judge it in full mode.",
+    "exit": 1,
+    "seconds": 54.4
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'cancel_pending_order' with arguments the recording does not have (it ran live). 1 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it. In partial mode the model runs live, so the branch may have left its recording because the model answered differently, not because of the change; full mode tells the two apart.",
+    "exit": 2,
+    "seconds": 58.5
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "Cut-point replay cannot judge this run: before it left its recording at tool 'get_order_details', tool 'cancel_pending_order' was served from the recording and never ran, so the live run after the cut started from a state the recording does not describe. Re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 5.8
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": "Cut-point replay: the branch left its recording at tool 'cancel_pending_order' and ran live from there, tools included, so this verdict comes from a live run and can change from run to run; repeat it to be sure.",
+    "exit": 1,
+    "seconds": 11.4
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

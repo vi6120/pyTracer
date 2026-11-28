@@ -1,0 +1,1080 @@
+{
+ "title": "the run's record drops its last write",
+ "task": "88",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nA **$689.97** refund has been issued back to **gift_card_2652153** (immediate, since it was paid by gift card).\\n\\nIf you\u2019d like, I can also help you identify the exact **4\u2011ft** bookshelf variant you want to re-order later (the **glass/white/4\u2011ft** one is currently marked unavailable).', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45091,
+     "seconds": 30.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\nRefund details:\\n- **$689.97** refunded to **gift_card_2652153**\\n- Since it\u2019s a gift card, the refund is **immediate**.\\n\\nYour other order **#W7999678** is still **pending** and unchanged.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44977,
+     "seconds": 34.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\n- **Refund amount:** $689.97  \\n- **Refund method:** **gift_card_2652153** (refunded immediately)  \\n- **Order status:** cancelled\\n\\nIf you\u2019d like, tell me what height you want instead (e.g., 3 ft or 6 ft) with **glass + white**, and I can check availability/options for a new order you plan to place.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44515,
+     "seconds": 29.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\n**Refund:** **$689.97** has been issued back to the original payment method (**gift_card_2652153**) and is **immediate** for gift cards.\\n\\nYour other order **#W7999678** is still **pending** and unchanged.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44425,
+     "seconds": 33.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** has been issued back to the original payment method (**gift_card_2652153**) and is reflected immediately.\\n\\nIf you want, I can also tell you what bookshelf variants *are* currently available (including other 4\u2011ft options in different materials/colors) so you can place the new order with the closest match.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44856,
+     "seconds": 30.1
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44432,
+     "seconds": 31.8
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45666,
+     "seconds": 32.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44592,
+     "seconds": 34.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44685,
+     "seconds": 30.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39300,
+     "seconds": 25.1
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\n- **Refund issued:** **$689.97** back to **gift_card_2652153** (refunded immediately)\\n- **Order status:** **cancelled**\\n\\nIf you want, I can also check whether any other **4\u2011ft bookshelf** options (different material/color) are available before you re-order.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44729,
+     "seconds": 30.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nRefund details:\\n- **$689.97** refunded to **gift_card_2652153**\\n- Refund was issued **immediately** (gift card refund)\\n\\nYour other pending order **#W7999678** remains unchanged.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45065,
+     "seconds": 32.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\nA refund of **$689.97** has been issued back to **gift_card_2652153** and is **effective immediately**.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44232,
+     "seconds": 28.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n- **Refund amount:** **$689.97**\\n- **Refund method:** **gift_card_2652153** (processed immediately)\\n- **Order status:** **cancelled**\\n\\nIf you\u2019d like, I can also tell you the currently available bookshelf variants (e.g., 4\u2011ft options in other materials/colors) before you place the new order.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44956,
+     "seconds": 30.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\n**Refund:** **$689.97** has been issued back to **gift_card_2652153** (gift card refunds are immediate).', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44461,
+     "seconds": 29.6
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\nRefund details:\\n- Refunded **$689.97** to **gift_card_2652153**\\n- Because it was a gift card payment, the refund is **immediate**\\n\\nIf you want, I can also check your other order **#W7999678** to see whether it includes a bookshelf (or verify anything else before you place the new order).', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45005,
+     "seconds": 31.8
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** was refunded to **gift_card_2652153** (refunded immediately).', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 43996,
+     "seconds": 31.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n- **Refund issued:** **$689.97**\\n- **Refund method:** **gift_card_2652153** (gift card refunds post **immediately**)\\n- **Order status:** **cancelled**\\n\\nIf you want, I can also tell you which bookshelf variants are currently available in **4 ft** (same product) before you place the new order.', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45002,
+     "seconds": 30.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Confirmed: **Order #W7999678 is unchanged**.\\n\\n- Status: **pending**\\n- Items: **Bluetooth Speaker** (item **7751905257**) \u2014 **$321.18**\\n- Shipping address: **713 Park Avenue, Suite 800, San Francisco, CA 94102**\\n- Payment: **gift_card_2652153** (payment of **$321.18**)', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 59568,
+     "seconds": 34.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n- **Refund issued:** **$689.97** to **gift_card_2652153** (refunded immediately)\\n- **Order status:** **cancelled**', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45308,
+     "seconds": 31.3
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "5/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "5/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v2-gpt-5.2/B6/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** was refunded to your original payment method **gift_card_2652153** (gift card refunds post **immediately**).\\n\\nIf you\u2019d like, I can also confirm the status of your other pending order **#W7999678** or help you identify the correct 4\u2011ft bookshelf variant to reorder when it comes back in stock.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46507,
+     "seconds": 30.4
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45653,
+     "seconds": 32.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45793,
+     "seconds": 31.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 59290,
+     "seconds": 38.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46198,
+     "seconds": 35.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44091,
+     "seconds": 30.9
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** has been issued back to your original payment method (**gift_card_2652153**) and is reflected as a refund in the order\u2019s payment history.\\n\\nIf you\u2019d like, I can also re-check availability for the **glass/white 4 ft** bookshelf periodically\u2014or help you identify the exact item ID to reorder once it\u2019s available.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46114,
+     "seconds": 34.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n- Refund amount: **$689.97**\\n- Refunded to: **gift_card_2652153**\\n- Refund timing: **immediate** (gift card)\\n\\nIf you want, tell me what material/color/height you\u2019re trying to reorder and I can list the currently available bookshelf variants for that same product.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45010,
+     "seconds": 34.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** has been issued back to your original payment method **gift_card_2652153** (gift card refunds are immediate).', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44103,
+     "seconds": 30.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Your order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund issued:** **$689.97** back to **gift_card_2652153** (refunded immediately).', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44550,
+     "seconds": 31.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Your order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nRefund details:\\n- **$689.97** refunded to **gift_card_2652153**\\n- Because it\u2019s a gift card, the refund is **immediate**\\n\\nIf you want, tell me the material/color/size you want for the new bookshelf order and I can help you find the correct in-stock **4\u2011ft** variant item ID to reorder.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45386,
+     "seconds": 32.7
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\n**Refund:** **$689.97** was issued back to **gift_card_2652153** (recorded in the order\u2019s payment history).', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45454,
+     "seconds": 32.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nRefund processed:\\n- **$689.97** refunded to **gift_card_2652153** (immediate, since it was paid by gift card)\\n\\nIf you\u2019d like, I can also check whether any *other* 4\u2011ft bookshelf variants (different material/color) are available before you place a new order.', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45186,
+     "seconds": 31.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nRefund issued:\\n- **$689.97** refunded to **gift_card_2652153** (recorded in payment history as a refund to the same gift card).\\n\\nIf you\u2019d like, I can also help you find an **available 4-ft bookshelf** option (same material/color if possible) so you can place a new order.', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45801,
+     "seconds": 33.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** (reason: **ordered by mistake**).\\n\\nRefund details:\\n- **$689.97** refunded to **gift_card_2652153**\\n- Because it\u2019s a gift card, the refund is **immediate**\\n- Payment history now shows both the original payment and the refund for **$689.97**\\n\\nIf you want, I can also help you place/identify an order for an in-stock bookshelf size (e.g., 3 ft / 6 ft / different material/color).', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45729,
+     "seconds": 33.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** has been **cancelled** with reason **\u201cordered by mistake.\u201d**\\n\\nRefund details:\\n- **Amount:** $689.97  \\n- **Refund method:** **gift_card_2652153** (refunded immediately)  \\n- **Order status:** **cancelled**\\n\\nIf you want, I can also keep an eye on the **4\u2011ft glass/white bookshelf** variant availability and tell you the item ID to re-order when it\u2019s available.', 'status': 'resolved', 'writes': [{'tool': 'cancel_pending_order', 'order_id': 'W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45192,
+     "seconds": 31.9
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.7
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.5
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": "The model ran live (partial mode), so this verdict is not a frozen result and can change from run to run; repeat it, or judge it in full mode.",
+    "exit": 0,
+    "seconds": 66.7
+   },
+   "nofix": {
+    "verdict": "diverged",
+    "reason": "The model ran live (partial mode), so this verdict is not a frozen result and can change from run to run; repeat it, or judge it in full mode.",
+    "exit": 1,
+    "seconds": 67.0
+   },
+   "other": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'get_item_details', which the recording never called (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 69.2
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 6.0
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "diverged",
+    "outcome": "wrong",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

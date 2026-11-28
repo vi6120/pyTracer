@@ -132,6 +132,27 @@ It tests pyTracer's verdict logic on many bug shapes; it says nothing about how
 live models behave, and is reported apart from the live benchmark. Cases that share
 a mutant are not independent, so the summary also counts unsafe verdicts per mutant.
 
+Measured on 28 November 2026 (`mutation/results/`, 80 minutes, no model calls): 70
+mutants, 220 cases (52 mutants shown by at least one scenario; 18 survivors no
+scenario shows), 660 verdicts per setting.
+
+| Setting | Correct | Abstained | Wrong | Unsafe | `fixed` precision | `fixed` recall |
+|---|---|---|---|---|---|---|
+| strict | 522 (79%) | 133 | 5 | **0** (95% upper bound 0.6%) | 173 of 173 | 173 of 220 |
+| fallback | 554 (84%) | 101 | 5 | **0** | 180 of 180 | 180 of 220 |
+| partial | 554 (84%) | 99 | 7 | **0** | 180 of 180 | 180 of 220 |
+| cut-point | 617 (93%) | 38 | 5 | **0** | 204 of 204 | 204 of 220 |
+
+No mutant got an unsafe verdict in any setting. **Every wrong verdict comes from one
+pyTracer bug the benchmark found:** all 22 are in the two scenarios where the agent
+recovers from a tool error (the write timeout and the upstream 502). A failure's
+fingerprint keys on the latest-started failed span, which there is the handled tool
+error rather than the error that ended the run, so two branches that fail
+differently (a `NameError` and a `ValueError`, say) get the same fingerprint and the
+second is reported `still_failing` instead of `diverged`. The fix is tracked
+separately; these numbers are for the version that ran, and a rerun with the fix
+will be reported beside them.
+
 ## Gateway ingestion
 
 Load-test the ingestion gateway with [k6](https://k6.io) while

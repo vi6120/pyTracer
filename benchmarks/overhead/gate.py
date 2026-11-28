@@ -51,9 +51,11 @@ def worker() -> None:
     for line in sys.stdin:
         runs = int(line)
         times: dict[str, list[int]] = {"plain": [], "sdk": []}
-        tracer = Tracer(InMemoryTransport())  # fresh each batch, so kept spans do not pile up
+        tracer = Tracer(
+            InMemoryTransport()
+        )  # fresh each batch, so kept spans do not pile up
         for i in range(runs):
-            for name in (("plain", "sdk") if i % 2 else ("sdk", "plain")):
+            for name in ("plain", "sdk") if i % 2 else ("sdk", "plain"):
                 pytracer.set_tracer(tracer if name == "sdk" else None)
                 start = time.perf_counter_ns()
                 (traced if name == "sdk" else plain)()
@@ -67,7 +69,10 @@ class Side:
         self.name = name
         self.proc = subprocess.Popen(
             [sys.executable, str(Path(__file__).resolve()), "worker"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            env=env,
         )
         hello = json.loads(self._read())
         self.spans: int = hello["spans"]
@@ -93,7 +98,9 @@ class Side:
                 self.times[name].extend(values)
 
     def added_us_per_span(self) -> float:
-        added_ns = statistics.median(self.times["sdk"]) - statistics.median(self.times["plain"])
+        added_ns = statistics.median(self.times["sdk"]) - statistics.median(
+            self.times["plain"]
+        )
         return added_ns / 1000 / self.spans
 
     def close(self) -> None:
@@ -102,7 +109,9 @@ class Side:
         self.proc.wait()
 
 
-def measure(base_src: Path, head_src: Path, rounds: int, batch: int, warmup: int, seed: int) -> tuple[float, float]:
+def measure(
+    base_src: Path, head_src: Path, rounds: int, batch: int, warmup: int, seed: int
+) -> tuple[float, float]:
     """Added µs per span at the median, for the base and the head, measured in alternating rounds."""
     sides = [Side("base", base_src), Side("head", head_src)]
     try:
@@ -125,9 +134,11 @@ def verdict(base: float, head: float, args: argparse.Namespace) -> str | None:
     if head > args.ceiling_us:
         return f"adds {head:.0f} µs per span, over the {args.ceiling_us:.0f} µs ceiling"
     if head > base * args.max_slowdown and head - base > args.min_delta_us:
-        return (f"adds {head:.0f} µs per span against the base's {base:.0f} µs "
-                f"({head / base:.2f}x; the gate allows up to {args.max_slowdown:.2f}x, or up to "
-                f"{args.min_delta_us:.0f} µs more)")
+        return (
+            f"adds {head:.0f} µs per span against the base's {base:.0f} µs "
+            f"({head / base:.2f}x; the gate allows up to {args.max_slowdown:.2f}x, or up to "
+            f"{args.min_delta_us:.0f} µs more)"
+        )
     return None
 
 
@@ -136,10 +147,16 @@ def main() -> None:
         worker()
         return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base", type=Path, required=True, help="the base branch's packages/sdk/src")
-    parser.add_argument("--head", type=Path, required=True, help="the change's packages/sdk/src")
+    parser.add_argument(
+        "--base", type=Path, required=True, help="the base branch's packages/sdk/src"
+    )
+    parser.add_argument(
+        "--head", type=Path, required=True, help="the change's packages/sdk/src"
+    )
     parser.add_argument("--rounds", type=int, default=30)
-    parser.add_argument("--batch", type=int, default=40, help="runs of each kind per round")
+    parser.add_argument(
+        "--batch", type=int, default=40, help="runs of each kind per round"
+    )
     parser.add_argument("--warmup", type=int, default=100)
     parser.add_argument("--max-slowdown", type=float, default=1.25)
     parser.add_argument("--min-delta-us", type=float, default=15.0)
@@ -149,7 +166,14 @@ def main() -> None:
 
     tries: list[tuple[float, float, str | None]] = []
     for attempt in range(2):  # a failure is measured again before it counts
-        base, head = measure(args.base, args.head, args.rounds, args.batch, args.warmup, args.seed + attempt)
+        base, head = measure(
+            args.base,
+            args.head,
+            args.rounds,
+            args.batch,
+            args.warmup,
+            args.seed + attempt,
+        )
         tries.append((base, head, verdict(base, head, args)))
         if tries[-1][2] is None:
             break
@@ -162,7 +186,10 @@ def main() -> None:
         "",
         "| Try | Base (µs per span) | Change (µs per span) | Ratio | Result |",
         "|---|---|---|---|---|",
-        *[f"| {i + 1} | {b:.0f} | {h:.0f} | {h / b:.2f}x | {r or 'pass'} |" for i, (b, h, r) in enumerate(tries)],
+        *[
+            f"| {i + 1} | {b:.0f} | {h:.0f} | {h / b:.2f}x | {r or 'pass'} |"
+            for i, (b, h, r) in enumerate(tries)
+        ],
         "",
         "Result: **" + ("fail" if failed else "pass") + "**",
     ]

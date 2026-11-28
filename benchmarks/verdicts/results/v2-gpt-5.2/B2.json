@@ -1,0 +1,936 @@
+{
+ "title": "order ids lose their '#', so every order lookup fails",
+ "task": "0",
+ "shape": "changes arguments",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 32741,
+     "seconds": 36.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 21416,
+     "seconds": 20.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 23946,
+     "seconds": 28.7
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 57822,
+     "seconds": 42.7
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 25763,
+     "seconds": 24.6
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46696,
+     "seconds": 34.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 77960,
+     "seconds": 51.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40613,
+     "seconds": 32.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 45496,
+     "seconds": 37.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39386,
+     "seconds": 27.4
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 31056,
+     "seconds": 28.4
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 20927,
+     "seconds": 20.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 26638,
+     "seconds": 25.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 47291,
+     "seconds": 36.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 52167,
+     "seconds": 39.9
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 45731,
+     "seconds": 34.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 39927,
+     "seconds": 30.1
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 39901,
+     "seconds": 31.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '6342039236'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 77295,
+     "seconds": 42.0
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 39564,
+     "seconds": 29.1
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "4/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "4/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v2-gpt-5.2/B2/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 43594,
+     "seconds": 34.6
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 33569,
+     "seconds": 29.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 41178,
+     "seconds": 34.6
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 61766,
+     "seconds": 40.9
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 57150,
+     "seconds": 38.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40736,
+     "seconds": 31.2
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 24615,
+     "seconds": 29.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 34163,
+     "seconds": 37.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 31201,
+     "seconds": 27.2
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 21964,
+     "seconds": 22.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 31243,
+     "seconds": 32.9
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7747408585', '7706410293'], payment_method_id='credit_card_9513926') was called 2 times: #1 failed (ValueError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 53156,
+     "seconds": 33.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '6342039236'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 82093,
+     "seconds": 43.3
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '6342039236']; new_item_ids=['7747408585', '6342039236'])"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7747408585', '6342039236'], payment_method_id='credit_card_9513926') was called 2 times: #1 failed (ValueError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 76793,
+     "seconds": 44.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7747408585', '7706410293'], payment_method_id='credit_card_9513926') was called 2 times: #1 failed (ValueError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 60858,
+     "seconds": 37.5
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40296,
+     "seconds": 30.7
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' with arguments the recording does not have. 1 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 5.9
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.6
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' with arguments the recording does not have. 1 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 5.5
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' with arguments the recording does not have (it ran live). 10 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 24.8
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.9
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' with arguments the recording does not have (it ran live). 18 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.",
+    "exit": 2,
+    "seconds": 43.8
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'get_user_details' more often than the recording does (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 70.8
+   },
+   "nofix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details' with arguments the recording does not have (it ran live). 4 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it. In partial mode the model runs live, so the branch may have left its recording because the model answered differently, not because of the change; full mode tells the two apart.",
+    "exit": 2,
+    "seconds": 73.4
+   },
+   "other": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'transfer_to_human_agents' with arguments the recording does not have (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 55.6
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": "Cut-point replay: the branch left its recording at tool 'get_order_details' and ran live from there, tools included, so this verdict comes from a live run and can change from run to run; repeat it to be sure.",
+    "exit": 0,
+    "seconds": 30.5
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.7
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": "Cut-point replay: the branch left its recording at tool 'get_order_details' and ran live from there, tools included, so this verdict comes from a live run and can change from run to run; repeat it to be sure.",
+    "exit": 1,
+    "seconds": 23.0
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

@@ -51,7 +51,10 @@ KINDS = {"llm": SpanKind.LLM, "tool": SpanKind.TOOL}
 
 def load_steps() -> tuple[list[dict[str, Any]], float]:
     """The recorded model and tool calls, in order, and the run's recorded model time (ms)."""
-    spans = [json.loads(line) for line in (HERE / "fixture_run.jsonl").read_text().splitlines()]
+    spans = [
+        json.loads(line)
+        for line in (HERE / "fixture_run.jsonl").read_text().splitlines()
+    ]
     steps = [s for s in spans if s["kind"] in KINDS]
     model_ms = sum(s["latency_ms"] for s in steps if s["kind"] == "llm")
     return steps, model_ms
@@ -71,7 +74,9 @@ def build_agent(steps: list[dict[str, Any]], instrumented: bool) -> Callable[[],
 
             if instrumented:
                 stub = pytracer.op(
-                    kind=KINDS[step["kind"]], name=step["name"], tool_name=step.get("tool_name")
+                    kind=KINDS[step["kind"]],
+                    name=step["name"],
+                    tool_name=step.get("tool_name"),
                 )(stub)
             cache[key] = stub
         calls.append((cache[key], step["input"]))
@@ -111,9 +116,14 @@ def machine() -> dict[str, str]:
     cpu = platform.processor() or platform.machine()
     if sys.platform == "darwin":
         try:
-            cpu = subprocess.run(
-                ["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True
-            ).stdout.strip() or cpu
+            cpu = (
+                subprocess.run(
+                    ["sysctl", "-n", "machdep.cpu.brand_string"],
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+                or cpu
+            )
         except OSError:
             pass
     return {
@@ -142,10 +152,15 @@ def main() -> None:
     tracers: dict[str, Tracer | None] = {
         "none": None,
         "sdk": Tracer(InMemoryTransport()),
-        "sdk-no-redaction": Tracer(InMemoryTransport(), redactor=Redactor(enabled=False)),
+        "sdk-no-redaction": Tracer(
+            InMemoryTransport(), redactor=Redactor(enabled=False)
+        ),
         "sdk-http": Tracer(HTTPTransport(local_endpoint(), api_key="benchmark")),
     }
-    agents = {name: build_agent(steps, instrumented=t is not None) for name, t in tracers.items()}
+    agents = {
+        name: build_agent(steps, instrumented=t is not None)
+        for name, t in tracers.items()
+    }
     times: dict[str, list[int]] = {name: [] for name in tracers}
     order = list(tracers)
     rng = random.Random(args.seed)
@@ -190,8 +205,11 @@ def main() -> None:
         added = p50 - base
         lines.append(
             f"| {name} | {p50:.3f} | {pct(values, 0.95):.3f} | {pct(values, 0.99):.3f} | "
-            + ("- | - | - |" if name == "none" else
-               f"{added:.3f} | {1000 * added / spans_per_run:.1f} µs | {100 * added / model_ms:.3f}% |")
+            + (
+                "- | - | - |"
+                if name == "none"
+                else f"{added:.3f} | {1000 * added / spans_per_run:.1f} µs | {100 * added / model_ms:.3f}% |"
+            )
         )
     lines += [
         "",

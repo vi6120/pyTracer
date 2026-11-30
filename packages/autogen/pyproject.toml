@@ -15,7 +15,7 @@ dependencies = [
     # AutoGen is not a dependency: the exporter also serves other GenAI-instrumented
     # libraries, and every autogen-core release is 0.4.0 or later, all of which CI
     # verifies (see pytracer_autogen.versions). 1.27.0 is AutoGen 0.4.0's floor.
-    "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-sdk>=1.45.2",
 ]
 
 [project.urls]
@@ -26,10 +26,10 @@ Issues = "https://github.com/vi6120/pyTracer/issues"
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0",
-    "autogen-core>=0.4.0",
-    "ruff>=0.5",
-    "mypy>=1.10",
+    "pytest>=9.2.0",
+    "autogen-core>=0.7.5",
+    "ruff>=0.17.6",
+    "mypy>=2.4.1",
 ]
 
 [tool.hatch.build.targets.wheel]

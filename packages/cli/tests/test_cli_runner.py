@@ -258,3 +258,31 @@ def test_live_and_freeze_overlap_is_config_error(tmp_path: Path) -> None:
     result = run_path(collection)
     assert not result.passed
     assert "both live and frozen" in (result.scenarios[0].config_error or "")
+
+
+def _pinned(tmp_path: Path, reproduces: dict[str, list[str]]) -> Path:
+    record_trace(cli_sample_agent.agent, {"task": "find cats"}, tmp_path / "trace.jsonl")
+    return write_collection(tmp_path, [{
+        "name": "pinned", "agent": "cli_sample_agent:agent", "entry": {"task": "find cats"},
+        "trace": "trace.jsonl", "mode": "full",
+        "assertions": [{"type": "no_errors"}, {"type": "contains", "needle": "not-in-output"}],
+        "reproduces": reproduces,
+    }])
+
+
+def test_a_run_says_whether_it_shows_the_captured_failure(tmp_path: Path) -> None:
+    # The run fails `contains` and passes `no_errors`: exactly the declared failure.
+    shown = run_path(_pinned(tmp_path, {"fails": ["contains"], "passes": ["no_errors"]})).scenarios[0]
+    assert shown.shows_failure is True
+    assert shown.reproduces == {"fails": ["contains"], "passes": ["no_errors"]}
+
+
+def test_a_run_with_another_failure_does_not_show_it(tmp_path: Path) -> None:
+    # Declared: `no_errors` fails. It passes here, so this run shows another failure.
+    other = run_path(_pinned(tmp_path, {"fails": ["no_errors"]})).scenarios[0]
+    assert other.shows_failure is False
+
+
+def test_a_scenario_without_reproduces_reports_none(tmp_path: Path) -> None:
+    result = run_path(_make(tmp_path, [{"type": "no_errors"}])).scenarios[0]
+    assert result.reproduces is None and result.shows_failure is None

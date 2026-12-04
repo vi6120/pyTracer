@@ -119,6 +119,12 @@
 
 ### Fixed
 
+- **`pytracer-autogen` with OpenTelemetry 1.46.** OpenTelemetry SDK 1.46.0 (4 December
+  2026) calls a log processor's `shutdown()` with a timeout, which the processor that
+  reads GenAI model content did not accept, so shutting the logger provider down
+  raised a `TypeError`. It now accepts it; model content is still captured on 1.46,
+  and on earlier releases as before.
+
 - **A failure the agent recovered from could decide a run's fingerprint.** The
   fingerprint keyed on the latest-started failed span, so when an agent retried a
   timeout or worked around an upstream error and then failed for another reason,

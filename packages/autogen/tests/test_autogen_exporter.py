@@ -378,6 +378,19 @@ def _event_name(name: str) -> dict[str, Any]:
     return {"attributes": {"event.name": name}}
 
 
+def _on_span(span_id: int) -> dict[str, Any]:
+    """Tie a log record to a span the way this OpenTelemetry supports: a ``span_id``
+    field (before 1.46), or the current span's context, which 1.46 reads the span id
+    from (the record is emitted inside that span)."""
+    import inspect
+
+    from opentelemetry._logs import LogRecord
+
+    if "span_id" in inspect.signature(LogRecord.__init__).parameters:
+        return {"span_id": span_id}
+    return {}
+
+
 def test_model_content_from_genai_log_records_fills_the_llm_span() -> None:
     # opentelemetry-instrumentation-openai-v2 leaves the chat span empty and sends
     # the prompt and reply as log records carrying the span's id.
@@ -398,7 +411,7 @@ def test_model_content_from_genai_log_records_fills_the_llm_span() -> None:
             ("gen_ai.user.message", {"content": "weather?"}),
             ("gen_ai.choice", {"index": 0, "message": {"role": "assistant", "content": "sunny"}}),
         ):
-            logger.emit(LogRecord(span_id=span_id, body=body, **_event_name(name)))
+            logger.emit(LogRecord(body=body, **_on_span(span_id), **_event_name(name)))
     tracer.flush()
     (llm,) = [s for s in sink.spans if s.kind is K.LLM]
     assert llm.input == [

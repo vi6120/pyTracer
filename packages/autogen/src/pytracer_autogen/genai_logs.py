@@ -69,7 +69,9 @@ def genai_log_processor() -> Any:
 
         emit = on_emit  # the SDK's method name before on_emit
 
-        def shutdown(self) -> None:
+        def shutdown(self, *args: Any, **kwargs: Any) -> None:
+            # OpenTelemetry 1.46 passes a timeout (``timeout_millis``); earlier
+            # releases pass nothing. There is nothing to release either way.
             pass
 
         def force_flush(self, timeout_millis: int = 30_000) -> bool:

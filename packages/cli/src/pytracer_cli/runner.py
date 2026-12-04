@@ -38,7 +38,7 @@ from pytracer_replay import (
 )
 from pytracer_sdk.schema import Span, SpanKind, SpanStatus
 
-from .collection import AssertionSpec, Collection, ScenarioSpec, load_collection
+from .collection import AssertionSpec, Collection, ReproducesSpec, ScenarioSpec, load_collection
 from .trace_io import read_trace_text
 
 
@@ -63,6 +63,18 @@ class ScenarioResult:
     # The recording the scenario replayed, so a report can read what a frozen call
     # cost when it was recorded (a replayed call costs nothing).
     recording: list[Span] = field(default_factory=list)
+    # The failure the scenario captures (``reproduces``), and whether this run shows
+    # it: those assertions failed and the others named passed. None when not declared.
+    reproduces: dict[str, list[str]] | None = None
+    shows_failure: bool | None = None
+
+
+def shows_failure(spec: ReproducesSpec, results: list[AssertionResult]) -> bool:
+    """Whether a run's assertion results show the failure ``spec`` describes."""
+    passed = {r.name: r.passed for r in results}
+    return all(passed.get(name) is False for name in spec.fails) and all(
+        passed.get(name) is True for name in spec.passes
+    )
 
 
 @dataclass
@@ -296,6 +308,7 @@ def run_scenario(
     assertion_results = run_assertions(result, assertions)
     # A scenario passes when it did not error and every assertion passed.
     passed = not result.failed and all_passed(assertion_results)
+    pinned = scenario.reproduces
     return ScenarioResult(
         name=scenario.name,
         passed=passed,
@@ -303,6 +316,8 @@ def run_scenario(
         assertions=assertion_results,
         fingerprint=fingerprint(result),
         recording=spans,
+        reproduces=pinned.model_dump() if pinned else None,
+        shows_failure=shows_failure(pinned, assertion_results) if pinned else None,
     )
 
 

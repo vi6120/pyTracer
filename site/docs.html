@@ -310,7 +310,10 @@ scenarios:
       - { type: contains, needle: "refunded" }
       - { type: route, expected: [planner, billing] }   # agents visited, in order
       - { type: tools_used, expected: [charge_card], exact: false }
-      - { type: step_count, expected: 3, kind: tool }    # count spans of one kind</code></pre>
+      - { type: step_count, expected: 3, kind: tool }    # count spans of one kind
+    reproduces:                # the failure this scenario captures, by assertion name
+      fails: [contains]        # must fail on the baseline
+      passes: [no_errors]      # must still pass there</code></pre>
     <p><code>live</code> and <code>freeze</code> are the <strong>selective, per-step
     freeze</strong>: freeze a whole recorded run except the one step under test, or vice
     versa. <code>freeze_time</code> / <code>seed</code> pin the clock, timestamps, UUIDs
@@ -321,6 +324,15 @@ scenarios:
     prompt: when a frozen model op's input no longer matches the recording, it runs that
     op live so the edit is actually evaluated, rather than reporting a diverge a frozen
     replay cannot judge. It makes a live model call, so it drops the sandbox.</p>
+    <p><code>reproduces</code> names the failure a scenario captures: the assertions it
+    must fail and, optionally, those it must still pass. <code>pytracer reproduce</code>
+    gives a verdict only when the baseline shows exactly that failure; otherwise it says
+    <code>cannot reproduce</code> and what the recording shows instead. Use it when a
+    recording can fail for a reason other than the bug, for example a run where the model
+    never reached the step the bug is in: without it, such a recording would report the
+    branch as still failing whatever the fix. The names are the assertions' own (their
+    <code>name</code>, else their type), and a name the scenario does not have is an
+    error when the collection loads.</p>
     <p><strong>Positional matching</strong> (<code>partial</code> mode) tolerates a model
     that re-words a tool's input each run: when an input does not match a recording
     exactly, the Nth call is served the Nth recording for that op, by call order. It

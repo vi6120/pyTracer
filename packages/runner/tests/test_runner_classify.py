@@ -411,3 +411,15 @@ def test_the_reason_says_what_the_recording_shows_instead() -> None:
     assert "does not show the failure this scenario captures" in reason
     assert "should fail record and pass writes, but writes failed" in reason
     assert "Re-record a run that shows the bug" in reason
+
+
+def test_an_agreed_live_verdict_says_its_runs_agreed() -> None:
+    from pytracer_runner import explain_reproduction
+
+    base = _run([{"name": "s", "passed": False, "fingerprint": "bug"}])
+    cand = _run([{"name": "s", "passed": True, "cut_at": "tool 'lookup'",
+                  "unrecorded_calls": ["tool 'lookup'"]}])
+    cand["live_repeats"] = {"s": ["fixed", "fixed", "fixed"]}
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.FIXED}
+    assert "all 3 runs gave it" in explain_reproduction(base, cand, verdicts)["s"]

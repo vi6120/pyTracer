@@ -370,3 +370,44 @@ def test_a_cut_after_a_frozen_write_cannot_be_judged() -> None:
     assert verdicts == {"s": Outcome.CANNOT_JUDGE}
     reason = explain_reproduction(BASE_WRITES, cand, verdicts)["s"]
     assert "tool 'refund'" in reason and "never ran" in reason
+
+
+# --- A scenario that names the failure it captures (reproduces) -----------------
+
+def _pinned(*, passed: bool, shows: bool | None, fp: str | None = "bug") -> dict[str, Any]:
+    return {
+        "name": "s", "passed": passed, "fingerprint": fp, "unrecorded_calls": [],
+        "reproduces": {"fails": ["record"], "passes": ["writes"]}, "shows_failure": shows,
+        "assertions": [
+            {"name": "record", "passed": False, "detail": "status no_action"},
+            {"name": "writes", "passed": False if shows is False else True, "detail": ""},
+        ],
+    }
+
+
+def test_a_baseline_without_the_pinned_failure_cannot_reproduce() -> None:
+    # The recording failed, but not with the failure the scenario captures (the write
+    # never happened, so the record bug could not show): no verdict, even for a pass.
+    base = _run([_pinned(passed=False, shows=False)])
+    for cand in (_run([_pinned(passed=True, shows=None, fp=None)]), _run([_pinned(passed=False, shows=False)])):
+        assert classify_reproduction(base, cand) == {"s": Outcome.CANNOT_REPRODUCE}
+
+
+def test_a_baseline_with_the_pinned_failure_is_judged_as_usual() -> None:
+    base = _run([_pinned(passed=False, shows=True)])
+    fixed = _run([_pinned(passed=True, shows=None, fp=None)])
+    same = _run([_pinned(passed=False, shows=True)])
+    assert classify_reproduction(base, fixed) == {"s": Outcome.FIXED}
+    assert classify_reproduction(base, same) == {"s": Outcome.STILL_FAILING}
+
+
+def test_the_reason_says_what_the_recording_shows_instead() -> None:
+    from pytracer_runner import explain_reproduction
+
+    base = _run([_pinned(passed=False, shows=False)])
+    cand = _run([_pinned(passed=True, shows=None, fp=None)])
+    verdicts = classify_reproduction(base, cand)
+    reason = explain_reproduction(base, cand, verdicts)["s"]
+    assert "does not show the failure this scenario captures" in reason
+    assert "should fail record and pass writes, but writes failed" in reason
+    assert "Re-record a run that shows the bug" in reason

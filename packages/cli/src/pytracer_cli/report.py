@@ -228,6 +228,10 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 "assertions": [
                     {"name": a.name, "passed": a.passed, "detail": a.detail} for a in s.assertions
                 ],
+                # The failure the scenario captures, and whether this run shows it;
+                # `reproduce` judges a branch only against a baseline that does.
+                "reproduces": s.reproduces,
+                "shows_failure": s.shows_failure,
                 # What the agent returned, every span of the replayed run, and the
                 # ops it called more than once (with how each attempt ended).
                 "return_value": _json_value(s.replay.return_value),

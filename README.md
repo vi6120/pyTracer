@@ -255,6 +255,19 @@ before the cut, the live run starts from a state the recording does not describe
 it still says `cannot judge`. Live tools can have real side effects: use it where the
 tools are safe to run (a test database, a sandboxed service).
 
+**Pin the failure a scenario captures.** A recording can fail for a reason other than
+the bug (say, the model never reached the step the bug is in), and then no fix can
+pass in it. Name the failure in the scenario, by assertion:
+
+```yaml
+    reproduces:
+      fails: [record]     # the failure under test
+      passes: [writes]    # and only that: these must still pass
+```
+
+`reproduce` then gives a verdict only when the baseline shows exactly that failure, and
+otherwise says `cannot reproduce` and what the recording shows instead.
+
 With `--isolation docker` (the default) each ref installs into a throwaway container;
 with `--isolation local` it runs in your current environment and installs nothing
 (`--install` / `--no-install` override either).

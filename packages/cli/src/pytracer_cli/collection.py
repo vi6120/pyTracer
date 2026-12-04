@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pytracer_replay import ReplayMode
 
 # Assertion types expressible declaratively in a file (predicate / llm_judge
@@ -59,6 +59,21 @@ class AssertionSpec(BaseModel):
     tools: list[str] | None = None
 
 
+class ReproducesSpec(BaseModel):
+    """The failure a scenario captures: the assertions it fails, and those it must still
+    pass. ``reproduce`` judges a branch only when the baseline shows exactly this."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fails: list[str]
+    passes: list[str] = Field(default_factory=list)
+
+
+def assertion_name(spec: AssertionSpec) -> str:
+    """The name an assertion reports under: its ``name``, else its type."""
+    return spec.name or spec.type
+
+
 class ScenarioSpec(BaseModel):
     """One test scenario: which agent to run, against which trace, and how to judge it."""
 
@@ -102,6 +117,29 @@ class ScenarioSpec(BaseModel):
     # fix that changes the calls can still be judged, from a live run.
     cut_point: bool = False
     assertions: list[AssertionSpec] = Field(default_factory=list)
+    # The failure this scenario captures, by assertion name: ``fails`` must fail and
+    # ``passes`` must pass on the baseline, or ``reproduce`` gives no verdict, since
+    # its recording does not show the bug (say, a run that failed before reaching it).
+    reproduces: ReproducesSpec | None = None
+
+    @model_validator(mode="after")
+    def _check_reproduces(self) -> ScenarioSpec:
+        if self.reproduces is None:
+            return self
+        names = {assertion_name(a) for a in self.assertions}
+        listed = [*self.reproduces.fails, *self.reproduces.passes]
+        unknown = sorted(set(listed) - names)
+        if not self.reproduces.fails:
+            raise ValueError(f"scenario {self.name!r}: 'reproduces.fails' needs at least one assertion")
+        if unknown:
+            raise ValueError(
+                f"scenario {self.name!r}: 'reproduces' names assertions it does not have: {unknown} "
+                f"(its assertions: {sorted(names)})"
+            )
+        both = sorted(set(self.reproduces.fails) & set(self.reproduces.passes))
+        if both:
+            raise ValueError(f"scenario {self.name!r}: {both} cannot both fail and pass in 'reproduces'")
+        return self
 
 
 class Collection(BaseModel):

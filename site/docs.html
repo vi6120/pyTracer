@@ -427,6 +427,14 @@ pytest -v
     <code>pytracer reproduce --evaluate-changed-prompts</code> to run the changed model
     call live and evaluate it; that verdict holds only if nothing after the changed call
     also changed.</p>
+    <p><strong>Verdicts from a live run are repeated.</strong> When a verdict rests on a
+    live run (cut-point replay past its cut, or a model running live in partial mode),
+    the model or a tool can answer differently next time. <code>reproduce</code> runs
+    that ref 3 times in all (<code>--live-repeats</code>; a live baseline too) and keeps
+    the verdict only if every run gave it, saying so; if they disagree it reports
+    <strong>cannot judge</strong> with the split (for example fixed in 2 runs, diverged in
+    1). Frozen verdicts are deterministic and run once. <code>--live-repeats 1</code>
+    turns repeats off.</p>
     <p>A runnable, self-contained example of exactly this is in
     <a href="https://github.com/vi6120/pyTracer/tree/main/examples/reproduce-demo">examples/reproduce-demo</a>:
     one command builds a buggy branch and a fix branch and reproduces the captured

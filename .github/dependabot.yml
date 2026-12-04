@@ -12,6 +12,10 @@ updates:
       - "/packages/*"
     schedule:
       interval: "weekly"
+    # The packages are libraries: their ranges (">=") are the oldest versions they
+    # support, so raising a floor drops users (an AutoGen 0.4 install needs an older
+    # OpenTelemetry). Only change a range when a new release falls outside it.
+    versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 10
     groups:
       python-deps:

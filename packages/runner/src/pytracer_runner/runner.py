@@ -177,7 +177,9 @@ def classify_reproduction(
       both runs stayed on their recordings.
     - CANNOT_REPRODUCE: the baseline left its recordings (a frozen call found no
       recording, or ran live), so it never reproduced the captured failure and
-      there is nothing to compare.
+      there is nothing to compare. Also when the scenario names the failure it
+      captures (``reproduces``) and the baseline does not show exactly that failure:
+      its recording is of another failure, so no verdict about this bug follows.
     - CANNOT_JUDGE: the candidate left its recordings, passing or failing: its
       outcome came from calls that were not frozen, so it says nothing reliable
       about the fix. A model call evaluated live on request
@@ -197,6 +199,9 @@ def classify_reproduction(
     for scenario in candidate.get("scenarios", []):
         name = scenario["name"]
         base = base_by_name.get(name)
+        if base is not None and base.get("shows_failure") is False:
+            verdicts[name] = Outcome.CANNOT_REPRODUCE
+            continue
         if (
             base is not None
             and not base.get("passed")
@@ -278,6 +283,8 @@ def explain_reproduction(
         elif value == "cannot_judge":
             scenario = cand_by_name.get(name, {})
             reasons[name] = _why(scenario, "the branch") + _live_model_path(scenario, "the branch")
+        elif value == "cannot_reproduce" and base_by_name.get(name, {}).get("shows_failure") is False:
+            reasons[name] = _not_the_pinned_failure(base_by_name[name])
         elif value == "cannot_reproduce":
             scenario = base_by_name.get(name, {})
             mode = scenario.get("mode")
@@ -302,6 +309,24 @@ def explain_reproduction(
                 )
             reasons[name] = _why(scenario, "the baseline") + advice
     return reasons
+
+
+def _not_the_pinned_failure(scenario: Mapping[str, Any]) -> str:
+    """Why a baseline that does not show the scenario's declared failure has no verdict."""
+    pinned = scenario.get("reproduces") or {}
+    passed = {a.get("name"): a.get("passed") for a in scenario.get("assertions", [])}
+    wanted = [f"fail {', '.join(pinned.get('fails', []))}"]
+    if pinned.get("passes"):
+        wanted.append(f"pass {', '.join(pinned['passes'])}")
+    off = [n for n in pinned.get("fails", []) if passed.get(n) is not False]
+    off_text = [f"{n} passed" for n in off]
+    off_text += [f"{n} failed" for n in pinned.get("passes", []) if passed.get(n) is not True]
+    return (
+        f"The recording does not show the failure this scenario captures: the baseline "
+        f"should {' and '.join(wanted)}, but {', '.join(off_text)}. It recorded a different "
+        "failure, so no verdict about this bug follows from it. Re-record a run that shows "
+        "the bug, or correct the scenario's 'reproduces'."
+    )
 
 
 def _live_model_path(scenario: Mapping[str, Any], who: str) -> str:

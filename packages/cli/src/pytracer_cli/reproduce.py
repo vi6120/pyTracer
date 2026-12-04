@@ -61,12 +61,20 @@ def run_reproduction(
     evaluate_changed_prompts: bool = False,
     install: bool | None = None,
     cut_point: bool = False,
+    live_repeats: int = 3,
 ) -> tuple[Any, Any, dict[str, Any]]:
     """Reproduce the collection on both refs and classify each scenario.
 
     Returns (baseline_result, candidate_result, verdicts). Raises if either run
     produced no results (for example a failed dependency install); the error
     carries the run's stderr so the cause is visible, not truncated.
+
+    A verdict that rests on a live run (cut-point replay after its cut, or a model
+    running live in partial or live mode) can change from run to run. Those refs are
+    run ``live_repeats`` times in all, and such a verdict stands only if every run
+    gave it; otherwise it becomes ``cannot_judge``. Each repeated scenario's verdicts
+    are kept in the candidate results under ``live_repeats``, for the explanation.
+    Frozen verdicts are deterministic and are never repeated.
     """
     # Passed only when on, so a runner written before cut-point replay still works.
     extra: dict[str, Any] = {"cut_point": True} if cut_point else {}
@@ -96,7 +104,58 @@ def run_reproduction(
         if run.results is None:
             raise RuntimeError(_no_results(which, ref, run))
     verdicts = classify(baseline.results, candidate.results)
+    live = _rests_on_a_live_run(baseline.results, candidate.results, verdicts)
+    if live_repeats <= 1 or not live:
+        return baseline, candidate, verdicts
+
+    def again(ref: str, which: str) -> Any:
+        run = runner.reproduce(
+            ref, collection_path, frozen_trace=frozen_trace, trace_dest=trace_dest,
+            env_file=env_file, env_dest=env_dest,
+            evaluate_changed_prompts=evaluate_changed_prompts, install=install, **extra,
+        )
+        if run.results is None:
+            raise RuntimeError(_no_results(which, ref, run))
+        return run.results
+
+    # A baseline that also ran live (partial or live mode) is repeated with it; a
+    # frozen baseline gives the same result every time and is reused.
+    baseline_live = any(
+        s.get("mode") in _LIVE_MODES for s in baseline.results.get("scenarios", [])
+    )
+    seen: dict[str, list[str]] = {name: [_value(verdicts[name])] for name in live}
+    for _ in range(live_repeats - 1):
+        base_results = again(baseline_ref, "baseline") if baseline_live else baseline.results
+        more = classify(base_results, again(candidate_ref, "candidate"))
+        for name in live:
+            seen[name].append(_value(more.get(name)))
+    for name, values in seen.items():
+        if len(set(values)) > 1:
+            verdicts[name] = type(verdicts[name])("cannot_judge")
+    candidate.results["live_repeats"] = seen
     return baseline, candidate, verdicts
+
+
+_LIVE_MODES = {"partial", "live"}
+_VERDICTS = {"fixed", "still_failing", "diverged"}
+
+
+def _value(verdict: Any) -> str:
+    return str(getattr(verdict, "value", verdict))
+
+
+def _rests_on_a_live_run(
+    baseline: dict[str, Any], candidate: dict[str, Any], verdicts: dict[str, Any]
+) -> list[str]:
+    """Scenarios whose verdict came from a live run: a cut-point replay past its cut,
+    or a model running live. Abstentions already say there is no verdict."""
+    live = {
+        s["name"]
+        for run in (baseline, candidate)
+        for s in run.get("scenarios", [])
+        if s.get("mode") in _LIVE_MODES or s.get("cut_at")
+    }
+    return sorted(n for n, v in verdicts.items() if n in live and _value(v) in _VERDICTS)
 
 
 def format_verdicts(verdicts: dict[str, Any], reasons: dict[str, str] | None = None) -> str:

@@ -17,6 +17,14 @@
 
 ### Added
 
+- **Pin the failure a scenario captures** (`reproduces: {fails: [...], passes: [...]}`,
+  by assertion name). `pytracer reproduce` judges a branch only when the baseline shows
+  exactly that failure, and otherwise says `cannot reproduce` with what the recording
+  shows instead. A recording that fails for another reason (the model never reached
+  the step the bug is in) used to give a confident `still failing` whatever the fix;
+  the seeded-bug benchmark's B7 was such a case. `pytracer run --json` reports
+  `reproduces` and `shows_failure` per scenario. Scenarios without it are unchanged.
+
 - **Compressed traces.** A trace file ending in `.jsonl.zst` is read transparently
   by `pytracer run`, `reproduce` and `record --from-file`, and `pytracer record
   --zstd` writes one. Traces repeat the prompt and conversation on every model call,

@@ -33,12 +33,11 @@ MOCKABLE_KINDS: frozenset[SpanKind] = frozenset({SpanKind.TOOL, SpanKind.LLM})
 DRAFT_MISSING = "pytracer.draft.missing"
 # Set by ``pytracer import`` on every span of an imported trace.
 DRAFT = "pytracer.draft"
-# Set by ``pytracer import`` on a model call whose trace did not record the tools
-# offered to the model: it is also matched with the call's tools left out (see
-# MockSet.lookup), and ``reproduce`` compares the tools the two refs offer instead.
-DRAFT_TOOLS_UNKNOWN = "pytracer.draft.tools_unknown"
-# The parts of a model call's key (pytracer-otel's model hooks) that name the tools.
-_TOOL_KEYS = ("tools", "tool_choice")
+# Set by ``pytracer import`` on a model call: the settings in its key (offered tools,
+# tool choice, stop sequences, output format) that its trace does not record. The
+# call is also matched with those left out of the call's key (see MockSet.lookup),
+# and ``reproduce`` compares what the two refs send there instead.
+DRAFT_UNRECORDED = "pytracer.draft.unrecorded"
 
 
 def _op_call(input: Any) -> tuple[list[Any], dict[str, Any]] | None:
@@ -175,6 +174,8 @@ class MockSet:
     # (identifier, imported key) -> recordings of an imported trace in capture order,
     # matched when the exact input misses (see imported_keys and call_key).
     _by_imported: dict[tuple[str, str], list[Any]] = field(default_factory=dict)
+    # The sets of settings imported model calls were recorded without.
+    _unrecorded: set[tuple[str, ...]] = field(default_factory=set)
 
     @classmethod
     def from_trace(
@@ -197,9 +198,11 @@ class MockSet:
                 )
                 identifier = _identifier(span.kind, span.name, span.tool_name)
                 mocks.add(identifier, span.input, recorded)
-                if span.attributes.get(DRAFT_TOOLS_UNKNOWN):
-                    untooled = input_hash(["untooled", span.input])
-                    mocks._by_imported.setdefault((identifier, untooled), []).append(recorded)
+                unrecorded = tuple(sorted(span.attributes.get(DRAFT_UNRECORDED) or ()))
+                if unrecorded and isinstance(span.input, dict):
+                    partial = input_hash(["partial", unrecorded, span.input])
+                    mocks._by_imported.setdefault((identifier, partial), []).append(recorded)
+                    mocks._unrecorded.add(unrecorded)
                 if span.attributes.get(DRAFT):
                     for arguments_key in imported_keys(span.input):
                         mocks._by_imported.setdefault((identifier, arguments_key), []).append(
@@ -273,10 +276,13 @@ class MockSet:
             return False, None, "miss"
         key = call_key(input)
         imported = self._by_imported.get((identifier, key)) if key is not None else None
-        if imported is None and isinstance(input, dict) and any(k in input for k in _TOOL_KEYS):
-            # A model call imported without the tools it was offered.
-            stripped = {k: v for k, v in input.items() if k not in _TOOL_KEYS}
-            imported = self._by_imported.get((identifier, input_hash(["untooled", stripped])))
+        if imported is None and isinstance(input, dict):
+            # A model call imported without some of its settings: compare the rest.
+            for unrecorded in sorted(self._unrecorded):
+                stripped = {k: v for k, v in input.items() if k not in unrecorded}
+                imported = self._by_imported.get((identifier, input_hash(["partial", unrecorded, stripped])))
+                if imported is not None:
+                    break
         if imported is not None and occurrence < len(imported):
             return True, imported[occurrence], "imported"
         candidates = self._by_identifier.get(identifier)

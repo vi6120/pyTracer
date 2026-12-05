@@ -46,7 +46,7 @@
   numbered, linked, with `step.reject(error)` recording why an attempt was not used
   and the step recording the attempts, the rejections and the accepted attempt.
   Without it, those calls were unrelated spans that all looked successful.
-- **Cut-point replay (experimental).** `pytracer run --cut-point` and `pytracer
+- **Cut-point replay (opt-in).** `pytracer run --cut-point` and `pytracer
   reproduce --cut-point` (or `cut_point: true` on a scenario) serve the recording up to
   the first call that leaves it, then run that call and every later tool and model
   call live, so a fix that changes the calls gets a verdict (`fixed`, `still_failing`

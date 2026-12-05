@@ -316,7 +316,9 @@ def explain_reproduction(
         elif value == "cannot_reproduce":
             scenario = base_by_name.get(name, {})
             mode = scenario.get("mode")
-            if mode in _LIVE_MODEL_MODES:
+            if _draft_gap(scenario) is not None:
+                advice = ""
+            elif mode in _LIVE_MODEL_MODES:
                 # Settings are not the likely cause: a live model answers
                 # differently from the recorded one and takes another path.
                 advice = (
@@ -442,6 +444,42 @@ _WHAT = {
 
 
 def _why(scenario: Mapping[str, Any], who: str) -> str:
+    gap = _draft_gap(scenario)
+    if gap is not None:
+        first = (scenario.get("divergences") or [{}])[0]
+        return (
+            f"{who[0].upper()}{who[1:]} reached {first.get('call') or first.get('op')}, which "
+            f"the imported trace has no data for ({gap}), so it could not be served. "
+            "Capture the trace with that data, or record the run with pyTracer."
+        )
+    note = (
+        " The recording was imported from a trace (pytracer import), and traces do not "
+        "record the clock or random draws, so a value the agent read from them may be "
+        "the cause."
+        if scenario.get("draft")
+        else ""
+    )
+    return _left_where(scenario, who) + note
+
+
+def _draft_gap(scenario: Mapping[str, Any]) -> str | None:
+    """What an imported trace lacks for the call where the run left its recording.
+
+    A call the trace has no data for (content capture off, a tool result left out)
+    is never served, so the run leaves its recording there; that gap, not the
+    run's settings or a code change, is the reason there is no verdict.
+    """
+    divergences = scenario.get("divergences") or []
+    if not scenario.get("draft") or not divergences:
+        return None
+    op = divergences[0].get("op")
+    for gap in scenario.get("draft_gaps") or []:
+        if gap.get("op") == op:
+            return str(gap.get("reason"))
+    return None
+
+
+def _left_where(scenario: Mapping[str, Any], who: str) -> str:
     divergences = scenario.get("divergences") or []
     if not divergences:
         # Runs reported before divergences were recorded.

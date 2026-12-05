@@ -275,6 +275,22 @@ pass in it. Name the failure in the scenario, by assertion:
 `reproduce` then gives a verdict only when the baseline shows exactly that failure, and
 otherwise says `cannot reproduce` and what the recording shows instead.
 
+**What if the model had answered differently? (experimental)** A recording only tests
+the path the model happened to take. A scenario can edit one recorded answer and run
+everything after it live, so code the model never reached gets exercised:
+
+```yaml
+    counterfactual:
+      call: support-agent        # the model or tool op
+      occurrence: 1
+      set: { content: "Let me look that up." }   # or output: to replace a plain answer
+      reason: "the model writes text beside its tool call"
+```
+
+In `reproduce`, both refs get the edited answer and run live from there; a baseline
+that does not fail on it has nothing to compare (`cannot reproduce`), and live
+verdicts are repeated, with cut-point's safeguards.
+
 With `--isolation docker` (the default) each ref installs into a throwaway container;
 with `--isolation local` it runs in your current environment and installs nothing
 (`--install` / `--no-install` override either).

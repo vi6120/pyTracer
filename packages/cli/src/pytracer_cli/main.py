@@ -450,6 +450,19 @@ def reproduce(
         help="Seconds each ref's run may take before it is stopped (default: 600 "
         "local, 900 docker). Raise it when the model runs live and is slow.",
     ),
+    otlp_out: Path | None = typer.Option(
+        None,
+        "--otlp-out",
+        help="Write the verdicts as OpenTelemetry spans (OTLP/JSON) to this file.",
+    ),
+    otlp_export: bool = typer.Option(
+        False,
+        "--otlp-export",
+        help="Send the verdicts as OpenTelemetry spans to the OTLP/HTTP endpoint in "
+        "OTEL_EXPORTER_OTLP_ENDPOINT, with OTEL_EXPORTER_OTLP_HEADERS (Langfuse, "
+        "LangSmith, Braintrust or any OpenTelemetry backend). A verdict on a trace "
+        "imported with `pytracer import` lands in that trace.",
+    ),
 ) -> None:
     """Reproduce a captured failure on another branch.
 
@@ -509,6 +522,19 @@ def reproduce(
     )
     typer.echo(format_verdicts(verdicts, reasons))
 
+    if otlp_out is not None or otlp_export:
+        _export_verdicts(
+            collection=str(collection),
+            baseline_ref=baseline,
+            candidate_ref=branch,
+            verdicts=verdicts,
+            reasons=reasons,
+            baseline_results=getattr(baseline_run, "results", None) or {},
+            candidate_results=getattr(candidate, "results", None) or {},
+            out=otlp_out,
+            send=otlp_export,
+        )
+
     if pr is not None:
         from .pr_comment import post_reproduction_comment, render_comment
 
@@ -564,6 +590,50 @@ def reproduce(
     else:
         code = 2
     raise typer.Exit(code=code)
+
+
+def _export_verdicts(
+    *,
+    collection: str,
+    baseline_ref: str,
+    candidate_ref: str,
+    verdicts: dict[str, Any],
+    reasons: dict[str, str],
+    baseline_results: dict[str, Any],
+    candidate_results: dict[str, Any],
+    out: Path | None,
+    send: bool,
+) -> None:
+    """Write and/or send the verdicts as OpenTelemetry spans (pytracer-otel)."""
+    try:
+        from pytracer_otel.export import ExportError, otlp_json, verdict_spans
+        from pytracer_otel.export import send as send_spans
+    except ImportError as exc:
+        typer.echo(
+            "error: exporting verdicts needs the OpenTelemetry bridge. Install with "
+            '`pip install "pytracer-cli[otel]"`.',
+            err=True,
+        )
+        raise typer.Exit(code=2) from exc
+    spans = verdict_spans(
+        collection=collection,
+        baseline_ref=baseline_ref,
+        candidate_ref=candidate_ref,
+        verdicts=verdicts,
+        reasons=reasons,
+        baseline=baseline_results,
+        candidate=candidate_results,
+    )
+    if out is not None:
+        out.write_text(json.dumps(otlp_json(spans), indent=2), encoding="utf-8")
+        typer.echo(f"wrote {len(spans) - 1} verdict span(s) to {out}")
+    if send:
+        try:
+            send_spans(spans)
+        except ExportError as exc:
+            typer.echo(f"error: could not export the verdicts: {exc}", err=True)
+            raise typer.Exit(code=2) from exc
+        typer.echo(f"exported {len(spans) - 1} verdict span(s) over OTLP")
 
 
 @keys_app.command("create")

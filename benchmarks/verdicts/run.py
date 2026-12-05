@@ -60,7 +60,7 @@ from typing import Any
 
 import yaml
 
-from bugs import BRANCHES, BUGS, Bug, variants
+from bugs import BRANCHES, BUGS, CATALOGS, Bug, variants
 
 HERE = Path(__file__).resolve().parent
 AGENT = HERE / "support_agent"
@@ -650,6 +650,28 @@ def pytracer_cost(results: dict[str, Any], setting: str) -> dict[str, float] | N
     return totals if totals["verdicts"] else None
 
 
+def _cost_basis(results: dict[str, Any]) -> str:
+    """How pyTracer's cost was counted: with the live calls a replay made, when the run
+    logged them (a usage ledger), or without them, for runs from before it."""
+    logged = any(
+        "usage" in branch
+        for r in results.values()
+        for setting in r.get("reproduce", {}).values()
+        for branch in setting.values()
+    )
+    if logged:
+        return (
+            "pyTracer's cost is its recording, shared by the three branches, plus each "
+            "replay and the model calls it made live (a strict replay makes none; "
+            "cut-point and partial do, repeats included), as the usage ledger measured them."
+        )
+    return (
+        "pyTracer's cost is its recording, shared by the three branches, plus each replay "
+        "(a strict replay calls no model). This run logged no usage, so the model calls "
+        "that cut-point and partial replays made live are not counted in their tokens."
+    )
+
+
 def _usd(run: dict[str, Any]) -> float:
     return float((run.get("usage") or {}).get("usd") or 0)
 
@@ -671,10 +693,8 @@ def _baseline_lines(results: dict[str, Any]) -> list[str]:
         "The obvious alternative: run the branch live N times and call it fixed if most runs "
         "pass. Its runs are separate from the ground truth; for N below 5 every subset of the "
         "5 runs is scored and averaged. It cannot tell a new failure from the same one, so a "
-        "failing `other` branch counts as wrong for it. pyTracer's cost is its recording, "
-        "shared by the three branches, plus each replay and the model calls it made live "
-        "(a strict replay makes none; cut-point and partial do, repeats included), as the "
-        "usage ledger measured them. Tokens include the simulated customer's.",
+        "failing `other` branch counts as wrong for it. " + _cost_basis(results)
+        + " Tokens include the simulated customer's.",
         "",
         "| Method | Verdicts | Correct | Abstained | Wrong | Unsafe | Tokens per verdict | Minutes per verdict |"
         + (" USD per verdict |" if priced else ""),
@@ -809,6 +829,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--bugs", default=",".join(b.key for b in BUGS))
     parser.add_argument(
+        "--catalog",
+        choices=sorted(CATALOGS),
+        default="v2.1",
+        help="the bug catalogue: v2 as pre-registered and tagged, or v2.1 with what v2 "
+        "and the outside review found fixed (bugs.py)",
+    )
+    parser.add_argument(
         "--settings",
         default=",".join(PREREGISTERED_SETTINGS),
         help="comma-separated; also: cut-point (added analysis, not run by default)",
@@ -847,7 +874,7 @@ def main() -> None:
             )
         os.environ["BENCH_MAX_USD"] = str(args.max_usd)
         print(f"spending cap ${args.max_usd:.2f}; already charged ${_spent():.2f}")
-    chosen = [b for b in BUGS if b.key in args.bugs.split(",")]
+    chosen = [b for b in CATALOGS[args.catalog] if b.key in args.bugs.split(",")]
     settings = [s for s in args.settings.split(",") if s in SETTINGS]
     if "TAU2_DATA_DIR" not in os.environ:
         sys.exit("set TAU2_DATA_DIR to tau2-bench's data folder")
@@ -909,6 +936,7 @@ def _run_bugs(
                     bug, repo, root, args.baseline_repeats
                 )
         results[bug.key] = {
+            "catalog": args.catalog,
             "title": bug.title,
             "task": bug.task_id,
             "shape": bug.shape,

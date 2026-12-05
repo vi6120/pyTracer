@@ -186,7 +186,7 @@ def classify_reproduction(
       (``--evaluate-changed-prompts``) does not count as leaving them.
     - FIXED: it passes; DIVERGED: it fails differently.
 
-    With cut-point replay (experimental, ``--cut-point``) a candidate that left its
+    With cut-point replay (opt-in, ``--cut-point``) a candidate that left its
     recording ran live from that call onward, so it is judged on that live run:
     FIXED if it passed, STILL_FAILING if it failed the way the baseline did, else
     DIVERGED. The baseline must still reproduce from its recording. Such a verdict
@@ -428,17 +428,23 @@ def _why(scenario: Mapping[str, Any], who: str) -> str:
         if (kind, reason) == ("llm", "changed_input"):
             sentence += (
                 " If the branch edits that prompt, re-run with --evaluate-changed-prompts "
-                "to judge it live."
+                "to judge it live" + _CUT_POINT_ADVICE
             )
         else:
             sentence += (
                 " A frozen replay cannot judge a change to the calls themselves; "
-                "re-record the scenario on this branch to judge it."
+                "re-record the scenario on this branch to judge it" + _CUT_POINT_ADVICE
             )
     if first.get("redacted") and who == "the branch":
         sentence += _REDACTED_ADVICE
     return sentence
 
+
+# The opt-in path to a verdict when a branch changed a call, with its one risk named.
+_CUT_POINT_ADVICE = (
+    ", or re-run with --cut-point to judge it from a live run (from that call on, the "
+    "model and the tools run live, so only where the tools are safe to run)."
+)
 
 _REDACTED_ADVICE = (
     " Its input holds a redacted value, which may be why: the recording stores a "

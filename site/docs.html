@@ -305,6 +305,7 @@ scenarios:
     freeze_time: 1737331200    # pin time / datetime to this unix instant
     seed: 7                    # seed random and uuid4 for a reproducible run
     evaluate_changed_prompts: false  # run a frozen model op live if its input changed
+    cut_point: false           # judge a fix that changes the calls from a live run (opt-in)
     assertions:
       - { type: no_errors }
       - { type: contains, needle: "refunded" }
@@ -427,6 +428,34 @@ pytest -v
     <code>pytracer reproduce --evaluate-changed-prompts</code> to run the changed model
     call live and evaluate it; that verdict holds only if nothing after the changed call
     also changed.</p>
+    <h3 id="cut-point">Fixes that change the calls: cut-point replay</h3>
+    <p>A frozen replay can only judge a fix that makes the same calls as the recording.
+    A fix that changes a call (a tool called with other arguments, an extra lookup, a
+    changed prompt) leaves the recording, and <code>reproduce</code> says
+    <strong>cannot judge</strong> rather than guess. Cut-point replay gives that fix a
+    verdict: each ref is served from its recording up to the first call that leaves it,
+    and that call and everything after it run live, the model and the tools too. The
+    verdict then comes from that live run, and says so.</p>
+    <pre><code>pytracer reproduce --branch fix/lookup --baseline main --cut-point</code></pre>
+    <p>Or turn it on for one scenario with <code>cut_point: true</code>. It is opt-in
+    because of its one risk: <strong>after the cut, tools run for real</strong>. Use it
+    where the tools are safe to run (a test database, a sandboxed service, mocks), not
+    against production systems. Three rules keep its verdicts honest:</p>
+    <ul>
+      <li><strong>A write before the cut means no verdict.</strong> If a write was served
+      from the recording before the cut, it never ran, so the live run starts from a state
+      the recording does not describe: <code>cannot judge</code>.</li>
+      <li><strong>Live verdicts are repeated.</strong> The ref runs 3 times
+      (<code>--live-repeats</code>), and the verdict stands only if every run gives it.</li>
+      <li><strong>Where a framework cannot go live mid-run, it says so.</strong> It works
+      through the LangGraph, OpenAI Agents, CrewAI, Agent Framework and AutoGen adapters.
+      A replayed Claude Agent SDK session never started its CLI, so it cannot switch to
+      live: <code>cannot judge</code>, with a request to re-record.</li>
+    </ul>
+    <p>On the seeded-bug benchmark it judged 32 of 36 verdicts correctly where strict
+    replay judged 20, with no broken branch reported fixed, and 93% of 660 verdicts on
+    mechanical bugs (<a href="/benchmarks">benchmarks</a>). Whenever a branch changes a
+    call, the <code>cannot judge</code> reason points to it.</p>
     <p><strong>Verdicts from a live run are repeated.</strong> When a verdict rests on a
     live run (cut-point replay past its cut, or a model running live in partial mode),
     the model or a tool can answer differently next time. <code>reproduce</code> runs

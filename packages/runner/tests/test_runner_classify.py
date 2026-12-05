@@ -436,3 +436,16 @@ def test_a_cut_point_run_that_could_not_go_live_cannot_judge() -> None:
     verdicts = classify_reproduction(base, cand)
     assert verdicts == {"s": Outcome.CANNOT_JUDGE}
     assert "cannot switch to live" in explain_reproduction(base, cand, verdicts)["s"]
+
+
+def test_a_changed_call_points_to_cut_point_and_its_risk() -> None:
+    from pytracer_runner import explain_reproduction
+
+    base = _run([{"name": "s", "passed": False, "fingerprint": "bug"}])
+    cand = _run([{"name": "s", "passed": True, "unrecorded_calls": ["tool 'lookup'"],
+                  "divergences": [{"kind": "tool", "reason": "changed_input", "op": "lookup"}]}])
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.CANNOT_JUDGE}
+    reason = explain_reproduction(base, cand, verdicts)["s"]
+    assert "re-run with --cut-point to judge it from a live run" in reason
+    assert "only where the tools are safe to run" in reason

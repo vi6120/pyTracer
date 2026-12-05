@@ -159,7 +159,7 @@ def run(
     cut_point: bool | None = typer.Option(
         None,
         "--cut-point/--no-cut-point",
-        help="Experimental: serve the recording up to the first call that misses it, "
+        help="Opt-in: serve the recording up to the first call that misses it, "
         "then run that call and everything after it live, tools included. Live tools "
         "can have real side effects.",
     ),
@@ -358,7 +358,7 @@ def reproduce(
     cut_point: bool = typer.Option(
         False,
         "--cut-point",
-        help="Experimental: replay each ref from its recording up to the first call "
+        help="Opt-in: replay each ref from its recording up to the first call "
         "that misses it, then run the rest live (tools included), so a fix that "
         "changes the calls gets a verdict from a live run instead of an abstention. "
         "Live tools can have real side effects.",

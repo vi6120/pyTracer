@@ -248,7 +248,7 @@ def run_scenario(
     (a prompt edit) instead of failing, so the change is actually evaluated; it
     makes a live model call, so it also drops the network sandbox by default.
 
-    ``cut_point`` (experimental) runs the first call that misses the recording, and
+    ``cut_point`` (opt-in) runs the first call that misses the recording, and
     every tool and model call after it, live; it also drops the sandbox by default.
     """
     try:

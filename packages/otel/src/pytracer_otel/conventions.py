@@ -30,7 +30,10 @@ from .messages import (
     model_call_name,
     normalize_messages,
     parse_json,
+    output_format,
+    stop_sequences,
     system_messages,
+    tool_choice,
     tool_names,
 )
 from .otlp import RawSpan
@@ -59,8 +62,8 @@ class Interpretation:
     error_module: str | None = None
     error_message: str | None = None
     missing: list[str] = field(default_factory=list)
-    # A model call whose trace does not say which tools were offered to the model.
-    tools_unknown: bool = False
+    # The settings of a model call (messages.SETTINGS) its trace does not record.
+    unrecorded: list[str] = field(default_factory=list)
 
 
 def unflatten(attrs: Mapping[str, Any], prefix: str) -> Any:
@@ -144,10 +147,21 @@ def _model_call(raw: RawSpan, out: Interpretation) -> None:
         )
     system = system_messages(attrs.get("gen_ai.system_instructions"))
     if messages is not None or system:
+        # The conventions record the offered tools and the stop sequences when the
+        # instrumentation captures them; never the tool choice or output format.
         definitions = attrs.get("gen_ai.tool.definitions")
-        out.tools_unknown = definitions is None
+        stop = attrs.get("gen_ai.request.stop_sequences")
+        out.unrecorded = [
+            *(["tools"] if definitions is None else []),
+            "tool_choice",
+            *(["stop"] if stop is None else []),
+            "output_format",
+        ]
         out.input = model_call_input(
-            str(model) if model else None, [*system, *(messages or [])], tools=tool_names(definitions)
+            str(model) if model else None,
+            [*system, *(messages or [])],
+            tools=tool_names(definitions),
+            stop=stop_sequences(stop),
         )
     elif attrs.get("gen_ai.input.messages_ref"):
         out.missing.append(
@@ -267,9 +281,24 @@ def _openinference(raw: RawSpan) -> Interpretation | None:
             messages = normalize_messages(value.get("messages") if isinstance(value, Mapping) else value)
         if messages is not None:
             schemas = unflatten(attrs, "llm.tools")
-            out.tools_unknown = schemas is None
             offered = [parse_json((s or {}).get("tool", {}).get("json_schema")) for s in schemas or []]
-            out.input = model_call_input(str(model) if model else None, messages, tools=tool_names(offered))
+            # OpenInference records the request's parameters whole, so a setting
+            # missing from them was not set; without them, none is known.
+            params = parse_json(attrs.get("llm.invocation_parameters"))
+            known = isinstance(params, Mapping)
+            params = params if isinstance(params, Mapping) else {}
+            out.unrecorded = [
+                *(["tools"] if schemas is None and "tools" not in params else []),
+                *([] if known else ["tool_choice", "stop", "output_format"]),
+            ]
+            out.input = model_call_input(
+                str(model) if model else None,
+                messages,
+                tools=tool_names(offered) or tool_names(params.get("tools")),
+                choice=tool_choice(params.get("tool_choice")),
+                stop=stop_sequences(params.get("stop")),
+                output=output_format(params.get("response_format")),
+            )
         else:
             out.missing.append(
                 "model input not captured (OpenInference hides inputs when OPENINFERENCE_HIDE_INPUTS is set)"

@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 import pytest
+from pydantic import BaseModel
 from pytracer_otel import import_trace, instrument_model_clients, model_call_input, normalize_messages
 from pytracer_otel.messages import tool_choice, tool_names
 from pytracer_replay import MockSet, ReplayEngine, ReplayMode
@@ -130,10 +131,117 @@ def test_a_branch_offering_other_tools_misses_a_trace_that_recorded_them() -> No
 
 def test_a_trace_without_tool_definitions_matches_any_tools_and_says_so() -> None:
     draft = import_trace(_trace(definitions=False))
-    assert draft.spans[0].attributes["pytracer.draft.tools_unknown"] is True
-    assert any("tools offered to the model were not captured" in g.reason for g in draft.gaps)
+    assert "tools" in draft.spans[0].attributes["pytracer.draft.unrecorded"]
+    assert any(g.reason.startswith("the trace does not record the tools offered") for g in draft.gaps)
     result = _replay(draft.spans, _call(TOOLS))
     assert result.return_value.choices[0].message.content == "Rainy."
     # The served call records the tools it offered, for reproduce to compare the refs.
     llm = next(s for s in result.spans if s.kind.value == "llm")
     assert llm.input["tools"] == ["get_weather"] and llm.attributes.get("pytracer.mock_match") == "imported"
+
+
+# --- stop sequences and output format in the key --------------------------------------
+
+
+class Forecast(BaseModel):
+    city: str
+    temp: int
+
+
+def test_stop_sequences_and_output_format_read_from_every_provider() -> None:
+    from pytracer_otel.hooks import (
+        _anthropic_settings,
+        _bedrock_settings,
+        _openai_settings,
+        _responses_settings,
+    )
+
+    assert _openai_settings("create", (), {"stop": "END"})["stop"] == ["END"]
+    assert _anthropic_settings("create", (), {"stop_sequences": ["B", "A"]})["stop"] == ["A", "B"]
+    assert _bedrock_settings(
+        "_make_api_call", ("Converse", {"inferenceConfig": {"stopSequences": ["END"]}}), {}
+    )["stop"] == ["END"]
+    schema = Forecast.model_json_schema()
+    assert _openai_settings("parse", (), {"response_format": Forecast})["output"] == schema
+    assert _responses_settings("parse", (), {"text_format": Forecast})["output"] == schema
+    assert _anthropic_settings("create", (), {"output_format": Forecast})["output"] == schema
+    # Plain text, or the SDKs' "not given" markers, are no format at all.
+    assert _openai_settings("create", (), {"response_format": {"type": "text"}})["output"] is None
+    assert _openai_settings(
+        "create", (), {"response_format": openai.NOT_GIVEN, "stop": openai.NOT_GIVEN}
+    ) == {
+        "tools": None,
+        "choice": None,
+        "stop": None,
+        "output": None,
+    }
+
+
+def test_gemini_stop_sequences_and_response_schema() -> None:
+    types = pytest.importorskip("google.genai.types")
+    from pytracer_otel.hooks import _gemini_settings
+
+    config = types.GenerateContentConfig(stop_sequences=["END"], response_schema=Forecast)
+    gemini = _gemini_settings("generate_content", (), {"config": config})
+    assert gemini["stop"] == ["END"] and gemini["output"]
+
+
+def test_a_branch_changing_the_output_format_misses_its_own_recording() -> None:
+    """A recording made through the hooks keys on the format, so a branch that asks
+    for another schema is never served the old answer."""
+    import httpx
+
+    body = {
+        "id": "c1",
+        "object": "chat.completion",
+        "created": 1,
+        "model": "m1",
+        "choices": [
+            {
+                "index": 0,
+                "finish_reason": "stop",
+                "message": {"role": "assistant", "content": '{"city": "Paris", "temp": 14}'},
+            }
+        ],
+    }
+    live = openai.OpenAI(
+        api_key="test",
+        http_client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body))),
+    )
+    with instrument_model_clients():
+        recorded = ReplayEngine(ReplayMode.LIVE).replay(
+            lambda: live.chat.completions.parse(model="m1", messages=ASK, response_format=Forecast), MockSet()
+        )
+    spans = recorded.spans
+
+    class Other(BaseModel):
+        city: str
+
+    same = _replay(
+        spans,
+        lambda: openai.OpenAI(api_key="test").chat.completions.parse(
+            model="m1", messages=ASK, response_format=Forecast
+        ),
+    )
+    assert same.return_value.choices[0].message.parsed == Forecast(city="Paris", temp=14)
+    other = _replay(
+        spans,
+        lambda: openai.OpenAI(api_key="test").chat.completions.parse(
+            model="m1", messages=ASK, response_format=Other
+        ),
+    )
+    assert other.error_type == "MissingMockError"
+
+
+def test_a_trace_that_records_stop_sequences_keys_on_them() -> None:
+    trace = _trace(definitions=True)
+    span = trace["resourceSpans"][0]["scopeSpans"][0]["spans"][0]
+    span["attributes"].append(
+        {
+            "key": "gen_ai.request.stop_sequences",
+            "value": {"arrayValue": {"values": [{"stringValue": "END"}]}},
+        }
+    )
+    imported = import_trace(trace).spans
+    assert imported[0].input["stop"] == ["END"]
+    assert imported[0].attributes["pytracer.draft.unrecorded"] == ["tool_choice", "output_format"]

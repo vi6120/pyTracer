@@ -312,21 +312,60 @@ def tool_choice(choice: Any) -> str | None:
     return "required" if kind in ("any", "required") else (kind or None)
 
 
+def stop_sequences(stop: Any) -> list[str] | None:
+    """Stop sequences as a sorted list (order does not change where a model stops);
+    ``None`` when there are none."""
+    stop = parse_json(stop)
+    if not stop:
+        return None
+    return sorted(str(s) for s in (stop if isinstance(stop, (list, tuple)) else [stop]))
+
+
+def output_format(fmt: Any) -> Any:
+    """The structured output a call asks for, as data: a pydantic model class as its
+    JSON schema, a provider's format dict as it is. ``None`` for plain text or none."""
+    if not fmt:  # also the SDKs' "not given" markers, which are falsy
+        return None
+    schema = getattr(fmt, "model_json_schema", None)
+    if isinstance(fmt, type) and callable(schema):
+        return schema()
+    from pytracer_sdk.seam import key_data
+
+    data = key_data(parse_json(fmt))
+    if data in ("text", {"type": "text"}) or not isinstance(data, (Mapping, list)):
+        return None
+    return data
+
+
+# The settings beside the messages that a model call's key holds, which a trace may
+# leave out (see pytracer_otel.importer: an imported call is matched without them).
+SETTINGS = ("tools", "tool_choice", "stop", "output_format")
+
+
 def model_call_input(
     model: str | None,
     messages: Iterable[Mapping[str, Any]],
     *,
     tools: list[str] | None = None,
     choice: str | None = None,
+    stop: list[str] | None = None,
+    output: Any = None,
 ) -> dict[str, Any]:
     """The match key of a model call: the model, each message's role and the parts
     that decide the answer (text, tool calls by name and arguments, tool results,
-    without call ids or empty text), and the tools offered with the tool choice
-    (see :func:`tool_names` and :func:`tool_choice`), left out when there are none."""
+    without call ids or empty text), and the settings that change the answer for the
+    same messages: the tools offered and the tool choice (:func:`tool_names`,
+    :func:`tool_choice`), the stop sequences and the output format
+    (:func:`stop_sequences`, :func:`output_format`). A setting left at its default
+    is left out, so a call without any keys only on its messages."""
     keyed = [_key_message(m) for m in messages]
     key: dict[str, Any] = {"model": model, "messages": [m for m in keyed if m is not None]}
-    if tools:
-        key["tools"] = sorted(tools)
-    if choice is not None:
-        key["tool_choice"] = choice
+    for name, value in (
+        ("tools", sorted(tools) if tools else None),
+        ("tool_choice", choice),
+        ("stop", stop),
+        ("output_format", output),
+    ):
+        if value is not None:
+            key[name] = value
     return key

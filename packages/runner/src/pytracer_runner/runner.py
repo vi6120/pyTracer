@@ -202,10 +202,11 @@ def classify_reproduction(
         if base is not None and base.get("shows_failure") is False:
             verdicts[name] = Outcome.CANNOT_REPRODUCE
             continue
-        if base is not None and _tools_changed(base, scenario) is not None:
-            # An imported trace that did not record the offered tools: its model
-            # answers were matched without them, so a branch that offers the model
-            # other tools gets answers recorded for a setup it no longer has.
+        if base is not None and _settings_changed(base, scenario) is not None:
+            # An imported trace that did not record some model-call settings (the
+            # tools offered, the stop sequences, the output format): its answers were
+            # matched without them, so a branch that changes them gets answers
+            # recorded for a setup it no longer has.
             verdicts[name] = Outcome.CANNOT_JUDGE
             continue
         if base is not None and base.get("counterfactual"):
@@ -284,17 +285,15 @@ def explain_reproduction(
         frozen_writes = cand_by_name.get(name, {}).get("frozen_writes_before_cut") or []
         what_if = (base_by_name.get(name) or {}).get("counterfactual")
         changed = (
-            _tools_changed(base_by_name[name], cand_by_name.get(name, {}))
+            _settings_changed(base_by_name[name], cand_by_name.get(name, {}))
             if value == "cannot_judge" and name in base_by_name
             else None
         )
         if changed is not None:
-            before, after = changed
             reasons[name] = (
-                f"The branch offers the model other tools than the baseline ({before} on the "
-                f"baseline, {after} on the branch), and the imported trace did not record the "
-                "tools offered, so its recorded answers may not apply. Capture the trace with "
-                "the tool definitions (gen_ai.tool.definitions), or record the run with pyTracer."
+                f"The branch sends the model {changed}, and the imported trace did not record "
+                "that setting, so its recorded answers may not apply. Capture the trace with it, "
+                "or record the run with pyTracer."
             )
             continue
         if what_if:
@@ -488,21 +487,40 @@ def _why(scenario: Mapping[str, Any], who: str) -> str:
     return _left_where(scenario, who) + note
 
 
-def _tools_changed(baseline: Mapping[str, Any], candidate: Mapping[str, Any]) -> tuple[str, str] | None:
-    """The first model call where the two refs offered different tools, for a
-    recording imported without them; ``None`` when they agree or the trace had them."""
-    if not (baseline.get("draft_tools_unknown") or candidate.get("draft_tools_unknown")):
+_SETTING_WORDS = {
+    "tools": "tools offered",
+    "tool_choice": "tool choice",
+    "stop": "stop sequences",
+    "output_format": "output format",
+}
+
+
+def _setting_text(name: str, value: Any) -> str:
+    if name == "output_format":
+        return "a structured output" if value else "plain text"
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value) or "none"
+    return str(value) if value is not None else "the default"
+
+
+def _settings_changed(baseline: Mapping[str, Any], candidate: Mapping[str, Any]) -> str | None:
+    """How the branch's model calls differ from the baseline's in a setting the
+    imported trace did not record, at the first call where they do; ``None`` when they
+    agree there, or the recording has every setting in its keys."""
+    unrecorded = sorted(set(baseline.get("draft_unrecorded") or []) | set(candidate.get("draft_unrecorded") or []))
+    if not unrecorded:
         return None
-    for before, after in zip(baseline.get("offered_tools") or [], candidate.get("offered_tools") or []):
-        if before != after:
-            return _offer_text(before), _offer_text(after)
+    for before, after in zip(baseline.get("model_settings") or [], candidate.get("model_settings") or []):
+        for name in unrecorded:
+            if before.get(name) != after.get(name):
+                if name == "output_format" and before.get(name) and after.get(name):
+                    return "another output format than the baseline"
+                return (
+                    f"other {_SETTING_WORDS.get(name, name)} than the baseline "
+                    f"({_setting_text(name, before.get(name))} on the baseline, "
+                    f"{_setting_text(name, after.get(name))} on the branch)"
+                )
     return None
-
-
-def _offer_text(offer: Mapping[str, Any]) -> str:
-    tools = ", ".join(offer.get("tools") or []) or "no tools"
-    choice = offer.get("tool_choice")
-    return f"{tools}, tool choice {choice}" if choice else tools
 
 
 def _not_called(scenario: Mapping[str, Any]) -> bool:

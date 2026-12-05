@@ -51,7 +51,10 @@ def _imported(output: dict[str, Any], key: dict[str, Any] = KEY) -> list[Span]:
             input=key,
             output=output,
             start_time_ns=1,
-            attributes={"pytracer.draft": True},
+            attributes={
+                "pytracer.draft": True,
+                "pytracer.draft.unrecorded": ["tool_choice", "output_format"],
+            },
         )
     ]
 

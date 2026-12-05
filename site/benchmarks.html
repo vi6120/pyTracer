@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarks - pyTracer</title>
-<meta name="description" content="What we measured on pyTracer 0.1.4 (gateway throughput and soak, failover, self-hosting on a free-tier VM, verdicts on real pull requests, framework coverage) and the benchmarks we run next. Every number with its hardware, date and the command to rerun it.">
+<meta name="description" content="Pre-registered verdict trust on seeded bugs (0 unsafe verdicts), a 660-verdict mutation benchmark, live versus replay determinism and cost, SDK overhead, trace storage, and gateway load. Every number with its hardware, date and the command to rerun it.">
 <link rel="canonical" href="https://pytracer.com/benchmarks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pyTracer">
 <meta property="og:url" content="https://pytracer.com/benchmarks">
 <meta property="og:title" content="Benchmarks - pyTracer">
-<meta property="og:description" content="What we measured on pyTracer 0.1.4, each number with its hardware, date and the command to rerun it, and the benchmarks we run next.">
+<meta property="og:description" content="Is a pyTracer verdict right, and what does it cost? Pre-registered results with their data, hardware, date and the command to rerun them.">
 <meta property="og:image" content="https://pytracer.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Benchmarks - pyTracer">
-<meta name="twitter:description" content="What we measured on pyTracer 0.1.4, each number with its hardware, date and the command to rerun it, and the benchmarks we run next.">
+<meta name="twitter:description" content="Is a pyTracer verdict right, and what does it cost? Pre-registered results with their data, hardware, date and the command to rerun them.">
 <meta name="twitter:image" content="https://pytracer.com/assets/og.png">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -79,14 +79,170 @@
       (<a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks">benchmarks/</a>), so
       you can run the same test on your own machine.</li>
       <li><b>Hardware, date and version on every number.</b> Laptop numbers are labelled as
-      laptop numbers. Results below are for pyTracer 0.1.4.</li>
+      laptop numbers. Each result says which version it was measured on.</li>
+      <li><b>Written down before the run.</b> The verdict benchmark's bugs, rules and
+      predictions were fixed and tagged in git before it ran
+      (<a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/verdicts/PREREGISTRATION.md">pre-registration</a>),
+      and every prediction is reported, including the one that failed.</li>
       <li><b>The bad cases too.</b> Abstentions, the request that failed, and the worst case
       next to the typical one.</li>
       <li><b>Compared with running it live, not with other vendors.</b> We do not publish
       numbers for tools we did not run ourselves.</li>
     </ul>
 
-    <h2>Measured</h2>
+    <h2>Verdict trust</h2>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026 &middot; pre-registered</span>
+      <h3>When pyTracer says fixed, is it right? (seeded-bug benchmark v2)</h3>
+      <p class="q">Does a verdict hold up on a real agent, and does pyTracer say so when it cannot know?</p>
+      <p>15 bugs planted in a customer-support agent on tau2-bench retail: 5 from our first
+      benchmark, 5 whose fix leaves every call unchanged, and 5 ported from real bugs in agent
+      frameworks, drawn at random by a rule fixed beforehand. Each bug has a fix, a cosmetic
+      non-fix, and a fix that adds a different bug. Ground truth is measured live: every branch
+      run 5 times with GPT-5.2 as the agent and the simulated customer. Three bugs were masked
+      (GPT-5.2 never showed the bug, or failed even with the fix) and are not scored, as the
+      pre-registration requires, leaving 12 bugs and 36 verdicts per setting.</p>
+      <table class="cmp">
+        <thead><tr><th>Setting</th><th>Correct</th><th>Abstained</th><th>Wrong</th><th>Broken branch called fixed</th><th>Said fixed, was fixed</th></tr></thead>
+        <tbody>
+          <tr><td>strict (everything frozen)</td><td class="num">20 of 36</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b> of 23</td><td class="num">4 of 4</td></tr>
+          <tr><td>fallback</td><td class="num">20</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">4 of 4</td></tr>
+          <tr><td>partial (model live)</td><td class="num">7</td><td class="num">27</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">3 of 3</td></tr>
+          <tr><td>cut-point (experimental, reported apart)</td><td class="num">32</td><td class="num">1</td><td class="num">3</td><td class="num"><b>0</b></td><td class="num">10 of 10</td></tr>
+          <tr><td>rerun live 5 times, majority (the alternative)</td><td class="num">24</td><td class="num">0</td><td class="num">12</td><td class="num">0</td><td class="num">n/a</td></tr>
+        </tbody>
+      </table>
+      <p class="note">GPT-5.2 on Azure Foundry, 28 November 2026, on <code>main</code> after 0.1.4.
+      With 0 of 23, the 95% upper bound on the unsafe rate is 15%: a small sample, which the
+      mutation benchmark below narrows.</p>
+      <ul>
+        <li><b>Strict abstains when a fix changes the calls</b> (14 of 36), naming the call
+        it cannot judge. Cut-point replay, frozen up to the first changed call and live after
+        it, judges most of them: 32 of 36 correct.</li>
+        <li><b>Rerunning live cannot tell a new failure from the old one</b>, so most of its
+        wrong verdicts are branches that broke in a new way. On fixes and non-fixes it was close
+        to right (11 of 12 and 12 of 12). A strict replay cost 12,100 tokens per verdict against
+        231,000 for five live runs; cut-point between 12,100 and about 57,000 (its live calls
+        were not counted).</li>
+        <li><b>The wrong verdicts:</b> one bug's recording was a run where the model never made
+        the refund, so no fix could pass in it (a gap in the benchmark's recording rule, still
+        scored wrong); the others come from a single live model run inside a replay (partial,
+        or cut-point after the cut), which pyTracer's reason flags as not a frozen result.</li>
+        <li><b>Predictions:</b> five of six held. The one that failed: every broken
+        <code>other</code> branch of the bugs whose fix leaves the calls unchanged would be
+        reported diverged; one was reported still failing (the recording above).</li>
+        <li><b>Run on GPT-5.2 only.</b> The pre-registration also planned a run on Opus 5.5; it
+        was moved, before it ran, to the next version of the benchmark so both models run on the
+        improved one.</li>
+      </ul>
+      <p class="note">The five ported bugs were checked against their original issues by an
+      outside reviewer, Karthik Jamadgni Ramesh (askdesk): four faithful, one partly faithful
+      (B13: the same effect, a different cause). He used an AI assistant that had first drafted
+      its own pre-check of the ports; that pre-check and his full disclosure are
+      <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/real_issues/review">linked here</a>. Data,
+      every verdict and its reason, and how to rescore:
+      <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/results/v2-gpt-5.2">results/v2-gpt-5.2</a>.</p>
+    </div>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026</span>
+      <h3>660 verdicts on mechanical bugs (scripted mutation benchmark)</h3>
+      <p class="q">Does the verdict logic hold across many kinds of bug, not just 15?</p>
+      <p>Every flipped comparison, emptied string, removed statement and swapped exception in
+      the agent's glue code (70 mutants, made by rule), on six scripted conversations where the
+      model and the customer reply from a fixed script: 220 cases, each with the same fix,
+      non-fix and other-bug branches, judged in every setting. No model is called. It tests the
+      verdict logic, not how live models behave.</p>
+      <table class="cmp">
+        <thead><tr><th>Setting</th><th>Correct of 660</th><th>Abstained</th><th>Wrong</th><th>Unsafe</th><th>Said fixed, was fixed</th></tr></thead>
+        <tbody>
+          <tr><td>strict</td><td class="num">522 (79%)</td><td class="num">133</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">173 of 173</td></tr>
+          <tr><td>fallback</td><td class="num">554 (84%)</td><td class="num">101</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
+          <tr><td>partial</td><td class="num">554 (84%)</td><td class="num">99</td><td class="num">7</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
+          <tr><td>cut-point</td><td class="num">617 (93%)</td><td class="num">38</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">204 of 204</td></tr>
+        </tbody>
+      </table>
+      <p class="note">0 unsafe of 660 in every setting: a 95% upper bound of 0.6% on the unsafe
+      rate. 18 of the 70 mutants are not shown by any of the six conversations and are listed.</p>
+      <p><b>It found a bug in pyTracer.</b> Every wrong verdict above has one cause: when the agent
+      recovered from a tool error and then failed another way, the failure's fingerprint keyed
+      on the handled error, so a branch that broke differently was called still failing instead
+      of diverged. It was never unsafe, and it is fixed
+      (<a href="https://github.com/vi6120/pyTracer/pull/200">#200</a>). The numbers above are for
+      the version that ran. Rerun with the fix on 5 December, the same 220 cases:</p>
+      <table class="cmp">
+        <thead><tr><th>Setting</th><th>Correct of 660</th><th>Wrong</th><th>Unsafe</th></tr></thead>
+        <tbody>
+          <tr><td>strict</td><td class="num">527 (80%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+          <tr><td>fallback</td><td class="num">559 (85%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+          <tr><td>partial</td><td class="num">559 (85%)</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+          <tr><td>cut-point</td><td class="num">622 (94%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Exactly the 20 verdicts the bug affected changed, each from still failing to
+      the correct diverged; nothing else moved. The two left are partial mode on one case,
+      where the model runs live.</p>
+    </div>
+
+    <h2>Determinism, cost and overhead</h2>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026</span>
+      <h3>Flaky live runs versus frozen replay</h3>
+      <p class="q">Will replay make my agent tests stop flaking?</p>
+      <table class="cmp">
+        <thead><tr><th></th><th>Live runs</th><th>Strict replays</th></tr></thead>
+        <tbody>
+          <tr><td>Branches that gave different answers across runs</td><td class="num">14 of 60</td><td class="num"><b>0 of 36</b></td></tr>
+          <tr><td>Single runs that disagreed with their branch's majority</td><td class="num">29 of 480 (6%)</td><td class="num"><b>0 of 360</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note">From the seeded-bug benchmark's own live runs (5 or 10 per branch), and 10
+      strict replays per branch, each in a fresh process with no model API key. Stable is not
+      the same as right: 14 of the 36 replayed branches are a stable abstention.</p>
+    </div>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026</span>
+      <h3>Replay versus running live: time and tokens</h3>
+      <p class="q">What does one check of a branch cost each way?</p>
+      <table class="cmp">
+        <thead><tr><th>Check</th><th>Median time</th><th>Model tokens</th></tr></thead>
+        <tbody>
+          <tr><td>One live run (480 runs)</td><td class="num">32.8 s</td><td class="num">44,590</td></tr>
+          <tr><td>Strict replay</td><td class="num">5.5 s</td><td class="num">0 (no model call)</td></tr>
+          <tr><td>Fallback or cut-point replay</td><td class="num">5.8 s</td><td>live only after leaving the recording; not measured</td></tr>
+          <tr><td>Partial replay</td><td class="num">67.6 s</td><td>the model live for the baseline and the branch; not measured</td></tr>
+        </tbody>
+      </table>
+      <p class="note">GPT-5.2 agent and customer, tau2-bench retail. The run had no token ledger,
+      so cost in dollars and the tokens of the settings that call the model are not measured.</p>
+    </div>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026 &middot; gated in CI</span>
+      <h3>SDK overhead</h3>
+      <p class="q">Will it slow my agent down?</p>
+      <p>A recorded 20-span agent run with the model and tools stubbed, 1,000 runs per
+      configuration, interleaved, on an Apple M1 Pro with Python 3.12: the SDK adds
+      <b>3.0 ms per run</b> at the median (about 156 &micro;s per span), 0.011% of the 27.6 s the
+      run waited on its model. Without redaction it adds 0.9 ms. Shipping spans over HTTP costs
+      the agent's thread nothing extra. Every pull request that touches the SDK is compared with
+      its base branch in the same job, and fails if the time added per span grows past 1.25x.</p>
+    </div>
+
+    <div class="card-b">
+      <span class="tag done">Measured &middot; 28 Nov 2026</span>
+      <h3>Trace storage</h3>
+      <p class="q">What does a trace cost to keep?</p>
+      <p>On 9 recorded benchmark runs (174 spans): about 108 KiB per run as written, 6.8 KiB per
+      span, because every model call resends the policy and the conversation so far. zstd makes
+      traces <b>16x smaller</b> (gzip 13.5x), and pyTracer reads and writes
+      <code>.jsonl.zst</code> traces; storing each repeated value once would save only about 3x.</p>
+    </div>
+
+    <h2>Infrastructure and CI</h2>
 
     <div class="card-b">
       <span class="tag done">Measured &middot; 26 Oct 2026</span>
@@ -191,37 +347,16 @@
     </div>
 
     <h2>Measuring next</h2>
-    <p>These answer the questions developers ask before they adopt a tool. None is measured
-    yet; each will be published here with its script.</p>
+    <p>Not measured yet; each will be published here with its script.</p>
 
     <div class="card-b">
       <span class="tag next">Next</span>
-      <h3>Replay versus running live: money and time</h3>
-      <p class="q">What does a replayed agent test cost and take, compared with running it live?</p>
-      <p>A real agent run recorded once, then timed live and replayed: wall time, model tokens,
-      dollars and CI minutes, per test and per month of CI.</p>
-    </div>
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>Flaky live tests versus frozen replay</h3>
-      <p class="q">Will replay make my agent tests stop flaking?</p>
-      <p>The same scenario run 100 times live and 100 times replayed: pass rate, distinct
-      answers and distinct tool-call paths.</p>
-    </div>
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>Verdict trust on seeded bugs</h3>
-      <p class="q">When pyTracer says fixed, is it right? When it cannot tell, does it say so?</p>
-      <p>Planted bugs on a public agent benchmark, each with a correct fix, a non-fix and a fix
-      that adds a new bug, under every replay setting: expected versus reported verdict, and
-      the abstention rate.</p>
-    </div>
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>SDK overhead per <code>@op</code></h3>
-      <p class="q">Will it slow my agent down?</p>
-      <p>Added latency per decorated call (typical and worst case) for sync, async and streamed
-      functions, and memory per 100,000 buffered spans, against the undecorated function.</p>
+      <h3>Verdict benchmark v2.1: two models, the fixes in</h3>
+      <p class="q">Do the results hold on another model, with what v2 found fixed?</p>
+      <p>The same bugs on GPT-5.2 and Opus 5.5, pre-registered again, after the fixes v2 and
+      the mutation benchmark pointed to: a recording rule that keeps only recordings that show
+      the bug, verdicts from live parts only when repeated runs agree, cut-point replay hardened,
+      and cost measured in dollars. Then a LangGraph version of the agent.</p>
     </div>
     <div class="card-b">
       <span class="tag next">Next</span>

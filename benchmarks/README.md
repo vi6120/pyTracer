@@ -153,6 +153,13 @@ second is reported `still_failing` instead of `diverged`. The fix is tracked
 separately; these numbers are for the version that ran, and a rerun with the fix
 will be reported beside them.
 
+**Rerun with the fix** (#200, 5 December 2026, `mutation/results-fingerprint-fix/`):
+the same 220 cases, and exactly the 20 verdicts the bug affected changed, each from
+`still_failing` to the correct `diverged`; nothing else moved. Correct of 660: strict
+527 (80%), fallback 559 (85%), partial 559 (85%), cut-point 622 (94%). Wrong: 0 in
+every setting but partial, which has 2 on one case (M017, the write timeout), where the
+model runs live. Still no unsafe verdict anywhere.
+
 ## Gateway ingestion
 
 Load-test the ingestion gateway with [k6](https://k6.io) while

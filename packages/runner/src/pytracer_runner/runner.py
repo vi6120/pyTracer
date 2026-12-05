@@ -202,6 +202,9 @@ def classify_reproduction(
         if base is not None and base.get("shows_failure") is False:
             verdicts[name] = Outcome.CANNOT_REPRODUCE
             continue
+        if base is not None and base.get("counterfactual"):
+            verdicts[name] = _what_if(base, scenario)
+            continue
         if (
             base is not None
             and not base.get("passed")
@@ -273,6 +276,12 @@ def explain_reproduction(
             continue
         cut_at = cand_by_name.get(name, {}).get("cut_at")
         frozen_writes = cand_by_name.get(name, {}).get("frozen_writes_before_cut") or []
+        what_if = (base_by_name.get(name) or {}).get("counterfactual")
+        if what_if:
+            reasons[name] = _what_if_reason(
+                what_if, value, base_by_name[name], cand_by_name.get(name, {}), runs
+            )
+            continue
         if cut_at and value == "cannot_judge" and _could_not_go_live(cand_by_name.get(name, {})):
             reasons[name] = (
                 f"Cut-point replay cannot judge this run: it left its recording at {cut_at}, "
@@ -328,6 +337,37 @@ def explain_reproduction(
                 )
             reasons[name] = _why(scenario, "the baseline") + advice
     return reasons
+
+
+def _what_if_reason(
+    what_if: Mapping[str, Any],
+    value: str,
+    baseline: Mapping[str, Any],
+    candidate: Mapping[str, Any],
+    runs: list[str] | None,
+) -> str:
+    """Why a counterfactual scenario got its verdict, or none."""
+    edited = (
+        f"Counterfactual replay: call {what_if.get('occurrence', 1)} to "
+        f"'{what_if.get('call')}' was served with an edited answer ({what_if.get('reason')}), "
+        "and every call after it ran live"
+    )
+    if value == "cannot_reproduce":
+        if baseline.get("passed"):
+            why = "the baseline passed, so this answer does not make it fail and there is no failure to compare"
+        elif _could_not_go_live(baseline):
+            why = "the baseline's framework cannot run live in the middle of a replayed session"
+        else:
+            why = "a write before the edit was served from the recording, so the baseline's live run started from a state the recording does not describe"
+        return f"{edited}; {why}."
+    if value == "cannot_judge":
+        why = (
+            "the branch's framework cannot run live in the middle of a replayed session"
+            if _could_not_go_live(candidate)
+            else "a write before the edit was served from the recording on the branch, so its live run started from a state the recording does not describe"
+        )
+        return f"{edited}; {why}. Re-record the scenario on this branch to judge it."
+    return f"{edited} on both refs, so this verdict comes from live runs" + _agreed(runs)
 
 
 def _agreed(runs: list[str] | None) -> str:
@@ -458,6 +498,24 @@ def _redacted(scenario: Mapping[str, Any]) -> bool:
     """True when the first call to leave the recording had a redacted input."""
     divergences = scenario.get("divergences") or []
     return bool(divergences and divergences[0].get("redacted"))
+
+
+def _what_if(baseline: Mapping[str, Any], candidate: Mapping[str, Any]) -> Outcome:
+    """A counterfactual scenario: both refs served the edited answer and ran live
+    from there, so both are judged on those live runs, with cut-point's safeguards."""
+    if (
+        baseline.get("passed")
+        or baseline.get("frozen_writes_before_cut")
+        or _could_not_go_live(baseline)
+    ):
+        return Outcome.CANNOT_REPRODUCE  # the edit did not make the baseline fail here
+    if candidate.get("frozen_writes_before_cut") or _could_not_go_live(candidate):
+        return Outcome.CANNOT_JUDGE
+    if candidate.get("passed"):
+        return Outcome.FIXED
+    if _same_failure(candidate, baseline):
+        return Outcome.STILL_FAILING
+    return Outcome.DIVERGED
 
 
 # Errors a framework adapter raises when a replay cannot run a call live because the

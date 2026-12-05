@@ -26,6 +26,56 @@ from .hashing import canonical_json, input_hash
 # Kinds that carry a mockable external effect.
 MOCKABLE_KINDS: frozenset[SpanKind] = frozenset({SpanKind.TOOL, SpanKind.LLM})
 
+# Set by ``pytracer import`` (pytracer-otel) on a span of an imported trace that
+# lacks something replay needs, such as a model output or a tool result. Such a span
+# is never served: a call that needs it finds no recording, so the run leaves it and
+# the verdict abstains, instead of the agent being handed a missing value.
+DRAFT_MISSING = "pytracer.draft.missing"
+# Set by ``pytracer import`` on every span of an imported trace.
+DRAFT = "pytracer.draft"
+
+
+def _op_call(input: Any) -> tuple[list[Any], dict[str, Any]] | None:
+    """``(args, kwargs)`` when ``input`` is an ``@op`` call's recorded input."""
+    if isinstance(input, dict) and set(input) == {"args", "kwargs"}:
+        args, kwargs = input["args"], input["kwargs"]
+        if isinstance(args, list) and isinstance(kwargs, dict):
+            return args, kwargs
+    return None
+
+
+def imported_keys(arguments: Any) -> list[str]:
+    """The keys an imported call's arguments are matched on.
+
+    A trace from another tool records a tool call's arguments by name
+    (``{"city": "Paris"}``), while an ``@op`` records the Python call
+    (``{"args": [...], "kwargs": {...}}``). The call matches when it passes the
+    same arguments by name, or passes its only argument by position.
+    """
+    keys = [input_hash(["named", arguments])]
+    if isinstance(arguments, dict) and len(arguments) == 1:
+        keys.append(input_hash(["single", next(iter(arguments.values()))]))
+    return keys
+
+
+def call_key(input: Any) -> str | None:
+    """The key a call is looked up by among imported recordings, or ``None``.
+
+    Two or more arguments passed by position have no key: the trace keeps the
+    names, the call only the positions, and matching on the values alone could
+    swap two of them (a transfer's source and destination), so such a call is a
+    miss and the verdict abstains rather than serve the wrong recording.
+    """
+    call = _op_call(input)
+    if call is None:
+        return input_hash(["named", input])
+    args, kwargs = call
+    if not args:
+        return input_hash(["named", kwargs])
+    if len(args) == 1 and not kwargs:
+        return input_hash(["single", args[0]])
+    return None
+
 
 @dataclass(frozen=True)
 class RecordedError:
@@ -116,6 +166,9 @@ class MockSet:
     # capture order, so same-input calls made concurrently from different callers
     # each resolve to the recording made under their own caller.
     _by_caller: dict[tuple[str, str, str, str], list[Any]] = field(default_factory=dict)
+    # (identifier, imported key) -> recordings of an imported trace in capture order,
+    # matched when the exact input misses (see imported_keys and call_key).
+    _by_imported: dict[tuple[str, str], list[Any]] = field(default_factory=dict)
 
     @classmethod
     def from_trace(
@@ -126,7 +179,7 @@ class MockSet:
         spans = list(spans)
         by_id = {s.span_id: s for s in spans}
         for span in spans:
-            if span.kind in kinds:
+            if span.kind in kinds and not span.attributes.get(DRAFT_MISSING):
                 # A span that failed is recorded as an error to re-raise on replay,
                 # not as its (empty) output served as a success.
                 recorded: Any = (
@@ -138,6 +191,11 @@ class MockSet:
                 )
                 identifier = _identifier(span.kind, span.name, span.tool_name)
                 mocks.add(identifier, span.input, recorded)
+                if span.attributes.get(DRAFT):
+                    for arguments_key in imported_keys(span.input):
+                        mocks._by_imported.setdefault((identifier, arguments_key), []).append(
+                            recorded
+                        )
                 caller = by_id.get(span.parent_span_id) if span.parent_span_id else None
                 if caller is not None:
                     key = (
@@ -172,7 +230,9 @@ class MockSet:
     ) -> tuple[bool, Any, str]:
         """Return ``(hit, output, match)``.
 
-        ``match`` is ``"exact"``, ``"positional"``, ``"fuzzy"``, or ``"miss"``.
+        ``match`` is ``"exact"``, ``"imported"``, ``"positional"``, ``"fuzzy"``, or
+        ``"miss"``. ``"imported"`` is a recording from an imported trace matched on
+        the call's arguments (see :func:`call_key`).
         With ``caller`` (the calling op's identifier and input hash) and recordings
         under that caller, the exact match is the recording at ``caller_occurrence``
         among them, so concurrent same-input calls from different callers cannot be
@@ -202,6 +262,10 @@ class MockSet:
             if occurrence < len(seq):
                 return True, seq[occurrence], "exact"
             return False, None, "miss"
+        key = call_key(input)
+        imported = self._by_imported.get((identifier, key)) if key is not None else None
+        if imported is not None and occurrence < len(imported):
+            return True, imported[occurrence], "imported"
         candidates = self._by_identifier.get(identifier)
         if positional and candidates:
             idx = occurrence if positional_occurrence is None else positional_occurrence

@@ -43,7 +43,10 @@ def _imported(model: str) -> list[Span]:
             input=model_call_input(model, [SYSTEM, ASK]),
             output={**TOOL_CALL, "model": model},
             start_time_ns=1,
-            attributes={"pytracer.draft": True},
+            attributes={
+                "pytracer.draft": True,
+                "pytracer.draft.unrecorded": ["tool_choice", "output_format"],
+            },
         )
     ]
 

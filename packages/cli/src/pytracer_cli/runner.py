@@ -6,12 +6,14 @@ run behaves identically on a laptop and in a GitHub Action.
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from pytracer_replay import (
     Assertion,
@@ -38,7 +40,14 @@ from pytracer_replay import (
 )
 from pytracer_sdk.schema import Span, SpanKind, SpanStatus
 
-from .collection import AssertionSpec, Collection, ReproducesSpec, ScenarioSpec, load_collection
+from .collection import (
+    AssertionSpec,
+    Collection,
+    CounterfactualSpec,
+    ReproducesSpec,
+    ScenarioSpec,
+    load_collection,
+)
 from .trace_io import read_trace_text
 
 
@@ -67,6 +76,53 @@ class ScenarioResult:
     # it: those assertions failed and the others named passed. None when not declared.
     reproduces: dict[str, list[str]] | None = None
     shows_failure: bool | None = None
+    # The scenario's what-if, when it has one: which recorded answer was edited and why.
+    counterfactual: dict[str, Any] | None = None
+
+
+def apply_counterfactual(spans: list[Span], spec: CounterfactualSpec) -> list[Span]:
+    """The recording with one answer edited and every later model and tool call
+    removed, so a replay serves the edited answer and, with cut-point replay, runs
+    everything after it live."""
+    calls = sorted(
+        (s for s in spans if s.kind in (SpanKind.LLM, SpanKind.TOOL)), key=lambda s: s.start_time_ns
+    )
+    matches = [s for s in calls if (s.tool_name or s.name) == spec.call]
+    if len(matches) < spec.occurrence:
+        raise ScenarioError(
+            f"counterfactual: the recording has {len(matches)} call(s) to {spec.call!r}, "
+            f"so there is no call number {spec.occurrence} to edit"
+        )
+    target = matches[spec.occurrence - 1]
+    if spec.set is not None:
+        output = _with_fields(target.output, spec.set)
+    else:
+        output = spec.output
+    edited = target.model_copy(update={"output": output})
+    kept = []
+    for s in spans:
+        if s is target:
+            kept.append(edited)
+        elif s.kind in (SpanKind.LLM, SpanKind.TOOL) and s.start_time_ns > target.start_time_ns:
+            continue  # after the edited answer: runs live
+        else:
+            kept.append(s)
+    return kept
+
+
+def _with_fields(value: Any, fields: dict[str, Any]) -> Any:
+    """``value`` with ``fields`` changed, keeping its type."""
+    if isinstance(value, dict):
+        return {**value, **fields}
+    copy = getattr(value, "model_copy", None)
+    if callable(copy):
+        return copy(update=fields)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return dataclasses.replace(value, **fields)
+    raise ScenarioError(
+        f"counterfactual: 'set' changes fields, but the recorded answer is a "
+        f"{type(value).__name__}; replace it with 'output' instead"
+    )
 
 
 def shows_failure(spec: ReproducesSpec, results: list[AssertionResult]) -> bool:
@@ -257,6 +313,8 @@ def run_scenario(
             raise ScenarioError(f"ops cannot be both live and frozen: {sorted(overlap)}")
         agent = load_agent(scenario.agent)
         spans = load_trace(base_dir / scenario.trace)
+        if scenario.counterfactual is not None:
+            spans = apply_counterfactual(spans, scenario.counterfactual)
         assertions = [build_assertion(a, scenario.writes) for a in scenario.assertions]
     except ScenarioError as exc:
         empty = ReplayResult(return_value=None, status=SpanStatus.ERROR, mode=scenario.mode)
@@ -267,7 +325,8 @@ def run_scenario(
     evaluate_eff = _effective(
         evaluate_changed_prompts, scenario.evaluate_changed_prompts, False
     )
-    cut_eff = _effective(cut_point, scenario.cut_point, False)
+    # A what-if runs live from the edited answer on, so it always cuts there.
+    cut_eff = scenario.counterfactual is not None or _effective(cut_point, scenario.cut_point, False)
     # Ops listed in `live` are meant to run for real, so don't sandbox the network by
     # default when any op is live, or when a changed prompt is evaluated live, or the
     # step under test would be blocked.
@@ -318,6 +377,11 @@ def run_scenario(
         recording=spans,
         reproduces=pinned.model_dump() if pinned else None,
         shows_failure=shows_failure(pinned, assertion_results) if pinned else None,
+        counterfactual=(
+            scenario.counterfactual.model_dump(include={"call", "occurrence", "reason"})
+            if scenario.counterfactual
+            else None
+        ),
     )
 
 

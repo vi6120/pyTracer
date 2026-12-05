@@ -138,6 +138,15 @@ ports found fixed:
   (v2's fired in 1 of 5 live runs, mattered only to a live model, or failed as a
   provider error).
 
+v2.1 also adds a **what-if track** for B12, judged apart from the recorded one.
+GPT-5.2 never writes text beside a tool call on B12's task, so v2 could not show the
+bug. The track asks what happens when it does: the ground truth comes from live runs
+of every branch in which the harness adds the model's plan to its first reply that
+calls a tool (`BENCH_FORCE_REPLY`, independent of pyTracer), and pyTracer judges the
+branches with counterfactual replay of a plain recording, the same reply edited and
+every later call live. If the bug still does not show under the what-if, it is
+reported as masked there too.
+
 Before spending on a live run, check a catalogue for free with the scripted model:
 
 ```bash

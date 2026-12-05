@@ -119,6 +119,9 @@ python benchmarks/verdicts/run.py          # all bugs, all settings, 3 repeats
 
 ### Two catalogues: v2 and v2.1
 
+v2.1's runs, settings, budgets and predictions are fixed in
+[PREREGISTRATION-v2.1.md](PREREGISTRATION-v2.1.md) before it runs.
+
 `--catalog` picks the bugs. `v2` is the catalogue as pre-registered and tagged
 (`bench-v2-prereg-amended`), kept so v2 can be run and rescored from current code.
 `v2.1` (the default) is the same 15 bugs with what v2 and the outside review of the

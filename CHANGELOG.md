@@ -136,6 +136,13 @@
 
 ### Fixed
 
+- **Cut-point replay with the Claude Agent SDK reported `diverged` instead of
+  abstaining.** A replayed Claude Agent SDK session has no CLI running, so a cut-point
+  run cannot go live and fails with `ReplayedSessionError`; `reproduce` read that as a
+  new failure. It now says `cannot judge` and asks for a re-recording. Cut-point replay
+  is now tested through every adapter: LangGraph, OpenAI Agents, CrewAI, Agent Framework
+  and AutoGen run a prompt fix live from the changed model call.
+
 - **`pytracer-autogen` with OpenTelemetry 1.46.** OpenTelemetry SDK 1.46.0 (4 December
   2026) calls a log processor's `shutdown()` with a timeout, which the processor that
   reads GenAI model content did not accept, so shutting the logger provider down

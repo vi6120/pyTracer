@@ -36,7 +36,9 @@ def _lookup(q: str) -> str:
     return f"found {q}"
 
 
-def _team(tool: Any = _lookup, *, log_calls: bool = False, stream: bool = False) -> Any:
+def _team(
+    tool: Any = _lookup, *, log_calls: bool = False, stream: bool = False, writer_prompt: str | None = None
+) -> Any:
     from autogen_agentchat.agents import AssistantAgent
     from autogen_agentchat.conditions import TextMentionTermination
     from autogen_agentchat.teams import RoundRobinGroupChat
@@ -110,9 +112,10 @@ def _team(tool: Any = _lookup, *, log_calls: bool = False, stream: bool = False)
     call = FunctionCall(id="1", name=tool.__name__, arguments='{"q": "x"}')
     # Streaming arrived in AgentChat 0.4.5; pass the option only when it is used.
     streaming = {"model_client_stream": True} if stream else {}
+    prompt = {"system_message": writer_prompt} if writer_prompt is not None else {}
     writer = AssistantAgent(
         "writer", model_client=Scripted([[call], "draft"], log_calls=log_calls), tools=[tool],
-        **streaming,
+        **streaming, **prompt,
     )
     critic = AssistantAgent("critic", model_client=Scripted(["ok"], log_calls=log_calls), **streaming)
     # Ends on the writer's last reply. (A message count would differ by version:
@@ -255,9 +258,9 @@ def _text(message: Any) -> str:
     return str(to_text()) if callable(to_text) else str(message.content)
 
 
-def _run_team(*, stream: bool = False) -> Any:
+def _run_team(*, stream: bool = False, writer_prompt: str | None = None) -> Any:
     def run() -> str:
-        result = asyncio.run(_team(stream=stream).run(task="write"))
+        result = asyncio.run(_team(stream=stream, writer_prompt=writer_prompt).run(task="write"))
         return " | ".join(f"{m.source}: {_text(m)}" for m in result.messages)
 
     return run
@@ -328,3 +331,35 @@ def test_streamed_team_run_replays(seams: InMemoryTransport) -> None:
     assert result.error_message is None
     assert result.return_value == output
     assert LIVE == before
+
+
+# --- Cut-point replay through the adapter ---------------------------------------
+
+def test_cut_point_runs_a_prompt_fix_live_from_the_changed_model_call(seams: InMemoryTransport) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    output, spans = _capture(seams, _run_team())
+    before = dict(LIVE)
+    # The branch: the writer gets a system message (a prompt fix), so its first model
+    # call leaves the recording; the rest of the team runs live from there.
+    prompt_fix = _run_team(writer_prompt="You are a careful, brief writer.")
+    result = ReplayEngine(ReplayMode.FULL, strict=True, sandbox=False, cut_point=True).replay(
+        prompt_fix, MockSet.from_trace(spans)
+    )
+    assert not result.failed, result.error_message
+    assert result.cut_at is not None and result.cut_at.startswith("llm")
+    # Everything from the cut ran live: the writer's two calls, the tool, the critic.
+    assert LIVE == {"model": before["model"] + 3, "tool": before["tool"] + 1}
+    assert result.return_value == output
+
+
+def test_cut_point_on_an_unchanged_run_runs_nothing_live(seams: InMemoryTransport) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    output, spans = _capture(seams, _run_team())
+    before = dict(LIVE)
+    result = ReplayEngine(ReplayMode.FULL, strict=True, cut_point=True).replay(
+        _run_team(), MockSet.from_trace(spans)
+    )
+    assert result.cut_at is None and result.live_after_cut == 0
+    assert result.return_value == output and LIVE == before

@@ -231,3 +231,41 @@ def test_uninstall_restores_the_framework(seams: InMemoryTransport) -> None:
     assert not getattr(FunctionTool.invoke, "__pytracer_seam__", False)
     assert not getattr(RawAgent.run, "__pytracer_seam__", False)
     assert asyncio.run(Agent(client=ScriptedClient(), tools=[weather]).run("hi")).text
+
+
+# --- Cut-point replay through the adapter ---------------------------------------
+
+def _prompt_fix() -> str:
+    """The branch: the same agent with its instructions changed (a prompt fix), so its
+    first model call no longer matches the recording."""
+    agent = Agent(client=ScriptedClient(), name="assistant", instructions="help, and be brief",
+                  tools=[weather])
+    return str(asyncio.run(agent.run("weather in Paris?")).text)
+
+
+def test_cut_point_runs_a_prompt_fix_live_from_the_changed_model_call(seams: InMemoryTransport) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    output, spans = _capture(seams, _agent_fn())
+    before = dict(CALLS)
+    result = ReplayEngine(ReplayMode.FULL, strict=True, sandbox=False, cut_point=True).replay(
+        _prompt_fix, MockSet.from_trace(spans)
+    )
+    assert not result.failed, result.error_message
+    assert result.cut_at is not None and result.cut_at.startswith("llm")
+    # Everything from the cut ran live: both model calls and the tool between them.
+    assert CALLS == {"model": before["model"] + 2, "tool": before["tool"] + 1}
+    assert result.live_after_cut == 2
+    assert result.return_value == output
+
+
+def test_cut_point_on_an_unchanged_run_runs_nothing_live(seams: InMemoryTransport) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    output, spans = _capture(seams, _agent_fn())
+    before = dict(CALLS)
+    result = ReplayEngine(ReplayMode.FULL, strict=True, cut_point=True).replay(
+        _agent_fn(), MockSet.from_trace(spans)
+    )
+    assert result.cut_at is None and result.live_after_cut == 0
+    assert result.return_value == output and CALLS == before

@@ -81,10 +81,12 @@ if importlib.util.find_spec("langgraph") is not None:
                 yield ChatGenerationChunk(message=AIMessageChunk(content=word + " ", **last))
 
 
-def _graph(*, stream: bool = False) -> Any:
+def _graph(*, stream: bool = False, system: str | None = None) -> Any:
     model = ScriptedChat(replies=_script()).bind_tools([lookup])
 
     def agent(state: Any) -> dict[str, Any]:
+        if system is not None:  # a system prompt before the conversation
+            return {"messages": [model.invoke([("system", system), *state["messages"]])]}
         if stream:
             reply = None
             for chunk in model.stream(state["messages"]):
@@ -118,9 +120,9 @@ def capture() -> Iterator[tuple[InMemoryTransport, Any]]:
         pytracer.set_tracer(previous)
 
 
-def _run(handler: Any, *, stream: bool = False) -> Any:
+def _run(handler: Any, *, stream: bool = False, system: str | None = None) -> Any:
     def run() -> str:
-        state = _graph(stream=stream).invoke(
+        state = _graph(stream=stream, system=system).invoke(
             {"messages": [("user", "weather in Paris?")]}, config={"callbacks": [handler]}
         )
         return str(state["messages"][-1].content).strip()
@@ -251,3 +253,39 @@ def test_async_run_nests_under_start_span_and_replays(capture: tuple[InMemoryTra
     assert result.error_message is None
     assert result.return_value == output
     assert LIVE == before
+
+
+# --- Cut-point replay through the adapter ---------------------------------------
+
+def test_cut_point_runs_a_prompt_fix_live_from_the_changed_model_call(
+    capture: tuple[InMemoryTransport, Any],
+) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    sink, handler = capture
+    output, spans = _recorded(sink, _run(handler))
+    before = dict(LIVE)
+    # The branch: a system prompt added to the agent node (a prompt fix).
+    prompt_fix = _run(handler, system="Answer in one sentence.")
+    result = ReplayEngine(ReplayMode.FULL, strict=True, sandbox=False, cut_point=True).replay(
+        prompt_fix, MockSet.from_trace(spans)
+    )
+    assert not result.failed, result.error_message
+    assert result.cut_at is not None and result.cut_at.startswith("llm")
+    # Everything from the cut ran live: both model calls and the tool between them.
+    assert LIVE == {"model": before["model"] + 2, "tool": before["tool"] + 1}
+    assert result.live_after_cut == 2
+    assert result.return_value == output
+
+
+def test_cut_point_on_an_unchanged_run_runs_nothing_live(capture: tuple[InMemoryTransport, Any]) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    sink, handler = capture
+    output, spans = _recorded(sink, _run(handler))
+    before = dict(LIVE)
+    result = ReplayEngine(ReplayMode.FULL, strict=True, cut_point=True).replay(
+        _run(handler), MockSet.from_trace(spans)
+    )
+    assert result.cut_at is None and result.live_after_cut == 0
+    assert result.return_value == output and LIVE == before

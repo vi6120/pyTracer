@@ -225,3 +225,31 @@ def test_uninstall_restores_the_sdk(sink: InMemoryTransport) -> None:
     assert not getattr(FakeCLI.write, "__pytracer_seam__", False)
     output = _query_fn()()
     assert output == "The sum is 5. | The sum is 5."
+
+
+def test_cut_point_cannot_go_live_mid_session_and_says_so(sink: InMemoryTransport) -> None:
+    # A prompt fix leaves the recording at the first turn, but the replayed session
+    # has no CLI to run that turn live: the run fails with a clear error, and
+    # `reproduce` turns it into cannot judge rather than a verdict.
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    _, spans = _capture(sink, _query_fn())
+    before = (dict(CALLS), dict(TOOL))
+    result = ReplayEngine(ReplayMode.FULL, strict=True, sandbox=False, cut_point=True).replay(
+        _query_fn(prompt="add 2 and 4"), MockSet.from_trace(spans)
+    )
+    assert result.failed and result.error_type == "ReplayedSessionError"
+    assert result.cut_at is not None and result.cut_at.startswith("llm")
+    assert (CALLS, TOOL) == before  # no CLI started, no turn, no tool call
+
+
+def test_cut_point_on_an_unchanged_session_runs_nothing_live(sink: InMemoryTransport) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    output, spans = _capture(sink, _query_fn())
+    before = (dict(CALLS), dict(TOOL))
+    result = ReplayEngine(ReplayMode.FULL, strict=True, cut_point=True).replay(
+        _query_fn(), MockSet.from_trace(spans)
+    )
+    assert result.cut_at is None and result.return_value == output
+    assert (CALLS, TOOL) == before

@@ -220,7 +220,7 @@ def classify_reproduction(
         elif _left_recording(scenario) and scenario.get("cut_at"):
             # Cut-point replay: judged on the live run from the cut onward, unless a
             # frozen write before the cut left the live state unlike the recording's.
-            if scenario.get("frozen_writes_before_cut"):
+            if scenario.get("frozen_writes_before_cut") or _could_not_go_live(scenario):
                 verdicts[name] = Outcome.CANNOT_JUDGE
             elif scenario.get("passed"):
                 verdicts[name] = Outcome.FIXED
@@ -273,7 +273,14 @@ def explain_reproduction(
             continue
         cut_at = cand_by_name.get(name, {}).get("cut_at")
         frozen_writes = cand_by_name.get(name, {}).get("frozen_writes_before_cut") or []
-        if cut_at and frozen_writes and value == "cannot_judge":
+        if cut_at and value == "cannot_judge" and _could_not_go_live(cand_by_name.get(name, {})):
+            reasons[name] = (
+                f"Cut-point replay cannot judge this run: it left its recording at {cut_at}, "
+                "but this framework cannot switch to live in the middle of a replayed "
+                "session (its process was never started), so the branch never ran past the "
+                "cut. Re-record the scenario on this branch to judge it."
+            )
+        elif cut_at and frozen_writes and value == "cannot_judge":
             reasons[name] = (
                 f"Cut-point replay cannot judge this run: before it left its recording at "
                 f"{cut_at}, {', '.join(frozen_writes)} was served from the recording and "
@@ -445,6 +452,16 @@ def _redacted(scenario: Mapping[str, Any]) -> bool:
     """True when the first call to leave the recording had a redacted input."""
     divergences = scenario.get("divergences") or []
     return bool(divergences and divergences[0].get("redacted"))
+
+
+# Errors a framework adapter raises when a replay cannot run a call live because the
+# session it belongs to was replayed, not started (the Claude Agent SDK's CLI).
+_CANNOT_GO_LIVE = {"ReplayedSessionError"}
+
+
+def _could_not_go_live(scenario: Mapping[str, Any]) -> bool:
+    """True when a run failed because its framework cannot run live mid-session."""
+    return scenario.get("error_type") in _CANNOT_GO_LIVE
 
 
 def _missed(scenario: Mapping[str, Any]) -> bool:

@@ -423,3 +423,16 @@ def test_an_agreed_live_verdict_says_its_runs_agreed() -> None:
     verdicts = classify_reproduction(base, cand)
     assert verdicts == {"s": Outcome.FIXED}
     assert "all 3 runs gave it" in explain_reproduction(base, cand, verdicts)["s"]
+
+
+def test_a_cut_point_run_that_could_not_go_live_cannot_judge() -> None:
+    # The Claude Agent SDK cannot start its CLI in the middle of a replayed session,
+    # so the branch failed at the cut for a replay reason, not a code one: no verdict.
+    from pytracer_runner import explain_reproduction
+
+    base = _run([{"name": "s", "passed": False, "fingerprint": "bug"}])
+    cand = _run([{"name": "s", "passed": False, "fingerprint": "other", "cut_at": "llm 'claude-test'",
+                  "error_type": "ReplayedSessionError", "unrecorded_calls": ["llm 'claude-test'"]}])
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.CANNOT_JUDGE}
+    assert "cannot switch to live" in explain_reproduction(base, cand, verdicts)["s"]

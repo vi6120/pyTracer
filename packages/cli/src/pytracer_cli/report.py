@@ -232,6 +232,9 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 # `reproduce` judges a branch only against a baseline that does.
                 "reproduces": s.reproduces,
                 "shows_failure": s.shows_failure,
+                # A what-if run: the recorded answer edited, and why; it ran live from
+                # there, so its verdict is judged like cut-point replay's.
+                "counterfactual": s.counterfactual,
                 # What the agent returned, every span of the replayed run, and the
                 # ops it called more than once (with how each attempt ended).
                 "return_value": _json_value(s.replay.return_value),

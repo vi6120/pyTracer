@@ -286,3 +286,48 @@ def test_a_run_with_another_failure_does_not_show_it(tmp_path: Path) -> None:
 def test_a_scenario_without_reproduces_reports_none(tmp_path: Path) -> None:
     result = run_path(_make(tmp_path, [{"type": "no_errors"}])).scenarios[0]
     assert result.reproduces is None and result.shows_failure is None
+
+
+def _what_if(tmp_path: Path, counterfactual: dict[str, object], needle: str) -> Path:
+    record_trace(cli_sample_agent.agent, {"task": "find cats"}, tmp_path / "trace.jsonl")
+    return write_collection(tmp_path, [{
+        "name": "what-if", "agent": "cli_sample_agent:agent", "entry": {"task": "find cats"},
+        "trace": "trace.jsonl", "mode": "full",
+        "assertions": [{"type": "contains", "needle": needle}],
+        "counterfactual": counterfactual,
+    }])
+
+
+def test_a_counterfactual_serves_the_edited_answer_and_runs_the_rest_live(tmp_path: Path) -> None:
+    # What if the search had found something else? The model call after it runs live
+    # on the edited result, so its output reflects the edit.
+    collection = _what_if(
+        tmp_path,
+        {"call": "search", "output": {"results": ["a dog"]}, "reason": "the search finds a dog"},
+        "a dog",
+    )
+    scenario = run_path(collection).scenarios[0]
+    assert scenario.passed, scenario.replay.error_message
+    # The edited search was served; the model call after it is where the run went live.
+    assert scenario.replay.cut_at == "llm 'summarize'"
+    assert scenario.replay.return_value == "summary: {'results': ['a dog']}"
+    assert scenario.counterfactual == {"call": "search", "occurrence": 1, "reason": "the search finds a dog"}
+
+
+def test_set_changes_fields_of_a_recorded_answer(tmp_path: Path) -> None:
+    collection = _what_if(
+        tmp_path, {"call": "search", "set": {"results": ["a bird"]}, "reason": "a bird"}, "a bird"
+    )
+    assert run_path(collection).scenarios[0].passed
+
+
+def test_a_counterfactual_for_a_call_the_recording_lacks_is_a_config_error(tmp_path: Path) -> None:
+    collection = _what_if(tmp_path, {"call": "search", "occurrence": 2, "output": "x", "reason": "r"}, "x")
+    scenario = run_path(collection).scenarios[0]
+    assert not scenario.passed
+    assert "no call number 2" in (scenario.config_error or "")
+
+
+def test_set_on_a_plain_answer_asks_for_output(tmp_path: Path) -> None:
+    collection = _what_if(tmp_path, {"call": "summarize", "set": {"x": 1}, "reason": "r"}, "x")
+    assert "replace it with 'output'" in (run_path(collection).scenarios[0].config_error or "")

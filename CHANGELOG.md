@@ -17,6 +17,14 @@
 
 ### Added
 
+- **Counterfactual replay (experimental).** A scenario's `counterfactual` edits one
+  recorded answer (`set` changes fields and keeps the type; `output` replaces a plain
+  answer; `reason` is required) and runs every call after it live, so code the model
+  never reached on the recorded path gets exercised, and a fix that special-cases the
+  recorded answer can be caught. In `reproduce` both refs get the edited answer and are
+  judged on their live runs, repeated, with cut-point's safeguards; a baseline that does
+  not fail on it is `cannot reproduce`. `pytracer run --json` reports the edit.
+
 - **Verdicts that rest on a live run are repeated** (`pytracer reproduce
   --live-repeats`, default 3). A cut-point replay past its cut, or a model running
   live in partial mode, can answer differently each run, so that ref runs 3 times in

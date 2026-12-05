@@ -306,6 +306,11 @@ scenarios:
     seed: 7                    # seed random and uuid4 for a reproducible run
     evaluate_changed_prompts: false  # run a frozen model op live if its input changed
     cut_point: false           # judge a fix that changes the calls from a live run (opt-in)
+    counterfactual:            # experimental: what if one recorded answer had differed?
+      call: search             # the model or tool op, as in live / freeze
+      occurrence: 1            # which of its calls
+      set: { results: [] }     # change fields of the answer (or output: to replace it)
+      reason: "the search finds nothing"
     assertions:
       - { type: no_errors }
       - { type: contains, needle: "refunded" }
@@ -456,6 +461,27 @@ pytest -v
     replay judged 20, with no broken branch reported fixed, and 93% of 660 verdicts on
     mechanical bugs (<a href="/benchmarks">benchmarks</a>). Whenever a branch changes a
     call, the <code>cannot judge</code> reason points to it.</p>
+    <h3 id="counterfactual">What if the model had answered differently? Counterfactual replay (experimental)</h3>
+    <p>A recording only tests the path the model happened to take. A bug in code the
+    model never reached, say handling text the model writes beside a tool call when this
+    model never does, cannot show in it. A counterfactual scenario asks what would happen
+    if one recorded answer had been different: it serves that answer edited, and every
+    call after it runs live, so the code under test reacts to the new answer.</p>
+    <ul>
+      <li><strong>You write the edit.</strong> <code>set</code> changes fields of the recorded
+      answer, keeping its type (a model reply's <code>content</code>); <code>output</code>
+      replaces a plain answer (a tool's result). <code>reason</code> is required: it says why
+      this answer is worth asking about. pyTracer never invents an edit.</li>
+      <li><strong>Both refs answer it.</strong> In <code>reproduce</code>, the baseline and
+      the branch both get the edited answer and run live from there. If the baseline does
+      not fail, there is nothing to compare: <code>cannot reproduce</code>. Otherwise the
+      branch is fixed, still failing or diverged, judged on those live runs.</li>
+      <li><strong>The same safeguards as cut-point.</strong> Live verdicts are repeated (both
+      refs, since both ran live); a write served before the edit, or a framework that cannot
+      go live mid-run, means no verdict. After the edit, tools run for real.</li>
+    </ul>
+    <p>It also tests whether a fix holds beyond the recorded case: a fix that special-cases
+    the recorded answer fails a counterfactual with a different one.</p>
     <p><strong>Verdicts from a live run are repeated.</strong> When a verdict rests on a
     live run (cut-point replay past its cut, or a model running live in partial mode),
     the model or a tool can answer differently next time. <code>reproduce</code> runs

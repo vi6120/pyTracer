@@ -246,7 +246,7 @@ settle a scenario it says so with the reason (**cannot judge**: the branch made 
 the recording cannot serve, which it names; **cannot reproduce**: the baseline did),
 exiting with code 2. Needs the runner: `pip install pytracer-cli[runner]`.
 
-**Fixes that change the calls (experimental).** A frozen replay cannot judge a fix
+**Fixes that change the calls (opt-in).** A frozen replay cannot judge a fix
 that makes different calls, so it says `cannot judge`. With `--cut-point`, each ref
 is served from its recording up to the first call that leaves it, and that call and
 everything after it run live, tools included; the branch is then judged on that live

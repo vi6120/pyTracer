@@ -1,0 +1,41 @@
+"""pyTracer's bridge to OpenTelemetry: read traces from other tools as draft recordings.
+
+    from pytracer_otel import import_file
+
+    draft = import_file("trace.json")           # OTLP/JSON, JSON lines, or a Langfuse export
+    for gap in draft.gaps:                      # what replay needs and the trace lacks
+        print(gap.span_name, gap.reason)
+    Path("recording.jsonl").write_text(draft.to_jsonl())
+
+Pinned to the OpenTelemetry GenAI semantic conventions v0.1.0; OpenInference and
+older GenAI spellings are read too (see :mod:`pytracer_otel.conventions`).
+"""
+
+from __future__ import annotations
+
+from .conventions import SEMCONV_VERSION
+from .importer import (
+    DRAFT,
+    DRAFT_MISSING,
+    DRAFT_SOURCE,
+    DraftRecording,
+    Gap,
+    draft_gaps,
+    import_file,
+    import_trace,
+)
+from .messages import model_call_input, normalize_messages
+
+__all__ = [
+    "DRAFT",
+    "DRAFT_MISSING",
+    "DRAFT_SOURCE",
+    "SEMCONV_VERSION",
+    "DraftRecording",
+    "Gap",
+    "draft_gaps",
+    "import_file",
+    "import_trace",
+    "model_call_input",
+    "normalize_messages",
+]

@@ -121,7 +121,8 @@ def run_reproduction(
     # A baseline that also ran live (partial or live mode) is repeated with it; a
     # frozen baseline gives the same result every time and is reused.
     baseline_live = any(
-        s.get("mode") in _LIVE_MODES for s in baseline.results.get("scenarios", [])
+        s.get("mode") in _LIVE_MODES or s.get("counterfactual")
+        for s in baseline.results.get("scenarios", [])
     )
     seen: dict[str, list[str]] = {name: [_value(verdicts[name])] for name in live}
     for _ in range(live_repeats - 1):

@@ -61,7 +61,12 @@ pinned at `v2.0.0`), and scores `pytracer reproduce` against what really happene
    bug, failing the same checks as most of `main`'s live runs. A live model
    sometimes fails another way (it never reaches the write the bug is in), and
    such a recording cannot tell a fix from no fix, so it is recorded again, up to
-   3 tries; a bug no try shows is reported as masked. Then `pytracer reproduce`
+   3 tries; a bug no try shows is reported as masked. A bug can instead declare the
+   failure it causes (`reproduces` in `bugs.py`: the checks it fails and those it
+   must still pass), and then a try is kept only if it shows exactly that. This is
+   stricter: under v2's rule, B7 kept a recording where the refund never happened,
+   which no fix could pass. The scenario carries the same declaration, so
+   `pytracer reproduce` also refuses a baseline that does not show it. Then `pytracer reproduce`
    judges every branch against that recording, under three settings:
    - `strict`: everything frozen, strict;
    - `fallback`: frozen but not strict (a call with no recording runs live), and a
@@ -153,9 +158,15 @@ pay-per-token (Global Standard, or Standard / Data Zone Standard): a managed
 compute template rents GPU machines by the hour, used or not. Each run writes to
 its own `--out` folder.
 
-### Capping the spend
+### Measuring and capping the spend
 
-`--max-usd` charges every live model call to `<out>/usage.jsonl` at
+Every run logs each live model call to `<out>/usage.jsonl` (its input and output
+tokens, and dollars when the prices below are set), and each live run, recording try
+and replay in the results JSON carries the `usage` it charged, so cost is measured,
+not estimated: a cut-point or partial replay's live calls, repeats included, count
+toward pyTracer's cost. v2 run A predates this and has no `usage`.
+
+`--max-usd` adds a cap: it charges every live model call to the same ledger at
 `BENCH_PRICE_IN` / `BENCH_PRICE_OUT` (the agent's USD per million tokens) and
 `BENCH_USER_PRICE_IN` / `BENCH_USER_PRICE_OUT` (the customer's; the agent's by
 default, `0` when it is paid from credit), all input at the full price. The

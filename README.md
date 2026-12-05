@@ -253,7 +253,11 @@ everything after it run live, tools included; the branch is then judged on that 
 run, and the verdict says it came from one. If a write was served from the recording
 before the cut, the live run starts from a state the recording does not describe, so
 it still says `cannot judge`. Live tools can have real side effects: use it where the
-tools are safe to run (a test database, a sandboxed service). Because a live run can
+tools are safe to run (a test database, a sandboxed service). It works through the
+LangGraph, OpenAI Agents, CrewAI, Agent Framework and AutoGen adapters (each tested with
+a prompt fix that runs live from the changed model call). The Claude Agent SDK cannot
+switch to live in the middle of a replayed session, since its CLI was never started, so
+there it says `cannot judge` and asks for a re-recording. Because a live run can
 answer differently next time, a verdict that rests on one (cut-point past its cut, or
 partial mode) is repeated: the ref runs 3 times in all (`--live-repeats`), and the
 verdict stands only if every run gives it, else it is `cannot judge` with the split.

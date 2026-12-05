@@ -55,13 +55,14 @@ jobs:
             frameworks: "claude-agent-sdk==0.2.189"
             store_tests: "claude_agent_sdk"
           # The model-client hooks (pytracer-otel) with the OpenAI, Anthropic, Bedrock
-          # (boto3) and Gemini clients, and the CLI replaying an imported trace through
-          # them. The CLI suite runs whole, so zstd is installed for its
-          # compressed-trace tests.
+          # (boto3) and Gemini clients, the CLI replaying an imported trace through
+          # them, and verdicts sent with the OTLP exporter. The CLI suite runs whole,
+          # so zstd is installed for its compressed-trace tests.
           - group: otel
             adapters: "packages/otel packages/runner packages/cli"
             frameworks: >-
               openai==3.37.0 anthropic==2.17.0 boto3==1.44.19 google-genai==3.7.0
+              opentelemetry-sdk==1.46.1 opentelemetry-exporter-otlp-proto-http==1.46.1
               httpx==0.28.1 zstandard==0.26.0
             store_tests: ""
           - group: all-frameworks

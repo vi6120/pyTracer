@@ -72,7 +72,11 @@ def test_a_call_the_trace_lacks_is_never_served(tmp_path: Path) -> None:
     assert "0 of 1 model and tool calls can be replayed." in output
     assert "get_weather: result of tool 'get_weather' not captured" in output
     assert run.exit_code == 1
-    assert "The imported trace has no data for this call: result of tool 'get_weather' not captured." in run.output
+    assert (
+        "replay error: the imported trace has no data for tool 'get_weather' "
+        "(result of tool 'get_weather' not captured), so it could not be served"
+    ) in run.output
+    assert "MissingMockError" not in run.output
     assert report["draft_gaps"] == [
         {"op": "get_weather", "kind": "tool", "reason": "result of tool 'get_weather' not captured"}
     ]

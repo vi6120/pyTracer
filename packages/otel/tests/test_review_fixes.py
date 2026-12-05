@@ -152,7 +152,6 @@ def test_stop_sequences_and_output_format_read_from_every_provider() -> None:
     from pytracer_otel.hooks import (
         _anthropic_settings,
         _bedrock_settings,
-        _gemini_settings,
         _openai_settings,
         _responses_settings,
     )
@@ -166,11 +165,6 @@ def test_stop_sequences_and_output_format_read_from_every_provider() -> None:
     assert _openai_settings("parse", (), {"response_format": Forecast})["output"] == schema
     assert _responses_settings("parse", (), {"text_format": Forecast})["output"] == schema
     assert _anthropic_settings("create", (), {"output_format": Forecast})["output"] == schema
-    from google.genai import types
-
-    config = types.GenerateContentConfig(stop_sequences=["END"], response_schema=Forecast)
-    gemini = _gemini_settings("generate_content", (), {"config": config})
-    assert gemini["stop"] == ["END"] and gemini["output"]
     # Plain text, or the SDKs' "not given" markers, are no format at all.
     assert _openai_settings("create", (), {"response_format": {"type": "text"}})["output"] is None
     assert _openai_settings(
@@ -181,6 +175,15 @@ def test_stop_sequences_and_output_format_read_from_every_provider() -> None:
         "stop": None,
         "output": None,
     }
+
+
+def test_gemini_stop_sequences_and_response_schema() -> None:
+    types = pytest.importorskip("google.genai.types")
+    from pytracer_otel.hooks import _gemini_settings
+
+    config = types.GenerateContentConfig(stop_sequences=["END"], response_schema=Forecast)
+    gemini = _gemini_settings("generate_content", (), {"config": config})
+    assert gemini["stop"] == ["END"] and gemini["output"]
 
 
 def test_a_branch_changing_the_output_format_misses_its_own_recording() -> None:

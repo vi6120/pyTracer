@@ -25,7 +25,7 @@ from typing import Any
 
 from pytracer_sdk import SpanKind
 
-from .messages import model_call_input, normalize_messages, parse_json, system_messages
+from .messages import model_call_input, model_call_name, normalize_messages, parse_json, system_messages
 from .otlp import RawSpan
 
 SEMCONV_VERSION = "0.1.0"
@@ -123,6 +123,7 @@ def _event_messages(raw: RawSpan, suffixes: tuple[str, ...]) -> list[dict[str, A
 def _model_call(raw: RawSpan, out: Interpretation) -> None:
     attrs = raw.attributes
     model = attrs.get("gen_ai.request.model") or attrs.get("gen_ai.response.model")
+    out.name = model_call_name(str(model) if model else None)
     messages = normalize_messages(attrs.get("gen_ai.input.messages"))
     if messages is None:
         messages = normalize_messages(attrs.get("gen_ai.prompt")) or normalize_messages(
@@ -246,6 +247,7 @@ def _openinference(raw: RawSpan) -> Interpretation | None:
         _tool_call(raw, out, attrs.get("tool.name"), attrs.get("input.value"), attrs.get("output.value"))
     else:
         model = attrs.get("llm.model_name")
+        out.name = model_call_name(str(model) if model else None)
         messages = _oi_messages(attrs, "llm.input_messages")
         if messages is None:
             value = parse_json(attrs.get("input.value"))

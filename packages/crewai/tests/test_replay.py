@@ -46,7 +46,7 @@ def capture() -> Iterator[tuple[InMemoryTransport, Any]]:
         pytracer.set_tracer(previous)
 
 
-def _crew_fn() -> Any:
+def _crew_fn(backstory: str = "a careful forecaster") -> Any:
     # Defined after install_seams, so the LLM subclass is patched by the hook for
     # classes CrewAI (or the user) defines later.
     from crewai import Agent, Crew, Task
@@ -79,7 +79,7 @@ def _crew_fn() -> Any:
 
     def run() -> str:
         agent = Agent(
-            role="forecaster", goal="report the weather", backstory="a careful forecaster",
+            role="forecaster", goal="report the weather", backstory=backstory,
             llm=ScriptedLLM(model="scripted"), tools=[lookup], verbose=False,
         )
         task = Task(description="weather in Paris?", expected_output="one sentence", agent=agent)
@@ -208,3 +208,39 @@ def test_async_llm_calls_go_through_the_seam(capture: tuple[InMemoryTransport, A
     result = ReplayEngine(ReplayMode.FULL).replay(run, MockSet.from_trace(spans))
     assert result.return_value == output
     assert LIVE == before
+
+
+# --- Cut-point replay through the adapter ---------------------------------------
+
+def test_cut_point_runs_a_prompt_fix_live_from_the_changed_model_call(
+    capture: tuple[InMemoryTransport, Any],
+) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    sink, run = capture
+    output, spans = _recorded(sink, run)
+    before = dict(LIVE)
+    # The branch: the agent's backstory, part of its prompt, changed (a prompt fix).
+    prompt_fix = _crew_fn(backstory="a careful, brief forecaster")
+    result = ReplayEngine(ReplayMode.FULL, strict=True, sandbox=False, cut_point=True).replay(
+        prompt_fix, MockSet.from_trace(spans)
+    )
+    assert not result.failed, result.error_message
+    assert result.cut_at is not None and result.cut_at.startswith("llm")
+    # Everything from the cut ran live: both model calls and the tool between them.
+    assert LIVE == {"model": before["model"] + 2, "tool": before["tool"] + 1}
+    assert result.live_after_cut == 2
+    assert result.return_value == output
+
+
+def test_cut_point_on_an_unchanged_run_runs_nothing_live(capture: tuple[InMemoryTransport, Any]) -> None:
+    from pytracer_replay import MockSet, ReplayEngine, ReplayMode
+
+    sink, run = capture
+    output, spans = _recorded(sink, run)
+    before = dict(LIVE)
+    result = ReplayEngine(ReplayMode.FULL, strict=True, cut_point=True).replay(
+        run, MockSet.from_trace(spans)
+    )
+    assert result.cut_at is None and result.live_after_cut == 0
+    assert result.return_value == output and LIVE == before

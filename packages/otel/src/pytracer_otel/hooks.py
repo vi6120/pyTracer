@@ -57,10 +57,14 @@ from .messages import (
     model_call_name,
     native_part,
     normalize_messages,
+    output_format,
     parse_json,
+    stop_sequences,
     tool_choice,
     tool_names,
 )
+
+Settings = dict[str, Any]  # model_call_input's keyword arguments: tools, choice, stop, output
 
 REPLAY_ID = "pytracer-replay"
 
@@ -388,11 +392,14 @@ def _bedrock_request(
     return (str(model) if model else None), messages
 
 
-def _bedrock_offered(
-    _attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]
-) -> tuple[list[str] | None, str | None]:
-    config = _bedrock_call(args, kwargs)[1].get("toolConfig") or {}
-    return tool_names(config.get("tools")), tool_choice(config.get("toolChoice"))
+def _bedrock_settings(_attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> Settings:
+    params = _bedrock_call(args, kwargs)[1]
+    tools = params.get("toolConfig") or {}
+    return {
+        "tools": tool_names(tools.get("tools")),
+        "choice": tool_choice(tools.get("toolChoice")),
+        "stop": stop_sequences((params.get("inferenceConfig") or {}).get("stopSequences")),
+    }
 
 
 def _bedrock_is_stream(_attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
@@ -503,13 +510,20 @@ def _gemini_request(
     return (str(model) if model else None), messages
 
 
-def _gemini_offered(
-    _attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]
-) -> tuple[list[str] | None, str | None]:
+def _gemini_settings(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> Settings:
     config = kwargs.get("config")
     tools = _field(config, "tools", "tools")
     offered = [t if callable(t) and not hasattr(t, "model_dump") else key_data(t) for t in tools or []]
-    return tool_names(offered), tool_choice(key_data(_field(config, "tool_config", "toolConfig")))
+    schema = _field(config, "response_schema", "responseSchema") or _field(
+        config, "response_json_schema", "responseJsonSchema"
+    )
+    mime = _field(config, "response_mime_type", "responseMimeType")
+    return {
+        "tools": tool_names(offered),
+        "choice": tool_choice(key_data(_field(config, "tool_config", "toolConfig"))),
+        "stop": stop_sequences(_field(config, "stop_sequences", "stopSequences")),
+        "output": output_format(schema) or ({"mime_type": mime} if mime and mime != "text/plain" else None),
+    }
 
 
 def _gemini_is_stream(attr: str, _args: tuple[Any, ...], _kwargs: Mapping[str, Any]) -> bool:
@@ -750,6 +764,13 @@ def _omit() -> Any:
     return getattr(_types, "omit", None) or _types.NOT_GIVEN
 
 
+def _plain(result: Any, module: str, name: str) -> Any:
+    """A parsed response as the plain response it parses: the parsed values are
+    rebuilt from it, and a plain one serializes without pydantic's warnings."""
+    cls = getattr(importlib.import_module(module), name)
+    return cls.model_validate(result.model_dump(mode="json", warnings=False, exclude_none=True))
+
+
 def _parse_chat(served: Any, kwargs: Mapping[str, Any]) -> Any:
     """``chat.completions.parse``'s result: the completion parsed into the response format."""
     from openai.lib._parsing._completions import parse_chat_completion
@@ -785,9 +806,36 @@ def _kwargs_request(
     return lambda _attr, _args, kwargs: read(kwargs)
 
 
-def _kwargs_offered(kwargs: Mapping[str, Any]) -> tuple[list[str] | None, str | None]:
+def _tools(kwargs: Mapping[str, Any]) -> Settings:
     """Offered tools and tool choice as OpenAI, the Responses API and Anthropic pass them."""
-    return tool_names(key_data(kwargs.get("tools"))), tool_choice(key_data(kwargs.get("tool_choice")))
+    return {
+        "tools": tool_names(key_data(kwargs.get("tools"))),
+        "choice": tool_choice(key_data(kwargs.get("tool_choice"))),
+    }
+
+
+def _openai_settings(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> Settings:
+    return {
+        **_tools(kwargs),
+        "stop": stop_sequences(kwargs.get("stop")),
+        "output": output_format(kwargs.get("response_format")),
+    }
+
+
+def _responses_settings(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> Settings:
+    text = key_data(kwargs.get("text"))
+    fmt = kwargs.get("text_format") or (text.get("format") if isinstance(text, Mapping) else None)
+    return {**_tools(kwargs), "output": output_format(fmt)}
+
+
+def _anthropic_settings(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> Settings:
+    config = key_data(kwargs.get("output_config"))
+    fmt = kwargs.get("output_format") or (config.get("format") if isinstance(config, Mapping) else None)
+    return {
+        **_tools(kwargs),
+        "stop": stop_sequences(kwargs.get("stop_sequences")),
+        "output": output_format(fmt),
+    }
 
 
 def _key(
@@ -798,8 +846,7 @@ def _key(
     model: str | None,
     messages: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    tools, choice = provider.offered(attr, args, kwargs)
-    return model_call_input(model, messages, tools=tools, choice=choice)
+    return model_call_input(model, messages, **provider.settings(attr, args, kwargs))
 
 
 def _stream_flag(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
@@ -835,31 +882,36 @@ class _Provider:
     # (Bedrock returns {"stream": events}; the others return the stream itself).
     stream_items: Callable[[Any], Any] = lambda result: result
     stream_result: Callable[[Any], Any] = lambda stream: stream
-    # The tools the call offers the model and its tool choice, for the key.
-    offered: Callable[[str, tuple[Any, ...], Mapping[str, Any]], tuple[list[str] | None, str | None]] = (
-        lambda _attr, args, kwargs: _kwargs_offered(kwargs)
-    )
+    # The settings beside the messages that change the answer (offered tools, tool
+    # choice, stop sequences, output format), for the key.
+    settings: Callable[[str, tuple[Any, ...], Mapping[str, Any]], Settings] = lambda _attr, _args, _kwargs: {}
     # A last step on a whole (not streamed) result, given the call's arguments
     # (``parse`` turns the response into the requested structured output).
     finish: Callable[[Any, Mapping[str, Any]], Any] = lambda result, _kwargs: result
+    # What a live whole result is recorded as (``parse`` records the plain response;
+    # ``finish`` parses it again, live and at replay alike).
+    record: Callable[[Any], Any] = lambda result: result
 
 
 _CHAT = "openai.resources.chat.completions"
 _RESPONSES = "openai.resources.responses"
 _OPENAI_CHAT = dict(
     request=_kwargs_request(_openai_request),
+    settings=_openai_settings,
     response=_openai_response,
     chunks=_openai_chunks,
     tokens=_openai_tokens,
 )
 _OPENAI_RESPONSES = dict(
     request=_kwargs_request(_responses_request),
+    settings=_responses_settings,
     response=_responses_response,
     chunks=_responses_events,
     tokens=_openai_tokens,
 )
 _ANTHROPIC = dict(
     request=_kwargs_request(_anthropic_request),
+    settings=_anthropic_settings,
     response=_anthropic_response,
     chunks=_anthropic_events,
     tokens=_anthropic_tokens,
@@ -888,6 +940,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             ),
             is_stream=_never,
             finish=_parse_chat,
+            record=lambda result: _plain(result, "openai.types.chat", "ChatCompletion"),
             **_OPENAI_CHAT,  # type: ignore[arg-type]
         ),
         _Provider(
@@ -907,6 +960,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             ),
             is_stream=_never,
             finish=_parse_responses,
+            record=lambda result: _plain(result, "openai.types.responses", "Response"),
             **_OPENAI_RESPONSES,  # type: ignore[arg-type]
         ),
     ),
@@ -942,7 +996,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             _bedrock_tokens,
             stream_items=lambda result: result["stream"],
             stream_result=lambda stream: {"stream": stream},
-            offered=_bedrock_offered,
+            settings=_bedrock_settings,
         ),
     ),
     "gemini": (
@@ -964,7 +1018,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             _gemini_response,
             _gemini_chunks,
             _gemini_tokens,
-            offered=_gemini_offered,
+            settings=_gemini_settings,
         ),
     ),
 }
@@ -998,7 +1052,7 @@ def _sync_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Calla
 
             def live() -> Any:
                 result = original(self, *args, **kwargs)
-                return list(provider.stream_items(result)) if stream else result
+                return list(provider.stream_items(result)) if stream else provider.record(result)
 
             served = call_through(
                 live,
@@ -1025,7 +1079,11 @@ def _async_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Call
 
             async def live() -> Any:
                 result = await original(self, *args, **kwargs)
-                return [item async for item in provider.stream_items(result)] if stream else result
+                return (
+                    [item async for item in provider.stream_items(result)]
+                    if stream
+                    else provider.record(result)
+                )
 
             served = await acall_through(
                 live,

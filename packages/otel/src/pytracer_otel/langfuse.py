@@ -20,7 +20,7 @@ from typing import Any
 from pytracer_sdk import SpanKind
 
 from .conventions import Interpretation
-from .messages import model_call_input, normalize_messages, parse_json
+from .messages import model_call_input, model_call_name, normalize_messages, parse_json
 from .otlp import RawSpan, hex_id
 
 _KINDS = {"GENERATION": SpanKind.LLM, "TOOL": SpanKind.TOOL, "AGENT": SpanKind.AGENT}
@@ -83,6 +83,7 @@ def _interpret(obs: Mapping[str, Any], kind: SpanKind, name: str) -> Interpretat
             out.missing.append(f"result of tool {name!r} not captured ({_HINT})")
     else:
         model = obs.get("model")
+        out.name = model_call_name(str(model) if model else None)
         raw_input = parse_json(obs.get("input"))
         if isinstance(raw_input, Mapping) and "messages" in raw_input:
             raw_input = raw_input["messages"]

@@ -316,7 +316,7 @@ def explain_reproduction(
         elif value == "cannot_reproduce":
             scenario = base_by_name.get(name, {})
             mode = scenario.get("mode")
-            if _draft_gap(scenario) is not None:
+            if _draft_gap(scenario) is not None or _not_called(scenario):
                 advice = ""
             elif mode in _LIVE_MODEL_MODES:
                 # Settings are not the likely cause: a live model answers
@@ -437,6 +437,12 @@ _WHAT = {
     ("tool", "changed_input"): "calls tool '{op}' with arguments the recording does not have",
     ("tool", "extra_call"): "calls tool '{op}' more often than the recording does",
     ("tool", "not_recorded"): "calls tool '{op}', which the recording never called",
+    # An imported trace's tool that never went through pyTracer (see pytracer-cli).
+    ("tool", "not_called"): (
+        "never ran tool '{op}' through pyTracer, though the imported trace records it: "
+        "the framework runs its own tools (pyTracer hooks only the model clients), so "
+        "it ran live, or the run took another path"
+    ),
     ("llm", "changed_input"): "sends model '{op}' an input the recording does not have",
     ("llm", "extra_call"): "calls model '{op}' more often than the recording does",
     ("llm", "not_recorded"): "calls model '{op}', which the recording never called",
@@ -462,6 +468,13 @@ def _why(scenario: Mapping[str, Any], who: str) -> str:
     return _left_where(scenario, who) + note
 
 
+def _not_called(scenario: Mapping[str, Any]) -> bool:
+    """True when the run left its recording at an imported tool it never ran
+    through pyTracer: the cause is the missing hook, not the run's settings."""
+    divergences = scenario.get("divergences") or []
+    return bool(divergences) and divergences[0].get("reason") == "not_called"
+
+
 def _draft_gap(scenario: Mapping[str, Any]) -> str | None:
     """What an imported trace lacks for the call where the run left its recording.
 
@@ -470,7 +483,7 @@ def _draft_gap(scenario: Mapping[str, Any]) -> str | None:
     run's settings or a code change, is the reason there is no verdict.
     """
     divergences = scenario.get("divergences") or []
-    if not scenario.get("draft") or not divergences:
+    if not scenario.get("draft") or not divergences or divergences[0].get("reason") == "not_called":
         return None
     op = divergences[0].get("op")
     for gap in scenario.get("draft_gaps") or []:
@@ -501,6 +514,11 @@ def _left_where(scenario: Mapping[str, Any], who: str) -> str:
     if later:
         sentence += (
             f" {later} later call(s) left it too, after that one."
+        )
+    if (kind, reason) == ("tool", "not_called"):
+        return sentence + (
+            " To judge it frozen, run the tool through pyTracer (decorate it with "
+            "@pytracer.op), so the trace's result is served."
         )
     if who == "the branch":
         if (kind, reason) == ("llm", "changed_input"):

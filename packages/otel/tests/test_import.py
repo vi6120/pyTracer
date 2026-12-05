@@ -139,9 +139,9 @@ def test_strands_trace_becomes_a_replayable_recording() -> None:
 
     assert [(s.kind, s.name) for s in draft.spans] == [
         (SpanKind.AGENT, "invoke_agent weather_agent"),
-        (SpanKind.LLM, "chat"),
+        (SpanKind.LLM, "chat claude-opus-5-5"),
         (SpanKind.TOOL, "get_weather"),
-        (SpanKind.LLM, "chat"),
+        (SpanKind.LLM, "chat claude-opus-5-5"),
     ]
     agent, first, tool, second = draft.spans
     assert agent.agent_name == "weather_agent"
@@ -447,3 +447,12 @@ def test_openai_and_genai_messages_normalize_alike() -> None:
     ]
     assert normalize_messages(None) is None
     assert normalize_messages("hi") == [{"role": "user", "parts": [{"type": "text", "content": "hi"}]}]
+
+
+def test_the_attribute_names_match_what_replay_reads() -> None:
+    # Replay skips a span with a gap by this name: if the two ever drifted apart,
+    # a gap would be served as a recording again.
+    mocks = pytest.importorskip("pytracer_replay.mocks")
+    from pytracer_otel import DRAFT
+
+    assert (DRAFT, DRAFT_MISSING) == (mocks.DRAFT, mocks.DRAFT_MISSING)

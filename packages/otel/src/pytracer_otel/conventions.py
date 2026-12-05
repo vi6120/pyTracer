@@ -25,7 +25,14 @@ from typing import Any
 
 from pytracer_sdk import SpanKind
 
-from .messages import model_call_input, model_call_name, normalize_messages, parse_json, system_messages
+from .messages import (
+    model_call_input,
+    model_call_name,
+    normalize_messages,
+    parse_json,
+    system_messages,
+    tool_names,
+)
 from .otlp import RawSpan
 
 SEMCONV_VERSION = "0.1.0"
@@ -52,6 +59,8 @@ class Interpretation:
     error_module: str | None = None
     error_message: str | None = None
     missing: list[str] = field(default_factory=list)
+    # A model call whose trace does not say which tools were offered to the model.
+    tools_unknown: bool = False
 
 
 def unflatten(attrs: Mapping[str, Any], prefix: str) -> Any:
@@ -135,7 +144,11 @@ def _model_call(raw: RawSpan, out: Interpretation) -> None:
         )
     system = system_messages(attrs.get("gen_ai.system_instructions"))
     if messages is not None or system:
-        out.input = model_call_input(str(model) if model else None, [*system, *(messages or [])])
+        definitions = attrs.get("gen_ai.tool.definitions")
+        out.tools_unknown = definitions is None
+        out.input = model_call_input(
+            str(model) if model else None, [*system, *(messages or [])], tools=tool_names(definitions)
+        )
     elif attrs.get("gen_ai.input.messages_ref"):
         out.missing.append(
             f"model input is stored outside the trace ({attrs['gen_ai.input.messages_ref']}) and was not fetched"
@@ -253,7 +266,10 @@ def _openinference(raw: RawSpan) -> Interpretation | None:
             value = parse_json(attrs.get("input.value"))
             messages = normalize_messages(value.get("messages") if isinstance(value, Mapping) else value)
         if messages is not None:
-            out.input = model_call_input(str(model) if model else None, messages)
+            schemas = unflatten(attrs, "llm.tools")
+            out.tools_unknown = schemas is None
+            offered = [parse_json((s or {}).get("tool", {}).get("json_schema")) for s in schemas or []]
+            out.input = model_call_input(str(model) if model else None, messages, tools=tool_names(offered))
         else:
             out.missing.append(
                 "model input not captured (OpenInference hides inputs when OPENINFERENCE_HIDE_INPUTS is set)"

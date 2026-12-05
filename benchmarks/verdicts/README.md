@@ -117,6 +117,37 @@ python benchmarks/verdicts/run.py --plan   # what would run; calls no model
 python benchmarks/verdicts/run.py          # all bugs, all settings, 3 repeats
 ```
 
+### Two catalogues: v2 and v2.1
+
+`--catalog` picks the bugs. `v2` is the catalogue as pre-registered and tagged
+(`bench-v2-prereg-amended`), kept so v2 can be run and rescored from current code.
+`v2.1` (the default) is the same 15 bugs with what v2 and the outside review of the
+ports found fixed:
+
+- every bug declares the failure it causes (`reproduces`), so a recording is kept only
+  if it shows it; the bugs whose fix leaves the calls unchanged must also pass `writes`
+  (v2's B7 recording made no refund, so no fix could pass in it);
+- B13 is ported by cause: the glue keeps only a result's readable `message`, so every
+  structured result reaches the model empty, as the original lost any early-ending
+  tool's output (v2 singled out one tool by name);
+- B14's fix is the real pull request's one-token change (the default dropped), not a
+  removed lookup;
+- every `nofix` also moves the function the bug lives in behind a helper, a structural
+  change that fixes nothing (v2's were one-expression rewrites);
+- B3's, B12's and B15's `other` bugs now fire on their task whatever the model does
+  (v2's fired in 1 of 5 live runs, mattered only to a live model, or failed as a
+  provider error).
+
+Before spending on a live run, check a catalogue for free with the scripted model:
+
+```bash
+python benchmarks/verdicts/check_catalog.py --catalog v2.1
+```
+
+It runs every bug's four branches once on its task and checks that the fix passes,
+`nofix` fails exactly as the bug does and `other` fails; bugs only a live model can
+show (B3, B12, B13, B15 under a script) and tasks with no script (B4) are listed.
+
 ### On an open model
 
 Any model litellm can reach works through `BENCH_MODEL`; `BENCH_LLM_ARGS` passes

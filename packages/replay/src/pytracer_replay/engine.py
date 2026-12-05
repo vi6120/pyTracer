@@ -139,7 +139,7 @@ class ReplayResult:
     # op was run live rather than failing frozen. Lets a report explain the verdict
     # without advising an option that is already on.
     evaluated_changed_prompts: bool = False
-    # Cut-point replay (experimental): the first call that left the recording, from
+    # Cut-point replay (opt-in): the first call that left the recording, from
     # which every tool and model call ran live, and how many ran live after it.
     # ``None`` when the run stayed on its recording or cut-point replay was off.
     cut_at: str | None = None
@@ -204,7 +204,7 @@ class ReplayEngine:
         # When set, the clock is frozen and the RNG seeded around agent execution,
         # so a live (or partially live) replay is reproducible beyond the mocks.
         self.controls = controls
-        # Cut-point replay (experimental): serve the recording up to the first call
+        # Cut-point replay (opt-in): serve the recording up to the first call
         # that misses it, then run that call and every later tool and model call
         # live. Once a run has left its recording, a later recorded response that
         # happens to match no longer describes this run, so nothing after the cut

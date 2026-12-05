@@ -28,14 +28,16 @@ from .conventions import Interpretation, interpret
 DRAFT = "pytracer.draft"
 DRAFT_SOURCE = "pytracer.draft.source"
 DRAFT_MISSING = "pytracer.draft.missing"
-# A model call whose trace does not say which tools were offered: replay matches it
-# without them, and reproduce compares the tools the two refs offer instead.
-DRAFT_TOOLS_UNKNOWN = "pytracer.draft.tools_unknown"
-TOOLS_UNKNOWN_GAP = (
-    "the tools offered to the model were not captured (gen_ai.tool.definitions): model "
-    "calls are matched without them, and a verdict abstains if the branch offers the "
-    "model different tools than the baseline"
-)
+# The settings of a model call its trace does not record (tools offered, tool choice,
+# stop sequences, output format): replay matches the call without them, and reproduce
+# compares what the two refs send instead.
+DRAFT_UNRECORDED = "pytracer.draft.unrecorded"
+_SETTING_WORDS = {
+    "tools": "the tools offered to the model",
+    "tool_choice": "the tool choice",
+    "stop": "the stop sequences",
+    "output_format": "the output format",
+}
 
 # True of every imported trace, whatever it carries.
 RECORDING_GAPS = (
@@ -109,8 +111,8 @@ def _build(
         if source not in sources:
             sources.append(source)
         attributes: dict[str, Any] = {DRAFT: True, DRAFT_SOURCE: source}
-        if meaning.tools_unknown:
-            attributes[DRAFT_TOOLS_UNKNOWN] = True
+        if meaning.unrecorded:
+            attributes[DRAFT_UNRECORDED] = list(meaning.unrecorded)
         if meaning.missing:
             attributes[DRAFT_MISSING] = list(meaning.missing)
             gaps.extend(Gap(raw.span_id, meaning.name, reason) for reason in meaning.missing)
@@ -184,9 +186,16 @@ def draft_gaps(spans: Iterable[Span]) -> list[Gap]:
 
 
 def _recording_gaps(spans: list[Span]) -> list[str]:
-    """What the whole recording lacks: always the clock and random draws, and the
-    offered tools when a model call's trace did not record them."""
+    """What the whole recording lacks: always the clock and random draws, and any
+    model-call setting its trace did not record."""
     reasons = list(RECORDING_GAPS)
-    if any(s.attributes.get(DRAFT_TOOLS_UNKNOWN) for s in spans):
-        reasons.append(TOOLS_UNKNOWN_GAP)
+    unrecorded = {name for s in spans for name in s.attributes.get(DRAFT_UNRECORDED) or []}
+    if unrecorded:
+        named = [words for name, words in _SETTING_WORDS.items() if name in unrecorded]
+        listed = ", ".join(named[:-1]) + (" and " if len(named) > 1 else "") + named[-1]
+        reasons.append(
+            f"the trace does not record {listed}: model calls are matched without them, and a "
+            "verdict abstains if the branch sends the model something different there than the "
+            "baseline"
+        )
     return reasons

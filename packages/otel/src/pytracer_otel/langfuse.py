@@ -86,10 +86,11 @@ def _interpret(obs: Mapping[str, Any], kind: SpanKind, name: str) -> Interpretat
         out.name = model_call_name(str(model) if model else None)
         raw_input = parse_json(obs.get("input"))
         offered = None
-        out.tools_unknown = True
+        out.unrecorded = ["tools", "tool_choice", "stop", "output_format"]
         if isinstance(raw_input, Mapping) and "messages" in raw_input:
             # Langfuse's OpenAI integration logs the request's tools beside its messages.
-            out.tools_unknown = "tools" not in raw_input
+            if "tools" in raw_input:
+                out.unrecorded.remove("tools")
             offered = tool_names(raw_input.get("tools"))
             raw_input = raw_input["messages"]
         messages = normalize_messages(raw_input)

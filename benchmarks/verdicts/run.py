@@ -137,6 +137,8 @@ def _collection(bug: Bug, setting: str) -> dict[str, Any]:
                 "expected": {"status": "resolved", "writes": record},
             }
         )
+    if bug.reproduces:
+        scenario["reproduces"] = bug.reproduces
     return {"name": f"seeded-{bug.key}-{setting}", "scenarios": [scenario]}
 
 
@@ -207,6 +209,24 @@ def _spent() -> float:
     )
 
 
+def _ledger_entries() -> list[dict[str, Any]]:
+    ledger = os.environ.get("BENCH_USAGE_LEDGER")
+    if not ledger or not Path(ledger).exists():
+        return []
+    return [json.loads(line) for line in Path(ledger).read_text().splitlines() if line.strip()]
+
+
+def _usage_since(mark: int) -> dict[str, float]:
+    """What the model calls charged to the ledger after ``mark`` entries: input and
+    output tokens (the agent's and the simulated customer's) and dollars."""
+    new = _ledger_entries()[mark:]
+    return {
+        "prompt": sum(e["prompt"] for e in new),
+        "completion": sum(e["completion"] for e in new),
+        "usd": round(sum(e["usd"] for e in new), 6),
+    }
+
+
 def _check_budget() -> None:
     cap = float(os.environ.get("BENCH_MAX_USD") or 0)
     if cap and _spent() >= cap:
@@ -235,6 +255,7 @@ def capture(
     target = _bug_failure(main_runs)
     tries: list[dict[str, Any]] = []
     for _ in range(CAPTURE_TRIES):
+        mark = len(_ledger_entries())
         started = time.monotonic()
         done = subprocess.run(
             [
@@ -255,15 +276,32 @@ def capture(
         if done.returncode != 0 or not lines:
             raise RuntimeError(f"capture of {bug.key} failed:\n{done.stderr[-2000:]}")
         tries.append(
-            {**json.loads(lines[-1]), "seconds": round(time.monotonic() - started, 1)}
+            {
+                **json.loads(lines[-1]),
+                "seconds": round(time.monotonic() - started, 1),
+                "usage": _usage_since(mark),
+            }
         )
-        if target is not None and _failure(tries[-1]) == target:
+        if _shows_bug(bug, tries[-1], target):
             return {"trace": str(trace), "tries": tries, "shows_bug": True}
     return {"trace": str(trace), "tries": tries, "shows_bug": False}
 
 
+def _shows_bug(bug: Bug, run: dict[str, Any], target: tuple[str, ...] | None) -> bool:
+    """Whether a recording try shows the bug: the failure the bug declares (its
+    checks in ``fails`` failed, those in ``passes`` passed), else v2's rule: the most
+    common failure of ``main``'s live runs."""
+    if bug.reproduces:
+        passed = {name: a["passed"] for name, a in (run.get("assertions") or {}).items()}
+        return all(passed.get(n) is False for n in bug.reproduces["fails"]) and all(
+            passed.get(n) is True for n in bug.reproduces.get("passes", [])
+        )
+    return target is not None and _failure(run) == target
+
+
 def _live_once(bug: Bug, checkout: Path, branch: str) -> dict[str, Any]:
-    """One live run of a branch, judged, with how long it took."""
+    """One live run of a branch, judged, with how long it took and what it charged."""
+    mark = len(_ledger_entries())
     started = time.monotonic()
     done = subprocess.run(
         [
@@ -286,7 +324,11 @@ def _live_once(bug: Bug, checkout: Path, branch: str) -> dict[str, Any]:
         raise RuntimeError(
             f"live check of {bug.key}/{branch} failed:\n{done.stderr[-2000:]}"
         )
-    return {**json.loads(lines[-1]), "seconds": round(time.monotonic() - started, 1)}
+    return {
+        **json.loads(lines[-1]),
+        "seconds": round(time.monotonic() - started, 1),
+        "usage": _usage_since(mark),
+    }
 
 
 def live_truth(bug: Bug, repo: Path, root: Path, repeats: int) -> dict[str, Any]:
@@ -396,6 +438,7 @@ def reproduce(bug: Bug, repo: Path, trace: Path, setting: str) -> dict[str, Any]
             REPRODUCE_TIMEOUT,
             *SETTINGS[setting]["flags"],
         ]
+        mark = len(_ledger_entries())
         started = time.monotonic()
         # An argument list, no shell: nothing in it can run as a command. The env is
         # the benchmark's own (set by whoever runs it).
@@ -418,6 +461,9 @@ def reproduce(bug: Bug, repo: Path, trace: Path, setting: str) -> dict[str, Any]
             "reason": reason,
             "exit": done.returncode,
             "seconds": seconds,
+            # The model calls this reproduce made live (fallback, partial, cut-point
+            # past its cut, and their repeats); a strict replay makes none.
+            "usage": _usage_since(mark),
         }
         if verdict is None:
             # pyTracer's own output, without tau2's debug log, so the cause is kept.
@@ -539,6 +585,7 @@ def baseline_scores(results: dict[str, Any], n: int) -> dict[str, float] | None:
         "unsafe": 0.0,
         "tokens": 0.0,
         "seconds": 0.0,
+        "usd": 0.0,
     }
     for r in results.values():
         labels, runs = r["truth"]["labels"], r["truth"].get("baseline_runs")
@@ -562,12 +609,15 @@ def baseline_scores(results: dict[str, Any], n: int) -> dict[str, float] | None:
             totals["seconds"] += n * statistics.mean(
                 x.get("seconds") or 0 for x in pool
             )
+            totals["usd"] += n * statistics.mean(_usd(x) for x in pool)
     return totals if totals["verdicts"] else None
 
 
 def pytracer_cost(results: dict[str, Any], setting: str) -> dict[str, float] | None:
     """pyTracer's verdicts in ``setting`` on the bugs the baseline judged, with the
-    recording's tokens and time shared by its three branches, plus each replay's time."""
+    recording's tokens, time and dollars shared by its three branches, plus each
+    replay's time and the model calls it made live (measured by the ledger; runs from
+    before it, like v2's, have none, so their live calls are not counted)."""
     totals = {
         "verdicts": 0.0,
         "correct": 0.0,
@@ -576,6 +626,7 @@ def pytracer_cost(results: dict[str, Any], setting: str) -> dict[str, float] | N
         "unsafe": 0.0,
         "tokens": 0.0,
         "seconds": 0.0,
+        "usd": 0.0,
     }
     for r in results.values():
         if r["truth"]["labels"].get("masked") or not r["truth"].get("baseline_runs"):
@@ -586,14 +637,21 @@ def pytracer_cost(results: dict[str, Any], setting: str) -> dict[str, float] | N
         tries = (r["truth"].get("capture") or {}).get("tries") or []
         share_tokens = sum(t.get("tokens") or 0 for t in tries) / len(BRANCHES)
         share_seconds = sum(t.get("seconds") or 0 for t in tries) / len(BRANCHES)
+        share_usd = sum(_usd(t) for t in tries) / len(BRANCHES)
         for branch in BRANCHES:
             outcome = scores[branch]["outcome"]
             totals["verdicts"] += 1
             totals[outcome if outcome in ("correct", "abstained") else "wrong"] += 1
             totals["unsafe"] += bool(scores[branch]["unsafe"])
-            totals["tokens"] += share_tokens
+            live = reported[branch].get("usage") or {}
+            totals["tokens"] += share_tokens + live.get("prompt", 0) + live.get("completion", 0)
             totals["seconds"] += share_seconds + (reported[branch].get("seconds") or 0)
+            totals["usd"] += share_usd + live.get("usd", 0)
     return totals if totals["verdicts"] else None
+
+
+def _usd(run: dict[str, Any]) -> float:
+    return float((run.get("usage") or {}).get("usd") or 0)
 
 
 def _baseline_lines(results: dict[str, Any]) -> list[str]:
@@ -601,6 +659,12 @@ def _baseline_lines(results: dict[str, Any]) -> list[str]:
     found = [(n, t) for n, t in rows if t]
     if not found:
         return []
+    # Dollars are shown when the run measured them (a ledger with prices set).
+    priced = any(t["usd"] for _, t in found)
+
+    def usd(t: dict[str, float]) -> str:
+        return f" {t['usd'] / t['verdicts']:.4f} |" if priced else ""
+
     lines = [
         "## Baseline: rerun the branch live N times",
         "",
@@ -608,11 +672,13 @@ def _baseline_lines(results: dict[str, Any]) -> list[str]:
         "pass. Its runs are separate from the ground truth; for N below 5 every subset of the "
         "5 runs is scored and averaged. It cannot tell a new failure from the same one, so a "
         "failing `other` branch counts as wrong for it. pyTracer's cost is its recording, "
-        "shared by the three branches, plus each replay (a strict replay calls no model). "
-        "Tokens include the simulated customer's.",
+        "shared by the three branches, plus each replay and the model calls it made live "
+        "(a strict replay makes none; cut-point and partial do, repeats included), as the "
+        "usage ledger measured them. Tokens include the simulated customer's.",
         "",
-        "| Method | Verdicts | Correct | Abstained | Wrong | Unsafe | Tokens per verdict | Minutes per verdict |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Method | Verdicts | Correct | Abstained | Wrong | Unsafe | Tokens per verdict | Minutes per verdict |"
+        + (" USD per verdict |" if priced else ""),
+        "|---|---|---|---|---|---|---|---|" + ("---|" if priced else ""),
     ]
     for setting in ("strict", "cut-point"):
         t = pytracer_cost(results, setting)
@@ -621,12 +687,14 @@ def _baseline_lines(results: dict[str, Any]) -> list[str]:
             lines.append(
                 f"| pyTracer {setting} | {v:.0f} | {t['correct']:.0f} | {t['abstained']:.0f} | "
                 f"{t['wrong']:.0f} | {t['unsafe']:.0f} | {t['tokens'] / v:,.0f} | {t['seconds'] / v / 60:.1f} |"
+                + usd(t)
             )
     for n, t in found:
         v = t["verdicts"]
         lines.append(
             f"| rerun live, N = {n} | {v:.0f} | {t['correct']:.1f} | 0 | {t['wrong']:.1f} | "
             f"{t['unsafe']:.1f} | {t['tokens'] / v:,.0f} | {t['seconds'] / v / 60:.1f} |"
+            + usd(t)
         )
     return [*lines, ""]
 
@@ -720,7 +788,7 @@ def _first_error(stderr: str) -> str:
 def rescore(folder: Path) -> None:
     """Recompute labels and scores of a finished run from its saved JSON."""
     results: dict[str, Any] = {}
-    for path in sorted(folder.glob("B*.json")):
+    for path in sorted(folder.glob("B*.json"), key=lambda p: _bug_order(p.stem)):
         result = json.loads(path.read_text())
         result["truth"]["labels"] = _labels(
             result["truth"]["runs"], result["truth"].get("capture")
@@ -767,14 +835,17 @@ def main() -> None:
     if args.rescore:
         rescore(args.rescore)
         return
+    # Every live model call is logged (tokens in and out, and dollars at the
+    # BENCH_PRICE_* rates when set), so cost is measured, not estimated.
+    if not args.plan:
+        args.out.mkdir(parents=True, exist_ok=True)
+        os.environ["BENCH_USAGE_LEDGER"] = str((args.out / "usage.jsonl").resolve())
     if args.max_usd:
         if not (os.environ.get("BENCH_PRICE_IN") and os.environ.get("BENCH_PRICE_OUT")):
             sys.exit(
                 "--max-usd needs BENCH_PRICE_IN and BENCH_PRICE_OUT (USD per million tokens)"
             )
-        args.out.mkdir(parents=True, exist_ok=True)
         os.environ["BENCH_MAX_USD"] = str(args.max_usd)
-        os.environ["BENCH_USAGE_LEDGER"] = str((args.out / "usage.jsonl").resolve())
         print(f"spending cap ${args.max_usd:.2f}; already charged ${_spent():.2f}")
     chosen = [b for b in BUGS if b.key in args.bugs.split(",")]
     settings = [s for s in args.settings.split(",") if s in SETTINGS]

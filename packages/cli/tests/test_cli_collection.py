@@ -77,3 +77,34 @@ def test_reproduces_is_checked_against_the_scenarios_assertions(
 ) -> None:
     with pytest.raises(ValueError, match=re.escape(message)):
         load_collection(_with_reproduces(tmp_path, reproduces))
+
+
+def _with_counterfactual(tmp_path: Path, counterfactual: object) -> Path:
+    path = tmp_path / "c.yaml"
+    path.write_text(yaml.safe_dump({"name": "c", "scenarios": [{
+        "name": "s", "agent": "m:f", "trace": "t.jsonl", "assertions": [{"type": "no_errors"}],
+        "counterfactual": counterfactual,
+    }]}), encoding="utf-8")
+    return path
+
+
+def test_a_counterfactual_names_one_edit_and_why(tmp_path: Path) -> None:
+    collection, _ = load_collection(_with_counterfactual(
+        tmp_path, {"call": "search", "output": "nothing found", "reason": "the search comes back empty"}
+    ))
+    what_if = collection.scenarios[0].counterfactual
+    assert what_if is not None and what_if.call == "search" and what_if.occurrence == 1
+
+
+@pytest.mark.parametrize(
+    ("counterfactual", "message"),
+    [
+        ({"call": "search", "reason": "why"}, "exactly one of 'set' or 'output'"),
+        ({"call": "search", "output": "x", "set": {"a": 1}, "reason": "why"}, "exactly one of"),
+        ({"call": "search", "output": "x"}, "reason"),
+        ({"call": "search", "output": "x", "reason": "why", "occurrence": 0}, "occurrence"),
+    ],
+)
+def test_a_counterfactual_is_checked(tmp_path: Path, counterfactual: object, message: str) -> None:
+    with pytest.raises(ValueError, match=re.escape(message)):
+        load_collection(_with_counterfactual(tmp_path, counterfactual))

@@ -86,7 +86,7 @@ def _check_budget() -> None:
         )
 
 
-def _charge(role: str, usage: Any) -> None:
+def _charge(role: str, usage: Any, model: str | None = None) -> None:
     if not LEDGER:
         return
     usage = usage or {}
@@ -99,7 +99,8 @@ def _charge(role: str, usage: Any) -> None:
     with open(LEDGER, "a", encoding="utf-8") as ledger:
         ledger.write(
             json.dumps(
-                {"role": role, "prompt": prompt, "completion": completion, "usd": usd}
+                {"role": role, "model": model, "prompt": prompt, "completion": completion,
+                 "usd": usd}
             )
             + "\n"
         )
@@ -175,7 +176,9 @@ def generate(model: str, messages: list[Any], tools: Any = None, **kwargs: Any) 
         global _forced
         _check_budget()
         reply = _generate(model, messages, tools=tools, **kwargs)
-        _charge(role, reply.usage)
+        # The model the provider says served the call (from its raw response), so a run
+        # that changes accounts shows whether the same model kept answering.
+        _charge(role, reply.usage, (reply.raw_data or {}).get("model"))
         if (
             FORCE_REPLY
             and not _forced

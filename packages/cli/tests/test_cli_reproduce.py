@@ -187,3 +187,79 @@ def test_a_run_stopped_by_the_time_limit_says_so() -> None:
     message = str(err.value)
     assert "candidate run on 'feature' timed out" in message and "--timeout" in message
     assert "agent still talking" in message
+
+
+# --- Verdicts that rest on a live run are repeated (--live-repeats) ------------------
+
+class SequenceRunner:
+    """Each call for a ref returns that ref's next result, so repeated live runs can
+    agree or disagree."""
+
+    def __init__(self, by_ref: dict[str, list[Any]]) -> None:
+        self._by_ref = {ref: list(results) for ref, results in by_ref.items()}
+        self.calls: list[str] = []
+
+    def reproduce(self, ref: str, collection_path: str, **_: Any) -> _Result:
+        self.calls.append(ref)
+        queue = self._by_ref[ref]
+        return _Result(queue.pop(0) if len(queue) > 1 else queue[0])
+
+
+FROZEN_BASE = _run([{"name": "s", "passed": False, "fingerprint": "bug", "mode": "full"}])
+
+
+def _cut(passed: bool, fp: str | None = None) -> dict[str, Any]:
+    return _run([{"name": "s", "passed": passed, "fingerprint": fp, "mode": "full",
+                  "cut_at": "tool 'lookup'", "unrecorded_calls": ["tool 'lookup'"]}])
+
+
+def _reproduce(runner: Any, **kwargs: Any) -> tuple[Any, Any, dict[str, Any]]:
+    return run_reproduction(
+        runner, collection_path="c.yaml", baseline_ref="main", candidate_ref="fix",
+        classify=classify_reproduction, cut_point=True, **kwargs,
+    )
+
+
+def test_a_cut_point_verdict_stands_when_every_run_agrees() -> None:
+    runner = SequenceRunner({"main": [FROZEN_BASE], "fix": [_cut(True), _cut(True), _cut(True)]})
+    _, candidate, verdicts = _reproduce(runner)
+    assert verdicts["s"] is Outcome.FIXED
+    # The frozen baseline is not rerun; the live candidate runs 3 times in all.
+    assert runner.calls == ["main", "fix", "fix", "fix"]
+    assert candidate.results["live_repeats"] == {"s": ["fixed", "fixed", "fixed"]}
+
+
+def test_a_cut_point_verdict_is_withheld_when_runs_disagree() -> None:
+    from pytracer_runner import explain_reproduction
+
+    runs = [_cut(True), _cut(False, "other"), _cut(True)]
+    base, candidate, verdicts = _reproduce(SequenceRunner({"main": [FROZEN_BASE], "fix": runs}))
+    assert verdicts["s"] is Outcome.CANNOT_JUDGE
+    reason = explain_reproduction(base.results, candidate.results, verdicts)["s"]
+    assert "3 runs disagreed (fixed x2, diverged x1)" in reason
+
+
+def test_a_live_baseline_is_repeated_with_the_candidate() -> None:
+    def partial(passed: bool, fp: str | None) -> dict[str, Any]:
+        return _run([{"name": "s", "passed": passed, "fingerprint": fp, "mode": "partial"}])
+
+    runner = SequenceRunner({"main": [partial(False, "bug")], "fix": [partial(False, "bug")]})
+    _, _, verdicts = _reproduce(runner)
+    assert verdicts["s"] is Outcome.STILL_FAILING
+    assert runner.calls.count("main") == 3 and runner.calls.count("fix") == 3
+
+
+def test_frozen_verdicts_are_never_repeated() -> None:
+    frozen_fix = _run([{"name": "s", "passed": True, "fingerprint": None, "mode": "full"}])
+    runner = SequenceRunner({"main": [FROZEN_BASE], "fix": [frozen_fix]})
+    _, candidate, verdicts = _reproduce(runner)
+    assert verdicts["s"] is Outcome.FIXED
+    assert runner.calls == ["main", "fix"]
+    assert "live_repeats" not in candidate.results
+
+
+def test_live_repeats_of_one_turns_repeats_off() -> None:
+    runner = SequenceRunner({"main": [FROZEN_BASE], "fix": [_cut(True), _cut(False, "other")]})
+    _, _, verdicts = _reproduce(runner, live_repeats=1)
+    assert verdicts["s"] is Outcome.FIXED
+    assert runner.calls == ["main", "fix"]

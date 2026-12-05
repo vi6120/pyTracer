@@ -257,8 +257,20 @@ def explain_reproduction(
     cand_by_name = {s["name"]: s for s in candidate.get("scenarios", [])}
     reasons: dict[str, str] = {}
     live = live_model_verdicts(baseline, candidate, verdicts)
+    repeats = candidate.get("live_repeats") or {}
     for name, verdict in verdicts.items():
         value = getattr(verdict, "value", verdict)
+        runs = repeats.get(name)
+        if runs and len(set(runs)) > 1:
+            counts = {v: runs.count(v) for v in dict.fromkeys(runs)}
+            split = ", ".join(f"{v.replace('_', ' ')} x{n}" for v, n in counts.items())
+            reasons[name] = (
+                f"This verdict depends on a live run, and {len(runs)} runs disagreed "
+                f"({split}): a live model or live tools answered differently from run to "
+                "run, so there is no reliable verdict. Re-record the scenario on this "
+                "branch and judge it frozen, or raise --live-repeats to see the spread."
+            )
+            continue
         cut_at = cand_by_name.get(name, {}).get("cut_at")
         frozen_writes = cand_by_name.get(name, {}).get("frozen_writes_before_cut") or []
         if cut_at and frozen_writes and value == "cannot_judge":
@@ -272,13 +284,13 @@ def explain_reproduction(
         elif cut_at and value in {"fixed", "still_failing", "diverged"}:
             reasons[name] = (
                 f"Cut-point replay: the branch left its recording at {cut_at} and ran "
-                "live from there, tools included, so this verdict comes from a live run "
-                "and can change from run to run; repeat it to be sure."
+                "live from there, tools included, so this verdict comes from a live run"
+                + _agreed(runs)
             )
         elif name in live:
             reasons[name] = (
                 f"The model ran live ({live[name]} mode), so this verdict is not a frozen "
-                "result and can change from run to run; repeat it, or judge it in full mode."
+                "result" + _agreed(runs) + (" Or judge it in full mode." if not runs else "")
             )
         elif value == "cannot_judge":
             scenario = cand_by_name.get(name, {})
@@ -309,6 +321,13 @@ def explain_reproduction(
                 )
             reasons[name] = _why(scenario, "the baseline") + advice
     return reasons
+
+
+def _agreed(runs: list[str] | None) -> str:
+    """How far a live verdict was repeated: all its runs agreed, or it ran once."""
+    if runs and len(runs) > 1:
+        return f"; all {len(runs)} runs gave it (--live-repeats)."
+    return " and can change from run to run; repeat it to be sure (--live-repeats)."
 
 
 def _not_the_pinned_failure(scenario: Mapping[str, Any]) -> str:

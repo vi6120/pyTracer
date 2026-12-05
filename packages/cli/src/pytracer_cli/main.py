@@ -363,6 +363,15 @@ def reproduce(
         "changes the calls gets a verdict from a live run instead of an abstention. "
         "Live tools can have real side effects.",
     ),
+    live_repeats: int = typer.Option(
+        3,
+        "--live-repeats",
+        min=1,
+        help="How many times to run a ref whose verdict rests on a live run (cut-point "
+        "replay past its cut, or a model running live in partial mode); the verdict "
+        "stands only if every run gives it, else it is cannot judge. Frozen verdicts "
+        "are never repeated. 1 turns repeats off.",
+    ),
     install: bool | None = typer.Option(
         None,
         "--install/--no-install",
@@ -424,6 +433,7 @@ def reproduce(
             evaluate_changed_prompts=evaluate_changed_prompts,
             install=install,
             cut_point=cut_point,
+            live_repeats=live_repeats,
         )
     except (RuntimeError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)

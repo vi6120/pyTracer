@@ -17,6 +17,15 @@
 
 ### Added
 
+- **Verdicts that rest on a live run are repeated** (`pytracer reproduce
+  --live-repeats`, default 3). A cut-point replay past its cut, or a model running
+  live in partial mode, can answer differently each run, so that ref runs 3 times in
+  all (a live baseline with it) and the verdict stands only if every run gives it;
+  otherwise it is `cannot judge`, with the split in the reason. Frozen verdicts run
+  once, as before. In the seeded-bug benchmark, every wrong verdict outside one bad
+  recording came from a single live run; `--live-repeats 1` restores the old
+  behaviour.
+
 - **Pin the failure a scenario captures** (`reproduces: {fails: [...], passes: [...]}`,
   by assertion name). `pytracer reproduce` judges a branch only when the baseline shows
   exactly that failure, and otherwise says `cannot reproduce` with what the recording

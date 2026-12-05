@@ -410,18 +410,36 @@ def _model_hooks() -> AbstractContextManager[Any]:
     return instrument_model_clients()
 
 
+def _requested_tools(spans: list[Span]) -> Counter[str]:
+    """How often the model answers served in this run asked for each tool.
+
+    An imported recording's model answers are in the GenAI conventions' form, so
+    their tool calls can be read without knowing the provider.
+    """
+    asked: Counter[str] = Counter()
+    for span in spans:
+        if span.kind is not SpanKind.LLM or not isinstance(span.output, dict):
+            continue
+        for message in span.output.get("messages") or []:
+            for part in (message.get("parts") or []) if isinstance(message, dict) else []:
+                if isinstance(part, dict) and part.get("type") == "tool_call" and part.get("name"):
+                    asked[str(part["name"])] += 1
+    return asked
+
+
 def _tools_outside_pytracer(recording: list[Span], result: ReplayResult) -> None:
-    """Mark the imported trace's tool calls that never went through pyTracer.
+    """Mark the tool calls a served model answer asked for that never went through pyTracer.
 
     The hooks reach the model clients, not a framework's tools: a tool the
-    framework runs itself is never served from the trace, so it ran live (or the
-    run took another path). Either way the run did not stay on its recording, so it
-    is recorded as having left it, and a verdict abstains instead of passing for
-    frozen.
+    framework runs itself is never served from the trace, so it ran live. The run
+    then did not stay on its recording, so it is recorded as having left it, and a
+    verdict abstains instead of passing for frozen. A tool the run simply called
+    less often than the trace (a fix that drops a redundant call) is not flagged:
+    only a call the run's own model answers asked for counts.
     """
-    recorded = Counter(s.tool_name or s.name for s in recording if s.kind is SpanKind.TOOL)
+    asked = _requested_tools(result.spans)
     seen = Counter(s.tool_name or s.name for s in result.spans if s.kind is SpanKind.TOOL)
-    missing = [name for name, count in recorded.items() if seen[name] < count]
+    missing = [name for name, count in asked.items() if seen[name] < count]
     # Listed first: a tool that ran live is why a later model call, sent its live
     # result, found no recording.
     result.unrecorded_calls[:0] = [f"tool '{name}'" for name in missing]

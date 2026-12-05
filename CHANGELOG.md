@@ -144,6 +144,11 @@
 
 ### Fixed
 
+- **A counterfactual's `set` left nested values as plain data.** Changing a model
+  reply's tool calls gave the agent dictionaries where its framework expects typed
+  tool calls. The edited answer is now rebuilt through its own type's validation, and
+  a `set` that does not fit the answer is a clear configuration error.
+
 - **Cut-point replay with the Claude Agent SDK reported `diverged` instead of
   abstaining.** A replayed Claude Agent SDK session has no CLI running, so a cut-point
   run cannot go live and fails with `ReplayedSessionError`; `reproduce` read that as a

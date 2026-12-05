@@ -28,7 +28,7 @@ the record the run returns.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 Edit = tuple[str, str]
 
@@ -108,6 +108,12 @@ class Bug:
     # checks it fails and those it must still pass. A recording is kept only if it
     # shows exactly this; None keeps v2's rule (the most common failure of main).
     reproduces: dict[str, list[str]] | None = None
+    # v2.1: the fix branch as edits on top of the bug (the real fix's own change),
+    # instead of the correct glue; None keeps the correct glue.
+    fix: list[Edit] | None = None
+    # v2.1: the glue function the bug lives in. The nofix branch then also moves that
+    # function behind a helper, a structural change that fixes nothing.
+    lives_in: str | None = None
 
 
 BUGS: list[Bug] = [
@@ -416,9 +422,110 @@ def apply(source: str, edits: list[Edit]) -> str:
 def variants(bug: Bug, correct: str) -> dict[str, str]:
     """The glue source for the baseline (``main``) and each candidate branch."""
     buggy = apply(correct, bug.bug)
+    nofix = apply(buggy, bug.cosmetic)
+    if bug.lives_in:
+        nofix = _behind_a_helper(nofix, bug.lives_in)
     return {
         "main": buggy,
-        "fix": correct,
-        "nofix": apply(buggy, bug.cosmetic),
+        "fix": apply(buggy, bug.fix) if bug.fix else correct,
+        "nofix": nofix,
         "other": apply(correct, bug.other),
     }
+
+
+def _behind_a_helper(source: str, function: str) -> str:
+    """The same code with ``function`` renamed to a helper and a wrapper of the old
+    name calling it: a restructuring that changes no behaviour."""
+    old = f"def {function}("
+    if source.count(old) != 1:
+        raise ValueError(f"function not found exactly once: {function}")
+    source = source.replace(old, f"def _{function}_impl(")
+    return source.rstrip("\n") + (
+        f"\n\n\ndef {function}(*args: Any, **kwargs: Any) -> Any:\n"
+        f'    """Restructured: the same function, behind a helper."""\n'
+        f"    return _{function}_impl(*args, **kwargs)\n"
+    )
+
+
+# --- Benchmark v2.1 ----------------------------------------------------------------
+# The same 15 bugs, with what v2 and the outside review found fixed (see
+# pytracer-internal doc 21, section 10). v2's catalogue above stays as it was tagged,
+# so v2 can still be run and rescored from this code.
+
+_JSON_IMPORT = ("import re\n", "import json\nimport re\n")
+
+# F6: B13 ported by cause. The original read the wrong part of a result (only the
+# text messages), so any tool that returned structured output lost it; here the glue
+# keeps only a result's readable `message`, so every structured result (an order, a
+# user, a product) reaches the model as "".
+_B13_BY_CAUSE = [
+    _JSON_IMPORT,
+    (
+        _CALL,
+        "        result = session.tool(name, args)\n"
+        "        try:  # pass on the readable text of a result\n"
+        '            return str(json.loads(result).get("message", ""))\n'
+        "        except (ValueError, AttributeError):\n"
+        "            return result\n"
+        "    except TimeoutError:",
+    ),
+]
+
+_LOSES_HASH = _prepare(
+    '    if "order_id" in args:\n        args["order_id"] = str(args["order_id"]).lstrip("#")\n'
+)
+_SWAPPED_ITEMS = _prepare(
+    '    if "new_item_ids" in args:\n        args["new_item_ids"] = list(reversed(args["new_item_ids"]))\n'
+)
+_NO_PAYMENT = _prepare(
+    '    if name == "return_delivered_order_items":\n        args.pop("payment_method_id", None)\n'
+)
+
+
+def _fails(*names: str, passes: tuple[str, ...] = ()) -> dict[str, list[str]]:
+    return {"fails": list(names), "passes": list(passes)}
+
+
+_V21: dict[str, dict[str, object]] = {
+    # F1: each bug declares its failure; F8: each nofix also moves its function.
+    "B1": {"reproduces": _fails("no_duplicate_writes"), "lives_in": "call_tool"},
+    "B2": {"reproduces": _fails("writes"), "lives_in": "prepare_args"},
+    # F10: v2's other (a tool error read as success) fired in 1 of 5 live runs.
+    "B3": {"reproduces": _fails("writes"), "lives_in": "call_tool", "other": [_LOSES_HASH]},
+    "B4": {"reproduces": _fails("writes"), "lives_in": "history_for_model"},
+    "B5": {"reproduces": _fails("writes"), "lives_in": "prepare_args"},
+    # The bugs whose fix leaves the calls unchanged only show once the write is made,
+    # so their recording must pass `writes` (v2's B7 recording made no refund).
+    "B6": {"reproduces": _fails("record", passes=("writes",)), "lives_in": "run_record"},
+    "B7": {"reproduces": _fails("record", passes=("writes",)), "lives_in": "run_record"},
+    "B8": {"reproduces": _fails("record", passes=("writes",)), "lives_in": "run_record"},
+    "B9": {"reproduces": _fails("no_errors", passes=("writes",)), "lives_in": "run_record"},
+    "B10": {"reproduces": _fails("record", passes=("writes",)), "lives_in": "run_record"},
+    "B11": {"reproduces": _fails("no_errors"), "lives_in": "call_tool"},
+    # F10: v2's other (the customer's first message dropped) only matters to a live
+    # model, and passed in 3 of 5 live runs; this one fires whatever the model does.
+    "B12": {"reproduces": _fails("writes"), "lives_in": "history_for_model", "other": [_SWAPPED_ITEMS]},
+    "B13": {
+        "title": "the model gets an empty string instead of any structured tool result",
+        "bug": _B13_BY_CAUSE,
+        "cosmetic": [('.get("message", "")', '.get("message", str())')],
+        "reproduces": _fails("writes"),
+        "lives_in": "call_tool",
+    },
+    # F7: the fix is the real pull request's one-token change, the default dropped.
+    "B14": {
+        "fix": [
+            (
+                'args.get("arguments", "{}") or args  # "{}" is truthy: never falls back',
+                'args.get("arguments") or args  # no default: falls back to the real arguments',
+            )
+        ],
+        "reproduces": _fails("writes"),
+        "lives_in": "prepare_args",
+    },
+    # F9: v2's other dropped tool results, which a model provider rejects outright.
+    "B15": {"reproduces": _fails("writes"), "lives_in": "history_for_model", "other": [_NO_PAYMENT]},
+}
+
+BUGS_V21: list[Bug] = [replace(b, **_V21[b.key]) for b in BUGS]  # type: ignore[arg-type]
+CATALOGS: dict[str, list[Bug]] = {"v2": BUGS, "v2.1": BUGS_V21}

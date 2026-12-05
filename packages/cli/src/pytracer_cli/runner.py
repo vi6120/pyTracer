@@ -114,9 +114,13 @@ def _with_fields(value: Any, fields: dict[str, Any]) -> Any:
     """``value`` with ``fields`` changed, keeping its type."""
     if isinstance(value, dict):
         return {**value, **fields}
-    copy = getattr(value, "model_copy", None)
-    if callable(copy):
-        return copy(update=fields)
+    if hasattr(value, "model_validate") and hasattr(value, "model_dump"):
+        # Rebuilt through the model's own validation, so a nested value given as plain
+        # data (a list of tool calls, say) becomes the type the framework expects.
+        try:
+            return type(value).model_validate({**value.model_dump(), **fields})
+        except ValueError as exc:
+            raise ScenarioError(f"counterfactual: 'set' does not fit the recorded answer: {exc}") from exc
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return dataclasses.replace(value, **fields)
     raise ScenarioError(

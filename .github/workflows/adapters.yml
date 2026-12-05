@@ -54,6 +54,13 @@ jobs:
             adapters: "packages/claude-agent-sdk"
             frameworks: "claude-agent-sdk==0.2.189"
             store_tests: "claude_agent_sdk"
+          # The model-client hooks (pytracer-otel) with the OpenAI and Anthropic
+          # clients, and the CLI replaying an imported trace through them. The CLI
+          # suite runs whole, so zstd is installed for its compressed-trace tests.
+          - group: otel
+            adapters: "packages/otel packages/runner packages/cli"
+            frameworks: "openai==3.37.0 anthropic==2.17.0 httpx==0.28.1 zstandard==0.26.0"
+            store_tests: ""
           - group: all-frameworks
             adapters: "packages/langgraph packages/autogen packages/crewai packages/openai-agents"
             frameworks: >-
@@ -164,10 +171,13 @@ jobs:
             ( cd "$d" && python -m pytest -q -rs -p no:skipping $PYTEST_ARGS ) | tee -a results.txt || failed=1
             echo "::endgroup::"
           done
-          echo "::group::gateway to store"
-          ( cd packages/stores && python -m pytest -q -rs -p no:skipping \
-              tests/test_adapter_replay_through_store.py -k "$STORE_TESTS" ) | tee -a results.txt || failed=1
-          echo "::endgroup::"
+          # A group with no adapter of its own (otel) has no store test to run.
+          if [ -n "$STORE_TESTS" ]; then
+            echo "::group::gateway to store"
+            ( cd packages/stores && python -m pytest -q -rs -p no:skipping \
+                tests/test_adapter_replay_through_store.py -k "$STORE_TESTS" ) | tee -a results.txt || failed=1
+            echo "::endgroup::"
+          fi
           # Nothing may skip here (e.g. ClickHouse unreachable, or a framework missing).
           if grep -qE "[0-9]+ skipped" results.txt; then echo "tests were skipped"; failed=1; fi
           exit $failed

@@ -263,3 +263,15 @@ def test_live_repeats_of_one_turns_repeats_off() -> None:
     _, _, verdicts = _reproduce(runner, live_repeats=1)
     assert verdicts["s"] is Outcome.FIXED
     assert runner.calls == ["main", "fix"]
+
+
+def test_a_counterfactual_baseline_is_repeated_with_the_candidate() -> None:
+    def what_if(passed: bool, fp: str | None) -> dict[str, Any]:
+        return _run([{"name": "s", "passed": passed, "fingerprint": fp, "mode": "full",
+                      "cut_at": "tool 'search'", "unrecorded_calls": ["llm 'summarize'"],
+                      "counterfactual": {"call": "search", "occurrence": 1, "reason": "r"}}])
+
+    runner = SequenceRunner({"main": [what_if(False, "bug")], "fix": [what_if(True, None)]})
+    _, _, verdicts = _reproduce(runner)
+    assert verdicts["s"] is Outcome.FIXED
+    assert runner.calls.count("main") == 3 and runner.calls.count("fix") == 3

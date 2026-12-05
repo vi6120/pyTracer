@@ -202,6 +202,12 @@ def classify_reproduction(
         if base is not None and base.get("shows_failure") is False:
             verdicts[name] = Outcome.CANNOT_REPRODUCE
             continue
+        if base is not None and _tools_changed(base, scenario) is not None:
+            # An imported trace that did not record the offered tools: its model
+            # answers were matched without them, so a branch that offers the model
+            # other tools gets answers recorded for a setup it no longer has.
+            verdicts[name] = Outcome.CANNOT_JUDGE
+            continue
         if base is not None and base.get("counterfactual"):
             verdicts[name] = _what_if(base, scenario)
             continue
@@ -277,6 +283,20 @@ def explain_reproduction(
         cut_at = cand_by_name.get(name, {}).get("cut_at")
         frozen_writes = cand_by_name.get(name, {}).get("frozen_writes_before_cut") or []
         what_if = (base_by_name.get(name) or {}).get("counterfactual")
+        changed = (
+            _tools_changed(base_by_name[name], cand_by_name.get(name, {}))
+            if value == "cannot_judge" and name in base_by_name
+            else None
+        )
+        if changed is not None:
+            before, after = changed
+            reasons[name] = (
+                f"The branch offers the model other tools than the baseline ({before} on the "
+                f"baseline, {after} on the branch), and the imported trace did not record the "
+                "tools offered, so its recorded answers may not apply. Capture the trace with "
+                "the tool definitions (gen_ai.tool.definitions), or record the run with pyTracer."
+            )
+            continue
         if what_if:
             reasons[name] = _what_if_reason(
                 what_if, value, base_by_name[name], cand_by_name.get(name, {}), runs
@@ -466,6 +486,23 @@ def _why(scenario: Mapping[str, Any], who: str) -> str:
         else ""
     )
     return _left_where(scenario, who) + note
+
+
+def _tools_changed(baseline: Mapping[str, Any], candidate: Mapping[str, Any]) -> tuple[str, str] | None:
+    """The first model call where the two refs offered different tools, for a
+    recording imported without them; ``None`` when they agree or the trace had them."""
+    if not (baseline.get("draft_tools_unknown") or candidate.get("draft_tools_unknown")):
+        return None
+    for before, after in zip(baseline.get("offered_tools") or [], candidate.get("offered_tools") or []):
+        if before != after:
+            return _offer_text(before), _offer_text(after)
+    return None
+
+
+def _offer_text(offer: Mapping[str, Any]) -> str:
+    tools = ", ".join(offer.get("tools") or []) or "no tools"
+    choice = offer.get("tool_choice")
+    return f"{tools}, tool choice {choice}" if choice else tools
 
 
 def _not_called(scenario: Mapping[str, Any]) -> bool:

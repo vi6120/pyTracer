@@ -30,7 +30,7 @@ from .report import (
     to_markdown,
 )
 from .runner import CollectionResult, run_path
-from .trace_io import read_trace_text
+from .trace_io import read_trace_text, write_trace_text
 from .traces import format_summary_table, format_trace_tree, parse_entry, record_trace
 
 app = typer.Typer(add_completion=False, help="Run and manage agent tests.")
@@ -190,6 +190,69 @@ def run(
         comment_out.write_text(to_markdown(result), encoding="utf-8")
 
     raise typer.Exit(code=0 if result.passed else 1)
+
+
+@app.command("import")
+def import_trace(
+    trace: Path = typer.Argument(
+        ..., help="A trace from another tool: OTLP/JSON, OTLP JSON lines, or a Langfuse export."
+    ),
+    out: Path = typer.Option(
+        None,
+        "--out",
+        "-o",
+        help="Where to write the recording (default: next to the trace, as <name>.recording.jsonl).",
+    ),
+    trace_id: str = typer.Option(None, "--trace-id", help="The trace to import, when the file holds several."),
+) -> None:
+    """Turn another tool's trace into a draft recording a collection can replay.
+
+    Reads OpenTelemetry GenAI traces (conventions v0.1.0, from Strands, Pydantic AI,
+    Google ADK and others), OpenInference traces and Langfuse exports. Calls the
+    trace has no data for (content capture off, a tool result left out) are listed
+    and never served at replay, so a verdict that needs them abstains with the reason.
+    """
+    try:
+        from pytracer_otel import import_file
+    except ImportError as exc:
+        typer.echo(
+            "error: importing traces needs the OpenTelemetry bridge. Install with "
+            "`pip install pytracer-cli[otel]`.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from exc
+    try:
+        draft = import_file(trace, trace_id=trace_id)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if out is None:
+        stem = trace.name.split(".")[0] or "trace"
+        out = trace.with_name(f"{stem}.recording.jsonl")
+    write_trace_text(out, draft.to_jsonl())
+
+    kinds: dict[str, int] = {}
+    for span in draft.spans:
+        kinds[span.kind.value] = kinds.get(span.kind.value, 0) + 1
+    shown = ", ".join(f"{n} {k}" for k, n in sorted(kinds.items()))
+    typer.echo(f"Imported {len(draft.spans)} spans ({shown}) read as {draft.source}.")
+    if draft.dropped:
+        typer.echo(f"  {draft.dropped} other spans (HTTP requests, framework steps) left out.")
+    calls = [s for s in draft.spans if s.kind.value in ("llm", "tool")]
+    replayable = len(draft.replayable)
+    colour = typer.colors.GREEN if replayable == len(calls) else typer.colors.YELLOW
+    typer.echo(
+        typer.style(f"  {replayable} of {len(calls)} model and tool calls can be replayed.", fg=colour)
+    )
+    span_gaps = [g for g in draft.gaps if g.span_id]
+    if span_gaps:
+        typer.echo("  Missing from the trace (these calls are never served at replay):")
+        for gap in span_gaps:
+            typer.echo(f"    {gap.span_name}: {gap.reason}")
+    for gap in draft.gaps:
+        if not gap.span_id:
+            typer.echo(f"  Note: {gap.reason}.")
+    typer.echo(f"Wrote {out}")
 
 
 @registry_app.command("export")

@@ -29,6 +29,8 @@ Issues = "https://github.com/vi6120/pyTracer/issues"
 stores = ["pytracer-stores==0.1.4"]
 # The reproduce command needs the cross-branch runner.
 runner = ["pytracer-runner==0.1.4"]
+# `pytracer import` reads OpenTelemetry, OpenInference and Langfuse traces.
+otel = ["pytracer-otel==0.1.4"]
 # Compressed traces (.jsonl.zst) before Python 3.14, which has zstd built in.
 zstd = ["zstandard>=0.22"]
 # The pytest plugin (run collections as native pytest tests) needs pytest.
@@ -37,6 +39,7 @@ dev = [
     "pytest>=8.0",
     "pytracer-stores==0.1.4",
     "pytracer-runner==0.1.4",
+    "pytracer-otel==0.1.4",
     "ruff>=0.5",
     "mypy>=1.10",
     "types-PyYAML>=6.0",

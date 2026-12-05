@@ -104,6 +104,10 @@ class Bug:
     shape: str  # the shape of the fix (ADDS_CALL, CHANGES_ARGS, ...)
     env: dict[str, str] = field(default_factory=dict)
     checks_record: bool = False  # the scenario also checks the record the run returns
+    # The failure the bug causes, by assertion name (pyTracer's `reproduces`): the
+    # checks it fails and those it must still pass. A recording is kept only if it
+    # shows exactly this; None keeps v2's rule (the most common failure of main).
+    reproduces: dict[str, list[str]] | None = None
 
 
 BUGS: list[Bug] = [

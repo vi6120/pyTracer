@@ -182,7 +182,8 @@ def generate(model: str, messages: list[Any], tools: Any = None, **kwargs: Any) 
             and role == FORCE_REPLY.get("role")
             and getattr(reply, "tool_calls", None)
         ):
-            reply = reply.model_copy(update=FORCE_REPLY["set"])
+            # Validated, so nested values (tool calls) become the framework's types.
+            reply = type(reply).model_validate({**reply.model_dump(), **FORCE_REPLY["set"]})
             _forced = True
         # The provider's raw response is per-run noise; keep the message itself.
         return reply.model_copy(update={"raw_data": None})

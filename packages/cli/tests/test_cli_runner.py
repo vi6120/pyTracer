@@ -331,3 +331,27 @@ def test_a_counterfactual_for_a_call_the_recording_lacks_is_a_config_error(tmp_p
 def test_set_on_a_plain_answer_asks_for_output(tmp_path: Path) -> None:
     collection = _what_if(tmp_path, {"call": "summarize", "set": {"x": 1}, "reason": "r"}, "x")
     assert "replace it with 'output'" in (run_path(collection).scenarios[0].config_error or "")
+
+
+def test_set_builds_nested_values_with_the_answers_own_types() -> None:
+    # A counterfactual that changes a reply's tool calls gives them as plain data; the
+    # replay must hand the agent the framework's types, not dicts.
+    from pydantic import BaseModel
+
+    from pytracer_cli.collection import CounterfactualSpec
+    from pytracer_cli.runner import _with_fields
+
+    class Call(BaseModel):
+        name: str
+        arguments: dict[str, object]
+
+    class Reply(BaseModel):
+        content: str | None = None
+        tool_calls: list[Call] = []
+
+    edited = _with_fields(Reply(tool_calls=[Call(name="a", arguments={})]),
+                          {"tool_calls": [{"name": "b", "arguments": {"x": 1}}]})
+    assert isinstance(edited.tool_calls[0], Call) and edited.tool_calls[0].name == "b"
+    with pytest.raises(Exception, match="does not fit"):
+        _with_fields(Reply(), {"tool_calls": "not a list"})
+    assert CounterfactualSpec  # imported for the schema the field comes from

@@ -65,6 +65,22 @@ repetition compresses very well: zstd makes traces 16x smaller (gzip 13.5x, xz 1
 while storing each repeated value once saves only about 3x (2.9x within a run, 3.6x
 across runs), most of which compression already captures.
 
+### Narrow fixes
+
+`mutation/narrow_fix.py` checks that pyTracer catches a fix that only works for the
+recorded case. On the scripted cancel conversation, order ids lose their `#`; the real
+fix passes ids as given, and a narrow fix puts the `#` back only for the order the
+recording has. On the recorded conversation both fixes really work (cut-point replay
+says `fixed` for both; strict abstains, since both change a tool call's arguments). A
+what-if (counterfactual replay) has the model cancel the customer's other pending
+order: the real fix is `fixed` and the narrow fix `still_failing`, matching scripted
+live runs with the same answer forced by the harness. Free, deterministic, about a
+minute (`mutation/results-narrow-fix/summary.md`).
+
+```bash
+python benchmarks/mutation/narrow_fix.py
+```
+
 ## Replay versus live
 
 `replay_vs_live/replay_vs_live.py` reads a finished seeded-bug run and compares one

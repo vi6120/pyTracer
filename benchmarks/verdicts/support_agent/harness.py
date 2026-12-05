@@ -34,6 +34,12 @@ USER_MODEL = os.environ.get("BENCH_USER_MODEL") or MODEL
 # Extra model-call arguments for the agent and the user simulator, as JSON; e.g.
 # '{"reasoning_effort": "none"}' turns off a local Ollama model's thinking.
 LLM_ARGS: dict[str, Any] = json.loads(os.environ.get("BENCH_LLM_ARGS") or "{}")
+# A forced answer, for the counterfactual track's ground truth (live runs where the
+# model's first reply that calls a tool is changed, as a counterfactual replay
+# changes it in the recording): {"role": ..., "set": {field: value}}. Unset, nothing
+# changes.
+FORCE_REPLY: dict[str, Any] | None = json.loads(os.environ.get("BENCH_FORCE_REPLY") or "null")
+_forced = False
 
 # Spending cap. Every live model call is charged to a ledger file shared by all
 # the benchmark's processes, at the configured prices (USD per million tokens,
@@ -166,9 +172,18 @@ def generate(model: str, messages: list[Any], tools: Any = None, **kwargs: Any) 
     role = _ROLES.get(str(kwargs.get("call_name")), "support-agent")
 
     def call() -> Any:
+        global _forced
         _check_budget()
         reply = _generate(model, messages, tools=tools, **kwargs)
         _charge(role, reply.usage)
+        if (
+            FORCE_REPLY
+            and not _forced
+            and role == FORCE_REPLY.get("role")
+            and getattr(reply, "tool_calls", None)
+        ):
+            reply = reply.model_copy(update=FORCE_REPLY["set"])
+            _forced = True
         # The provider's raw response is per-run noise; keep the message itself.
         return reply.model_copy(update={"raw_data": None})
 

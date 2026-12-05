@@ -15,7 +15,8 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from pytracer_replay.assertions import describe_requests, repeated_requests
-from pytracer_replay.mocks import DRAFT, DRAFT_MISSING, DRAFT_TOOLS_UNKNOWN
+from pytracer_replay.hashing import input_hash
+from pytracer_replay.mocks import DRAFT, DRAFT_MISSING, DRAFT_UNRECORDED
 from pytracer_sdk.codec import encode_value
 from pytracer_sdk.schema import Span, SpanStatus
 
@@ -203,14 +204,22 @@ def draft_gaps(recording: list[Span]) -> list[dict[str, Any]]:
     ]
 
 
-def offered_tools(spans: list[Span]) -> list[dict[str, Any]]:
-    """The tools and tool choice each model call of the run offered, in call order,
-    as the model hooks key them; empty for calls that record neither."""
-    offered = []
+# A model call's settings beside its messages, as the model hooks key them.
+_SETTINGS = ("tools", "tool_choice", "stop", "output_format")
+
+
+def model_settings(spans: list[Span]) -> list[dict[str, Any]]:
+    """What each model call of the run sent beside its messages, in call order: the
+    tools offered, the tool choice, the stop sequences, and the output format (as a
+    digest, since a schema can be long). Only calls keyed by the model hooks."""
+    sent = []
     for span in spans:
         if span.kind.value == "llm" and isinstance(span.input, dict) and "messages" in span.input:
-            offered.append({"tools": span.input.get("tools") or [], "tool_choice": span.input.get("tool_choice")})
-    return offered
+            settings = {name: span.input.get(name) for name in _SETTINGS}
+            if settings["output_format"] is not None:
+                settings["output_format"] = input_hash(settings["output_format"])[:12]
+            sent.append(settings)
+    return sent
 
 
 def source_trace(recording: list[Span]) -> dict[str, str] | None:
@@ -275,10 +284,13 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 # A recording imported from another tool's trace (`pytracer import`),
                 # and what it lacks, so a verdict that abstains can say why.
                 "draft": any(span.attributes.get(DRAFT) for span in s.recording),
-                # Model calls imported without the tools offered to the model:
-                # reproduce compares the tools each ref offers (offered_tools).
-                "draft_tools_unknown": any(span.attributes.get(DRAFT_TOOLS_UNKNOWN) for span in s.recording),
-                "offered_tools": offered_tools(s.replay.spans),
+                # Model-call settings the imported trace does not record (offered
+                # tools, tool choice, stop sequences, output format): reproduce
+                # compares what each ref sends there (model_settings).
+                "draft_unrecorded": sorted(
+                    {name for span in s.recording for name in span.attributes.get(DRAFT_UNRECORDED) or []}
+                ),
+                "model_settings": model_settings(s.replay.spans),
                 "draft_gaps": draft_gaps(s.recording),
                 # Where an imported recording came from, so a verdict on it can be
                 # exported into that trace (pytracer reproduce --otlp-out/--otlp-export).

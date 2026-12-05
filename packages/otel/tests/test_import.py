@@ -160,8 +160,11 @@ def test_strands_trace_becomes_a_replayable_recording() -> None:
     assert len(draft.replayable) == 3
     # The clock and RNG, and the offered tools, which this trace does not record.
     assert [g.span_id for g in draft.gaps] == [None, None]
-    assert "tools offered to the model were not captured" in draft.gaps[1].reason
-    assert first.attributes["pytracer.draft.tools_unknown"] is True
+    assert draft.gaps[1].reason.startswith(
+        "the trace does not record the tools offered to the model, the tool choice, the stop "
+        "sequences and the output format"
+    )
+    assert first.attributes["pytracer.draft.unrecorded"] == ["tools", "tool_choice", "stop", "output_format"]
     assert draft.spans[0].resource.service_name == "weather"
 
 
@@ -456,10 +459,10 @@ def test_the_attribute_names_match_what_replay_reads() -> None:
     # Replay skips a span with a gap by this name: if the two ever drifted apart,
     # a gap would be served as a recording again.
     mocks = pytest.importorskip("pytracer_replay.mocks")
-    from pytracer_otel import DRAFT, DRAFT_TOOLS_UNKNOWN
+    from pytracer_otel import DRAFT, DRAFT_UNRECORDED
 
-    assert (DRAFT, DRAFT_MISSING, DRAFT_TOOLS_UNKNOWN) == (
+    assert (DRAFT, DRAFT_MISSING, DRAFT_UNRECORDED) == (
         mocks.DRAFT,
         mocks.DRAFT_MISSING,
-        mocks.DRAFT_TOOLS_UNKNOWN,
+        mocks.DRAFT_UNRECORDED,
     )

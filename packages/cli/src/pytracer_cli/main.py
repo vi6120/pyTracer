@@ -229,6 +229,7 @@ def import_trace(
     if out is None:
         stem = trace.name.split(".")[0] or "trace"
         out = trace.with_name(f"{stem}.recording.jsonl")
+    replaced = out.exists()
     write_trace_text(out, draft.to_jsonl())
 
     kinds: dict[str, int] = {}
@@ -252,7 +253,7 @@ def import_trace(
     for gap in draft.gaps:
         if not gap.span_id:
             typer.echo(f"  Note: {gap.reason}.")
-    typer.echo(f"Wrote {out}")
+    typer.echo(f"{'Replaced' if replaced else 'Wrote'} {out}")
 
 
 @registry_app.command("export")

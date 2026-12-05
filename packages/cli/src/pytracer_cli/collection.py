@@ -69,6 +69,32 @@ class ReproducesSpec(BaseModel):
     passes: list[str] = Field(default_factory=list)
 
 
+class CounterfactualSpec(BaseModel):
+    """A what-if: one recorded answer edited, and the run from there on live.
+
+    ``call`` names a model or tool op (its tool name, else its op name, as ``live`` and
+    ``freeze`` do) and ``occurrence`` which of its calls, counting from 1. ``set``
+    changes fields of the recorded answer (a model reply's ``content``, say), keeping
+    its type; ``output`` replaces a plain answer outright (a tool's result text). The
+    edit comes from the scenario's author, never from a model, and ``reason`` says why
+    this answer is worth asking about.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    call: str
+    occurrence: int = Field(default=1, ge=1)
+    set: dict[str, Any] | None = None
+    output: Any = None
+    reason: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _one_edit(self) -> CounterfactualSpec:
+        if (self.set is None) == (self.output is None):
+            raise ValueError("a counterfactual needs exactly one of 'set' or 'output'")
+        return self
+
+
 def assertion_name(spec: AssertionSpec) -> str:
     """The name an assertion reports under: its ``name``, else its type."""
     return spec.name or spec.type
@@ -121,6 +147,10 @@ class ScenarioSpec(BaseModel):
     # ``passes`` must pass on the baseline, or ``reproduce`` gives no verdict, since
     # its recording does not show the bug (say, a run that failed before reaching it).
     reproduces: ReproducesSpec | None = None
+    # Opt-in what-if: serve one recorded answer edited, then run every later call
+    # live (cut-point replay from that point), so the code under test reacts to an
+    # answer the recording never had. A branch is judged on that live run.
+    counterfactual: CounterfactualSpec | None = None
 
     @model_validator(mode="after")
     def _check_reproduces(self) -> ScenarioSpec:

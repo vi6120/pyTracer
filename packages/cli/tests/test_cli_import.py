@@ -65,6 +65,8 @@ def test_an_imported_trace_replays_its_tool_call(tmp_path: Path) -> None:
     assert run.exit_code == 0, run.output
     assert "1×imported" in run.output  # matched on its values, and shown as such
     assert report["passed"] and report["draft"] and report["draft_gaps"] == []
+    # Where it came from, so its verdict can be exported into that trace.
+    assert report["source_trace"] == {"trace_id": TRACE, "span_id": "a000000000000001"}
 
 
 def test_a_call_the_trace_lacks_is_never_served(tmp_path: Path) -> None:
@@ -97,3 +99,23 @@ def test_import_writes_where_asked(tmp_path: Path) -> None:
     result = runner.invoke(app, ["import", str(tmp_path / "trace.json"), "-o", str(out), "--trace-id", TRACE])
     assert result.exit_code == 0, result.output
     assert len(out.read_text().splitlines()) == 2
+
+
+def test_reproduce_verdicts_are_written_as_spans(tmp_path: Path) -> None:
+    from pytracer_cli.main import _export_verdicts
+
+    out = tmp_path / "verdicts.json"
+    _export_verdicts(
+        collection="tests/collection.yaml",
+        baseline_ref="main",
+        candidate_ref="fix",
+        verdicts={"weather": "fixed"},
+        reasons={},
+        baseline_results={"scenarios": [{"name": "weather"}]},
+        candidate_results={"scenarios": [{"name": "weather", "source_trace": {"trace_id": TRACE, "span_id": "a000000000000001"}}]},
+        out=out,
+        send=False,
+    )
+    spans = json.loads(out.read_text())["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    verdict = next(s for s in spans if s["name"] == "pytracer verdict weather")
+    assert (verdict["traceId"], verdict["parentSpanId"]) == (TRACE, "a000000000000001")

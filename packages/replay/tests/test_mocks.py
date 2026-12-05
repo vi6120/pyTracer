@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pytracer_replay import MockSet
+from pytracer_sdk import Span, SpanKind
 
 
 def test_exact_match_hits() -> None:
@@ -180,3 +181,60 @@ def test_positional_treats_a_single_token_string_as_an_id() -> None:
     assert mocks.lookup(
         "search", {"order_id": "#W1", "q": "where is the keyboard I ordered"}, positional=True
     ) == (True, "found", "positional")
+
+
+# --- recordings imported from another tool's trace (pytracer import) --------------
+
+
+def _imported(input: object, output: object, **attributes: object) -> Span:
+    return Span(
+        trace_id="4bf92f3577b34da6a3ce929d0e0e4736",
+        span_id="a000000000000002",
+        name="get_weather",
+        kind=SpanKind.TOOL,
+        tool_name="get_weather",
+        input=input,
+        output=output,
+        start_time_ns=1,
+        attributes={"pytracer.draft": True, **attributes},
+    )
+
+
+def test_an_imported_call_matches_the_same_arguments_by_name() -> None:
+    mocks = MockSet.from_trace([_imported({"city": "Paris", "days": 3}, "rainy")])
+    assert mocks.lookup("get_weather", {"args": [], "kwargs": {"days": 3, "city": "Paris"}}) == (
+        True,
+        "rainy",
+        "imported",
+    )
+    assert mocks.lookup("get_weather", {"args": [], "kwargs": {"days": 4, "city": "Paris"}})[2] == "miss"
+    # Past the recorded calls is a miss, as for any recording.
+    assert mocks.lookup("get_weather", {"args": [], "kwargs": {"days": 3, "city": "Paris"}}, occurrence=1)[2] == "miss"
+
+
+def test_an_imported_call_matches_its_only_argument_by_position() -> None:
+    mocks = MockSet.from_trace([_imported({"city": "Paris"}, "rainy")])
+    assert mocks.lookup("get_weather", {"args": ["Paris"], "kwargs": {}}) == (True, "rainy", "imported")
+    assert mocks.lookup("get_weather", {"args": ["Lyon"], "kwargs": {}})[2] == "miss"
+
+
+def test_several_positional_arguments_never_match_an_imported_call() -> None:
+    # The trace names them, the call only orders them: a source and a destination
+    # could be swapped, so this is a miss, never the wrong recording.
+    mocks = MockSet.from_trace([_imported({"source": "A", "target": "B"}, "moved")])
+    assert mocks.lookup("get_weather", {"args": ["A", "B"], "kwargs": {}})[2] == "miss"
+    assert mocks.lookup("get_weather", {"args": ["B", "A"], "kwargs": {}})[2] == "miss"
+
+
+def test_a_recording_made_by_pytracer_is_not_matched_on_values() -> None:
+    span = Span(trace_id="4bf92f3577b34da6a3ce929d0e0e4736", span_id="a000000000000002", name="get_weather",
+                kind=SpanKind.TOOL, tool_name="get_weather", input={"city": "Paris"}, output="rainy", start_time_ns=1)
+    mocks = MockSet.from_trace([span])
+    assert mocks.lookup("get_weather", {"args": ["Paris"], "kwargs": {}})[2] == "miss"
+
+
+def test_an_imported_call_with_a_gap_is_never_served() -> None:
+    span = _imported({"city": "Paris"}, None, **{"pytracer.draft.missing": ["result of tool 'get_weather' not captured"]})
+    mocks = MockSet.from_trace([span])
+    assert mocks.lookup("get_weather", {"city": "Paris"})[2] == "miss"
+    assert mocks.lookup("get_weather", {"args": ["Paris"], "kwargs": {}})[2] == "miss"

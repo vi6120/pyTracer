@@ -14,6 +14,7 @@ older GenAI spellings are read too (see :mod:`pytracer_otel.conventions`).
 from __future__ import annotations
 
 from .conventions import SEMCONV_VERSION
+from .export import VerdictSpan, otlp_json, verdict_spans
 from .importer import (
     DRAFT,
     DRAFT_MISSING,
@@ -32,6 +33,7 @@ __all__ = [
     "DRAFT_MISSING",
     "DRAFT_SOURCE",
     "SEMCONV_VERSION",
+    "VerdictSpan",
     "DraftRecording",
     "Gap",
     "ModelHooks",
@@ -42,4 +44,6 @@ __all__ = [
     "model_call_input",
     "model_call_name",
     "normalize_messages",
+    "otlp_json",
+    "verdict_spans",
 ]

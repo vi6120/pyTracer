@@ -170,7 +170,19 @@
       on the handled error, so a branch that broke differently was called still failing instead
       of diverged. It was never unsafe, and it is fixed
       (<a href="https://github.com/vi6120/pyTracer/pull/200">#200</a>). The numbers above are for
-      the version that ran; the rerun with the fix is published beside them.</p>
+      the version that ran. Rerun with the fix on 5 December, the same 220 cases:</p>
+      <table class="cmp">
+        <thead><tr><th>Setting</th><th>Correct of 660</th><th>Wrong</th><th>Unsafe</th></tr></thead>
+        <tbody>
+          <tr><td>strict</td><td class="num">527 (80%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+          <tr><td>fallback</td><td class="num">559 (85%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+          <tr><td>partial</td><td class="num">559 (85%)</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+          <tr><td>cut-point</td><td class="num">622 (94%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Exactly the 20 verdicts the bug affected changed, each from still failing to
+      the correct diverged; nothing else moved. The two left are partial mode on one case,
+      where the model runs live.</p>
     </div>
 
     <h2>Determinism, cost and overhead</h2>

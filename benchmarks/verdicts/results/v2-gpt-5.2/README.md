@@ -22,8 +22,10 @@ python benchmarks/verdicts/run.py --rescore /tmp/v2-rescore
 diff /tmp/v2-rescore/summary.md benchmarks/verdicts/results/v2-gpt-5.2/summary.md
 ```
 
-The only difference you should see is the order of the masked bugs in the first
-table (the rescore lists them by file name). To replay the recordings, and to check
+The only difference you should see is one sentence under the baseline table, which
+the current scripts add: this run logged no usage, so the model calls cut-point and
+partial replays made live are not counted in their tokens (see below). Every number
+is the same. To replay the recordings, and to check
 that replays give the same verdict every time, see
 [`benchmarks/determinism`](../../../README.md#determinism); the replays need
 tau2-bench and `BENCH_MODEL=openai/gpt-5.2`, but no API key.

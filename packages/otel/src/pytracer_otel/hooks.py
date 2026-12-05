@@ -2,10 +2,17 @@
 
 pyTracer's adapters replay a framework's model calls at the framework's own call
 boundary. A framework with no adapter (Strands, Pydantic AI, Google ADK, a
-hand-written loop) still calls a provider's client, so the hook sits there: every
-``create`` call on the OpenAI chat completions client and the Anthropic messages
-client (sync and async, ``stream=True`` or not) goes through pyTracer's op path,
-where it is recorded, or served from a recording at replay.
+hand-written loop) still calls a provider's client, so the hook sits there, on:
+
+- OpenAI chat completions (``create``, ``stream=True`` or not);
+- Anthropic messages (``create``, ``stream=True`` or not, beta included);
+- AWS Bedrock Converse and ConverseStream (boto3's ``bedrock-runtime``; every
+  other AWS call passes through untouched);
+- Google Gemini (google-genai's ``generate_content`` and
+  ``generate_content_stream``).
+
+Sync and async clients alike. Each call goes through pyTracer's op path, where it
+is recorded, or served from a recording at replay.
 
 A call is keyed by :func:`~pytracer_otel.messages.model_call_input`, the GenAI
 conventions' message form without call ids, so a model call imported from a trace
@@ -23,7 +30,7 @@ so a recorded run is not streamed token by token; the chunks are the same.
 
     from pytracer_otel import instrument_model_clients
 
-    hooks = instrument_model_clients()   # every installed client: OpenAI, Anthropic
+    hooks = instrument_model_clients()   # every installed client
     ...
     hooks.uninstall()
 
@@ -353,27 +360,294 @@ def _anthropic_tokens(response: Any) -> int | None:
     return (getattr(usage, "input_tokens", 0) or 0) + (getattr(usage, "output_tokens", 0) or 0)
 
 
+# --- AWS Bedrock Converse ---------------------------------------------------------
+
+_BEDROCK_OPERATIONS = {"Converse": False, "ConverseStream": True}
+_BEDROCK_STOP = {"stop": "end_turn", "tool_call": "tool_use", "length": "max_tokens"}
+
+
+def _bedrock_call(args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> tuple[Any, Mapping[str, Any]]:
+    """(operation name, parameters) of a botocore ``_make_api_call``."""
+    operation = args[0] if args else kwargs.get("operation_name")
+    params = args[1] if len(args) > 1 else kwargs.get("api_params")
+    return operation, params if isinstance(params, Mapping) else {}
+
+
+def _bedrock_result(content: Any) -> Any:
+    """A ``toolResult``'s content: its JSON value, or its text parsed if it is JSON."""
+    if (
+        isinstance(content, list)
+        and len(content) == 1
+        and isinstance(content[0], Mapping)
+        and "json" in content[0]
+    ):
+        return content[0]["json"]
+    if isinstance(content, list) and all(isinstance(b, Mapping) and "text" in b for b in content):
+        return parse_json("".join(str(b["text"]) for b in content))
+    return content
+
+
+def _bedrock_request(
+    _attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]
+) -> tuple[str | None, list[dict[str, Any]]] | None:
+    operation, params = _bedrock_call(args, kwargs)
+    if operation not in _BEDROCK_OPERATIONS:
+        return None  # any other AWS call goes through untouched
+    messages: list[dict[str, Any]] = []
+    system = [{"type": "text", "content": b["text"]} for b in params.get("system") or [] if "text" in b]
+    if system:
+        messages.append({"role": "system", "parts": system})
+    for message in params.get("messages") or []:
+        parts: list[dict[str, Any]] = []
+        for block in message.get("content") or []:
+            if "text" in block:
+                parts.append({"type": "text", "content": block["text"]})
+            elif "toolUse" in block:
+                use = block["toolUse"]
+                parts.append(
+                    {
+                        "type": "tool_call",
+                        "id": use.get("toolUseId"),
+                        "name": use.get("name"),
+                        "arguments": use.get("input"),
+                    }
+                )
+            elif "toolResult" in block:
+                result = block["toolResult"]
+                parts.append(
+                    {
+                        "type": "tool_call_response",
+                        "id": result.get("toolUseId"),
+                        "response": _bedrock_result(result.get("content")),
+                    }
+                )
+            else:
+                parts.append({"type": next(iter(block), "unknown"), **block})
+        messages.append({"role": str(message.get("role") or "user"), "parts": parts})
+    model = params.get("modelId")
+    return (str(model) if model else None), messages
+
+
+def _bedrock_is_stream(_attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
+    return bool(_BEDROCK_OPERATIONS.get(_bedrock_call(args, kwargs)[0]))
+
+
+def _bedrock_blocks(answer: _Answer) -> list[dict[str, Any]]:
+    blocks: list[dict[str, Any]] = [{"text": answer.text}] if answer.text else []
+    for call in answer.tool_calls:
+        arguments = parse_json(call["arguments"])
+        blocks.append(
+            {
+                "toolUse": {
+                    "toolUseId": call["id"],
+                    "name": call["name"],
+                    "input": arguments if isinstance(arguments, Mapping) else {"input": arguments},
+                }
+            }
+        )
+    return blocks
+
+
+_BEDROCK_USAGE = {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0}
+
+
+def _bedrock_response(output: Mapping[str, Any], model: str | None) -> Any:
+    answer = _answer(output, model)
+    return {
+        "output": {"message": {"role": "assistant", "content": _bedrock_blocks(answer)}},
+        "stopReason": _BEDROCK_STOP[answer.finish],
+        "usage": dict(_BEDROCK_USAGE),
+        "metrics": {"latencyMs": 0},
+    }
+
+
+def _bedrock_events(output: Mapping[str, Any], model: str | None) -> list[Any]:
+    answer = _answer(output, model)
+    events: list[Any] = [{"messageStart": {"role": "assistant"}}]
+    for index, block in enumerate(_bedrock_blocks(answer)):
+        if "toolUse" in block:
+            use = block["toolUse"]
+            events.append(
+                {
+                    "contentBlockStart": {
+                        "start": {"toolUse": {"toolUseId": use["toolUseId"], "name": use["name"]}},
+                        "contentBlockIndex": index,
+                    }
+                }
+            )
+            delta: dict[str, Any] = {"toolUse": {"input": json.dumps(use["input"])}}
+        else:
+            delta = {"text": block["text"]}
+        events += [
+            {"contentBlockDelta": {"delta": delta, "contentBlockIndex": index}},
+            {"contentBlockStop": {"contentBlockIndex": index}},
+        ]
+    events += [
+        {"messageStop": {"stopReason": _BEDROCK_STOP[answer.finish]}},
+        {"metadata": {"usage": dict(_BEDROCK_USAGE), "metrics": {"latencyMs": 0}}},
+    ]
+    return events
+
+
+def _bedrock_tokens(response: Any) -> int | None:
+    usage = response.get("usage") if isinstance(response, Mapping) else None
+    return usage.get("totalTokens") if isinstance(usage, Mapping) else None
+
+
+# --- Google Gemini (google-genai) -------------------------------------------------
+
+
+def _gemini_part(part: Any) -> dict[str, Any]:
+    if isinstance(part, str):
+        return {"type": "text", "content": part}
+    if not isinstance(part, Mapping):
+        return {"type": "text", "content": str(part)}
+    if part.get("text") is not None:
+        return {"type": "text", "content": part["text"]}
+    call = part.get("function_call") or part.get("functionCall")
+    if call:
+        return {
+            "type": "tool_call",
+            "id": call.get("id"),
+            "name": call.get("name"),
+            "arguments": call.get("args"),
+        }
+    response = part.get("function_response") or part.get("functionResponse")
+    if response:
+        return {"type": "tool_call_response", "id": response.get("id"), "response": response.get("response")}
+    return {"type": next(iter(part), "unknown"), **part}
+
+
+def _gemini_content(content: Any) -> dict[str, Any]:
+    if isinstance(content, Mapping) and "parts" in content:
+        role = str(content.get("role") or "user")
+        return {
+            "role": "assistant" if role == "model" else role,
+            "parts": [_gemini_part(p) for p in content.get("parts") or []],
+        }
+    return {"role": "user", "parts": [_gemini_part(content)]}
+
+
+def _gemini_request(
+    _attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]
+) -> tuple[str | None, list[dict[str, Any]]]:
+    contents = key_data(kwargs.get("contents"))
+    config = key_data(kwargs.get("config")) or {}
+    messages: list[dict[str, Any]] = []
+    system = (
+        (config.get("system_instruction") or config.get("systemInstruction"))
+        if isinstance(config, Mapping)
+        else None
+    )
+    if system:
+        parts = (
+            [_gemini_part(p) for p in system]
+            if isinstance(system, list)
+            else _gemini_content(system)["parts"]
+        )
+        messages.append({"role": "system", "parts": parts})
+    if isinstance(contents, list) and not any(isinstance(c, Mapping) and "parts" in c for c in contents):
+        # A list of parts (or strings) is one user turn.
+        messages.append({"role": "user", "parts": [_gemini_part(p) for p in contents]})
+    else:
+        messages.extend(_gemini_content(c) for c in (contents if isinstance(contents, list) else [contents]))
+    model = kwargs.get("model")
+    return (str(model) if model else None), messages
+
+
+def _gemini_is_stream(attr: str, _args: tuple[Any, ...], _kwargs: Mapping[str, Any]) -> bool:
+    return attr == "generate_content_stream"
+
+
+def _gemini_response(output: Mapping[str, Any], model: str | None) -> Any:
+    from google.genai import types
+
+    answer = _answer(output, model)
+    parts: list[dict[str, Any]] = [{"text": answer.text}] if answer.text else []
+    for call in answer.tool_calls:
+        arguments = parse_json(call["arguments"])
+        parts.append(
+            {
+                "function_call": {
+                    "id": call["id"],
+                    "name": call["name"],
+                    "args": arguments if isinstance(arguments, Mapping) else {"input": arguments},
+                }
+            }
+        )
+    return types.GenerateContentResponse.model_validate(
+        {
+            "candidates": [
+                {
+                    "index": 0,
+                    "content": {"role": "model", "parts": parts},
+                    "finish_reason": "MAX_TOKENS" if answer.finish == "length" else "STOP",
+                }
+            ],
+            "model_version": answer.model,
+        }
+    )
+
+
+def _gemini_chunks(output: Mapping[str, Any], model: str | None) -> list[Any]:
+    return [_gemini_response(output, model)]
+
+
+def _gemini_tokens(response: Any) -> int | None:
+    usage = getattr(response, "usage_metadata", None)
+    return getattr(usage, "total_token_count", None)
+
+
 # --- the providers and the hook itself ---------------------------------------------
+
+Request = Callable[
+    [str, tuple[Any, ...], Mapping[str, Any]], "tuple[str | None, list[dict[str, Any]]] | None"
+]
+
+
+def _kwargs_request(
+    read: Callable[[Mapping[str, Any]], tuple[str | None, list[dict[str, Any]]]],
+) -> Request:
+    return lambda _attr, _args, kwargs: read(kwargs)
+
+
+def _stream_flag(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
+    return bool(kwargs.get("stream"))
+
+
+@dataclass(frozen=True)
+class _Target:
+    module: str
+    cls: str
+    methods: tuple[str, ...]
+    is_async: bool
 
 
 @dataclass(frozen=True)
 class _Provider:
     package: str  # the distribution's import name, checked before anything is imported
-    classes: tuple[tuple[str, str, bool], ...]  # (module, class, is_async)
-    request: Callable[[Mapping[str, Any]], tuple[str | None, list[dict[str, Any]]]]
+    targets: tuple[_Target, ...]
+    # The call's model and messages, or None when the method call is not a model call.
+    request: Request
+    is_stream: Callable[[str, tuple[Any, ...], Mapping[str, Any]], bool]
     response: Callable[[Mapping[str, Any], str | None], Any]
     chunks: Callable[[Mapping[str, Any], str | None], list[Any]]
     tokens: Callable[[Any], int | None]
+    # Where a streaming call's chunks are in its result, and how they are handed back
+    # (Bedrock returns {"stream": events}; the others return the stream itself).
+    stream_items: Callable[[Any], Any] = lambda result: result
+    stream_result: Callable[[Any], Any] = lambda stream: stream
 
 
 PROVIDERS: dict[str, _Provider] = {
     "openai": _Provider(
         "openai",
         (
-            ("openai.resources.chat.completions", "Completions", False),
-            ("openai.resources.chat.completions", "AsyncCompletions", True),
+            _Target("openai.resources.chat.completions", "Completions", ("create",), False),
+            _Target("openai.resources.chat.completions", "AsyncCompletions", ("create",), True),
         ),
-        _openai_request,
+        _kwargs_request(_openai_request),
+        _stream_flag,
         _openai_response,
         _openai_chunks,
         _openai_tokens,
@@ -381,15 +655,41 @@ PROVIDERS: dict[str, _Provider] = {
     "anthropic": _Provider(
         "anthropic",
         (
-            ("anthropic.resources.messages", "Messages", False),
-            ("anthropic.resources.messages", "AsyncMessages", True),
-            ("anthropic.resources.beta.messages", "Messages", False),
-            ("anthropic.resources.beta.messages", "AsyncMessages", True),
+            _Target("anthropic.resources.messages", "Messages", ("create",), False),
+            _Target("anthropic.resources.messages", "AsyncMessages", ("create",), True),
+            _Target("anthropic.resources.beta.messages", "Messages", ("create",), False),
+            _Target("anthropic.resources.beta.messages", "AsyncMessages", ("create",), True),
         ),
-        _anthropic_request,
+        _kwargs_request(_anthropic_request),
+        _stream_flag,
         _anthropic_response,
         _anthropic_events,
         _anthropic_tokens,
+    ),
+    "bedrock": _Provider(
+        "botocore",
+        (_Target("botocore.client", "BaseClient", ("_make_api_call",), False),),
+        _bedrock_request,
+        _bedrock_is_stream,
+        _bedrock_response,
+        _bedrock_events,
+        _bedrock_tokens,
+        stream_items=lambda result: result["stream"],
+        stream_result=lambda stream: {"stream": stream},
+    ),
+    "gemini": _Provider(
+        "google.genai",
+        (
+            _Target("google.genai.models", "Models", ("generate_content", "generate_content_stream"), False),
+            _Target(
+                "google.genai.models", "AsyncModels", ("generate_content", "generate_content_stream"), True
+            ),
+        ),
+        _gemini_request,
+        _gemini_is_stream,
+        _gemini_response,
+        _gemini_chunks,
+        _gemini_tokens,
     ),
 }
 
@@ -401,18 +701,21 @@ def _serve(provider: _Provider, served: Any, model: str | None, stream: bool, is
     if not stream:
         return served
     items = list(served) if isinstance(served, (list, tuple)) else [served]
-    return AsyncReplayedStream(items) if is_async else ReplayedStream(items)
+    return provider.stream_result(AsyncReplayedStream(items) if is_async else ReplayedStream(items))
 
 
 def _sync_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Callable[..., Any]]:
-    def make(_attr: str, original: Callable[..., Any]) -> Callable[..., Any]:
-        def create(self: Any, *args: Any, **kwargs: Any) -> Any:
-            model, messages = provider.request(kwargs)
-            stream = bool(kwargs.get("stream"))
+    def make(attr: str, original: Callable[..., Any]) -> Callable[..., Any]:
+        def call(self: Any, *args: Any, **kwargs: Any) -> Any:
+            request = provider.request(attr, args, kwargs)
+            if request is None:
+                return original(self, *args, **kwargs)
+            model, messages = request
+            stream = provider.is_stream(attr, args, kwargs)
 
             def live() -> Any:
                 result = original(self, *args, **kwargs)
-                return list(result) if stream else result
+                return list(provider.stream_items(result)) if stream else result
 
             served = call_through(
                 live,
@@ -423,20 +726,23 @@ def _sync_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Calla
             )
             return _serve(provider, served, model, stream, is_async=False)
 
-        return create
+        return call
 
     return make
 
 
 def _async_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Callable[..., Any]]:
-    def make(_attr: str, original: Callable[..., Any]) -> Callable[..., Any]:
-        async def create(self: Any, *args: Any, **kwargs: Any) -> Any:
-            model, messages = provider.request(kwargs)
-            stream = bool(kwargs.get("stream"))
+    def make(attr: str, original: Callable[..., Any]) -> Callable[..., Any]:
+        async def call(self: Any, *args: Any, **kwargs: Any) -> Any:
+            request = provider.request(attr, args, kwargs)
+            if request is None:
+                return await original(self, *args, **kwargs)
+            model, messages = request
+            stream = provider.is_stream(attr, args, kwargs)
 
             async def live() -> Any:
                 result = await original(self, *args, **kwargs)
-                return [item async for item in result] if stream else result
+                return [item async for item in provider.stream_items(result)] if stream else result
 
             served = await acall_through(
                 live,
@@ -447,7 +753,7 @@ def _async_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Call
             )
             return _serve(provider, served, model, stream, is_async=True)
 
-        return create
+        return call
 
     return make
 
@@ -460,12 +766,13 @@ class ModelHooks:
         wrappers: dict[type, list[tuple[str, Callable[[str, Callable[..., Any]], Callable[..., Any]]]]] = {}
         for name in providers:
             provider = PROVIDERS[name]
-            for module, cls_name, is_async in provider.classes:
+            for target in provider.targets:
                 try:
-                    cls = getattr(importlib.import_module(module), cls_name)
+                    cls = getattr(importlib.import_module(target.module), target.cls)
                 except (ImportError, AttributeError):
                     continue  # an SDK version without this client (e.g. no beta)
-                wrappers[cls] = [("create", _async_hook(provider) if is_async else _sync_hook(provider))]
+                hook = _async_hook(provider) if target.is_async else _sync_hook(provider)
+                wrappers[cls] = [(method, hook) for method in target.methods]
         self._seams = ClassSeams(wrappers)
         self._seams.install()
 
@@ -490,4 +797,11 @@ def instrument_model_clients(providers: list[str] | None = None) -> ModelHooks:
         raise ValueError(
             f"no model hook for {', '.join(unknown)}; there are hooks for {', '.join(PROVIDERS)}"
         )
-    return ModelHooks([p for p in chosen if importlib.util.find_spec(PROVIDERS[p].package) is not None])
+    return ModelHooks([p for p in chosen if _installed(PROVIDERS[p].package)])
+
+
+def _installed(package: str) -> bool:
+    try:
+        return importlib.util.find_spec(package) is not None
+    except ModuleNotFoundError:  # a dotted name whose parent package is missing
+        return False

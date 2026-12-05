@@ -231,5 +231,5 @@ def test_a_changed_prompt_misses_and_the_hooks_come_off() -> None:
     from openai.resources.chat.completions import Completions
 
     assert not getattr(Completions.create, "__pytracer_seam__", False)
-    with pytest.raises(ValueError, match="no model hook for gemini"):
-        instrument_model_clients(["gemini"])
+    with pytest.raises(ValueError, match="no model hook for mistral"):
+        instrument_model_clients(["mistral"])

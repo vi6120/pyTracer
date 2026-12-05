@@ -21,6 +21,11 @@ Repository = "https://github.com/vi6120/pyTracer"
 Issues = "https://github.com/vi6120/pyTracer/issues"
 
 [project.optional-dependencies]
+# `pytracer reproduce --otlp-export`: send verdicts with OpenTelemetry's OTLP/HTTP exporter.
+export = [
+    "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.27.0",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",

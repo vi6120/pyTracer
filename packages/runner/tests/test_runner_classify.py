@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from pytracer_replay import Outcome
 
 from pytracer_runner import classify_reproduction
@@ -449,3 +451,42 @@ def test_a_changed_call_points_to_cut_point_and_its_risk() -> None:
     reason = explain_reproduction(base, cand, verdicts)["s"]
     assert "re-run with --cut-point to judge it from a live run" in reason
     assert "only where the tools are safe to run" in reason
+
+
+# --- Counterfactual scenarios: both refs ran live from an edited answer -----------
+
+_WHAT_IF = {"call": "search", "occurrence": 1, "reason": "the search finds a dog"}
+
+
+def _cf(*, passed: bool, fp: str | None = None, **extra: Any) -> dict[str, Any]:
+    return {"name": "s", "passed": passed, "fingerprint": fp, "cut_at": "tool 'search'",
+            "unrecorded_calls": ["llm 'summarize'"], "counterfactual": _WHAT_IF, "assertions": [], **extra}
+
+
+@pytest.mark.parametrize(
+    ("base", "cand", "verdict"),
+    [
+        (_cf(passed=False, fp="bug"), _cf(passed=True), Outcome.FIXED),
+        (_cf(passed=False, fp="bug"), _cf(passed=False, fp="bug"), Outcome.STILL_FAILING),
+        (_cf(passed=False, fp="bug"), _cf(passed=False, fp="other"), Outcome.DIVERGED),
+        (_cf(passed=True), _cf(passed=True), Outcome.CANNOT_REPRODUCE),
+        (_cf(passed=False, fp="bug"), _cf(passed=True, frozen_writes_before_cut=["tool 'pay'"]),
+         Outcome.CANNOT_JUDGE),
+    ],
+)
+def test_a_counterfactual_is_judged_on_both_live_runs(
+    base: dict[str, Any], cand: dict[str, Any], verdict: Outcome
+) -> None:
+    assert classify_reproduction(_run([base]), _run([cand])) == {"s": verdict}
+
+
+def test_a_counterfactual_verdict_says_what_was_edited_and_why() -> None:
+    from pytracer_runner import explain_reproduction
+
+    base, cand = _run([_cf(passed=False, fp="bug")]), _run([_cf(passed=True)])
+    verdicts = classify_reproduction(base, cand)
+    reason = explain_reproduction(base, cand, verdicts)["s"]
+    assert "call 1 to 'search' was served with an edited answer (the search finds a dog)" in reason
+    nofail = _run([_cf(passed=True)])
+    why = explain_reproduction(nofail, cand, classify_reproduction(nofail, cand))["s"]
+    assert "the baseline passed" in why

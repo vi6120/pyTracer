@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pytracer-otel"
+version = "0.1.4"
+description = "pyTracer bridge for OpenTelemetry - import GenAI, OpenInference and Langfuse traces as draft recordings."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Vikas Ramaswamy" }, { name = "Nagesha Sheshadri" }]
+dependencies = [
+    "pytracer-sdk==0.1.4",
+]
+
+[project.urls]
+Homepage = "https://pytracer.com"
+Documentation = "https://pytracer.com/docs.html"
+Repository = "https://github.com/vi6120/pyTracer"
+Issues = "https://github.com/vi6120/pyTracer/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pytracer_otel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -203,6 +203,19 @@ def draft_gaps(recording: list[Span]) -> list[dict[str, Any]]:
     ]
 
 
+def source_trace(recording: list[Span]) -> dict[str, str] | None:
+    """The trace an imported recording came from: its id and its root span.
+
+    None for a recording pyTracer made itself, whose ids are its own.
+    """
+    imported = [span for span in recording if span.attributes.get("pytracer.draft")]
+    if not imported:
+        return None
+    ids = {span.span_id for span in imported}
+    root = next((s for s in imported if s.parent_span_id not in ids), imported[0])
+    return {"trace_id": root.trace_id, "span_id": root.span_id}
+
+
 def to_json(result: CollectionResult) -> dict[str, Any]:
     """Machine-readable result: counts, pass flag, and per-scenario detail."""
     return {
@@ -253,6 +266,9 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 # and what it lacks, so a verdict that abstains can say why.
                 "draft": any(span.attributes.get("pytracer.draft") for span in s.recording),
                 "draft_gaps": draft_gaps(s.recording),
+                # Where an imported recording came from, so a verdict on it can be
+                # exported into that trace (pytracer reproduce --otlp-out/--otlp-export).
+                "source_trace": source_trace(s.recording),
                 # What the agent returned, every span of the replayed run, and the
                 # ops it called more than once (with how each attempt ended).
                 "return_value": _json_value(s.replay.return_value),

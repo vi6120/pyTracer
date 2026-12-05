@@ -28,6 +28,14 @@ from .conventions import Interpretation, interpret
 DRAFT = "pytracer.draft"
 DRAFT_SOURCE = "pytracer.draft.source"
 DRAFT_MISSING = "pytracer.draft.missing"
+# A model call whose trace does not say which tools were offered: replay matches it
+# without them, and reproduce compares the tools the two refs offer instead.
+DRAFT_TOOLS_UNKNOWN = "pytracer.draft.tools_unknown"
+TOOLS_UNKNOWN_GAP = (
+    "the tools offered to the model were not captured (gen_ai.tool.definitions): model "
+    "calls are matched without them, and a verdict abstains if the branch offers the "
+    "model different tools than the baseline"
+)
 
 # True of every imported trace, whatever it carries.
 RECORDING_GAPS = (
@@ -101,6 +109,8 @@ def _build(
         if source not in sources:
             sources.append(source)
         attributes: dict[str, Any] = {DRAFT: True, DRAFT_SOURCE: source}
+        if meaning.tools_unknown:
+            attributes[DRAFT_TOOLS_UNKNOWN] = True
         if meaning.missing:
             attributes[DRAFT_MISSING] = list(meaning.missing)
             gaps.extend(Gap(raw.span_id, meaning.name, reason) for reason in meaning.missing)
@@ -132,7 +142,7 @@ def _build(
             "no agent, model or tool spans found: the trace follows neither the OpenTelemetry "
             "GenAI conventions nor OpenInference"
         )
-    gaps.extend(Gap(None, None, reason) for reason in RECORDING_GAPS)
+    gaps.extend(Gap(None, None, reason) for reason in _recording_gaps(spans))
     return DraftRecording(spans, ", ".join(sources), gaps, dropped=len(pairs) - len(spans))
 
 
@@ -169,5 +179,14 @@ def draft_gaps(spans: Iterable[Span]) -> list[Gap]:
         Gap(s.span_id, s.name, str(reason)) for s in spans for reason in s.attributes.get(DRAFT_MISSING) or []
     ]
     if any(s.attributes.get(DRAFT) for s in spans):
-        gaps.extend(Gap(None, None, reason) for reason in RECORDING_GAPS)
+        gaps.extend(Gap(None, None, reason) for reason in _recording_gaps(spans))
     return gaps
+
+
+def _recording_gaps(spans: list[Span]) -> list[str]:
+    """What the whole recording lacks: always the clock and random draws, and the
+    offered tools when a model call's trace did not record them."""
+    reasons = list(RECORDING_GAPS)
+    if any(s.attributes.get(DRAFT_TOOLS_UNKNOWN) for s in spans):
+        reasons.append(TOOLS_UNKNOWN_GAP)
+    return reasons

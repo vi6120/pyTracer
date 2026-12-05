@@ -44,6 +44,7 @@ what would run without calling it.
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import collections
 import itertools
 import json
@@ -75,6 +76,9 @@ SETTINGS: dict[str, dict[str, Any]] = {
     # Added after the pre-registration and reported apart (amendment 1): frozen up to
     # the first call that leaves the recording, live from there. Not run by default.
     "cut-point": {"mode": "full", "strict": True, "flags": ["--cut-point"]},
+    # v2.1's what-if track (bugs with a `counterfactual`): its collection is written
+    # once the recording is made, since it names a call in it. Not chosen by --settings.
+    "counterfactual": {"mode": "full", "strict": True, "flags": []},
 }
 PREREGISTERED_SETTINGS = ("strict", "fallback", "partial")
 ABSTAIN = {"cannot_judge", "cannot_reproduce"}
@@ -496,6 +500,104 @@ def score(truth: dict[str, Any], reported: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def counterfactual_track(
+    bug: Bug, repo: Path, root: Path, out: Path, repeats: int, trace: Path | None
+) -> dict[str, Any]:
+    """The what-if track, judged apart from the recorded one. Ground truth: live runs
+    of every branch with the model's first tool-calling reply changed by the harness
+    (independent of pyTracer). Verdict: pyTracer's counterfactual replay of a plain
+    recording, with the same reply edited in it and every later call run live."""
+    spec = dict(bug.counterfactual or {})
+    forced = replace(bug, env={**bug.env, "BENCH_FORCE_REPLY": json.dumps(
+        {"role": spec["role"], "set": spec["set"]})})
+    runs = {
+        branch: [
+            _live_once(forced, repo if branch == "main" else _checkout(repo, branch, root), branch)
+            for _ in range(repeats)
+        ]
+        for branch in ("main", *BRANCHES)
+    }
+    track: dict[str, Any] = {"spec": spec, "runs": runs, "labels": _labels(runs)}
+    if track["labels"]["masked"]:
+        return track
+    if trace is None:  # the recorded track made none (its bug was masked): record one
+        trace = out / bug.key / "trace-counterfactual.jsonl"
+        _record_plain(bug, repo, trace)
+    occurrence = _first_tool_call(trace, str(spec["role"]))
+    track["trace"], track["occurrence"] = str(trace), occurrence
+    if occurrence is None:
+        track["note"] = "the recording has no reply that calls a tool, so there is nothing to edit"
+        return track
+    collection = _collection(bug, "counterfactual")
+    collection["scenarios"][0]["counterfactual"] = {
+        "call": spec["role"], "occurrence": occurrence, "set": spec["set"], "reason": spec["reason"],
+    }
+    text = yaml.safe_dump(collection, sort_keys=False)
+    for branch in ("main", *BRANCHES):
+        checkout = repo if branch == "main" else _checkout(repo, branch, root)
+        (checkout / "collection-counterfactual.yaml").write_text(text)
+        _git(checkout, "-c", "user.name=bench", "-c", "user.email=bench@pytracer.local",
+             "commit", "-qam", "the counterfactual scenario")
+    track["reproduce"] = reproduce(bug, repo, trace, "counterfactual")
+    track["scores"] = score(track["labels"], track["reproduce"])
+    return track
+
+
+def _record_plain(bug: Bug, repo: Path, trace: Path) -> None:
+    """One plain live recording of main, whatever its outcome."""
+    done = subprocess.run(
+        [sys.executable, str(HERE / "child.py"), "capture", str(repo), bug.task_id,
+         str(trace), str(repo / "collection-strict.yaml")],
+        env=_env(bug), capture_output=True, text=True,
+    )
+    _check_budget()
+    if done.returncode != 0:
+        raise RuntimeError(f"recording of {bug.key} failed:\n{done.stderr[-2000:]}")
+
+
+def _first_tool_call(trace: Path, role: str) -> int | None:
+    """Which of ``role``'s model calls (from 1) is its first reply that calls a tool."""
+    spans = [json.loads(line) for line in trace.read_text().splitlines() if line.strip()]
+    calls = sorted((s for s in spans if s["kind"] == "llm" and s["name"] == role),
+                   key=lambda s: s["start_time_ns"])
+    for n, span in enumerate(calls, start=1):
+        output = span.get("output") or {}
+        reply = output.get("v", output) if isinstance(output, dict) else {}
+        if isinstance(reply, dict) and reply.get("tool_calls"):
+            return n
+    return None
+
+
+def _counterfactual_lines(results: dict[str, Any]) -> list[str]:
+    tracks = {k: r["counterfactual"] for k, r in results.items() if r.get("counterfactual")}
+    if not tracks:
+        return []
+    lines = [
+        "## What-if scenarios (counterfactual replay, judged apart)",
+        "",
+        "Each changes the model's first reply that calls a tool. Ground truth: live runs "
+        "of every branch with that reply changed by the harness. pyTracer: counterfactual "
+        "replay of a plain recording with the same reply edited and every later call live.",
+        "",
+        "| Bug | What if | Live passes under it | Branch | True outcome | pyTracer | Result |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for key, t in sorted(tracks.items(), key=lambda kv: _bug_order(kv[0])):
+        labels = t["labels"]
+        passes = ", ".join(f"{b} {n}" for b, n in labels["passes"].items())
+        if labels.get("masked") or "scores" not in t:
+            why = labels.get("masked") or t.get("note", "not judged")
+            lines.append(f"| {key} | {t['spec']['reason']} | {passes} | | | | {why} |")
+            continue
+        for branch in BRANCHES:
+            s = t["scores"][branch]
+            lines.append(
+                f"| {key} | {t['spec']['reason']} | {passes} | {branch} | {s['truth']} | "
+                f"{s['verdict']} | {s['outcome']} |"
+            )
+    return [*lines, ""]
+
+
 def summary(results: dict[str, Any]) -> str:
     lines = ["# Seeded-bug verdict benchmark", ""]
     masked = {
@@ -562,6 +664,7 @@ def summary(results: dict[str, Any]) -> str:
             )
         lines.append("")
     lines += _baseline_lines(results)
+    lines += _counterfactual_lines(results)
     return "\n".join(lines)
 
 
@@ -817,6 +920,11 @@ def rescore(folder: Path) -> None:
             s: score(result["truth"]["labels"], v)
             for s, v in result["reproduce"].items()
         }
+        what_if = result.get("counterfactual")
+        if what_if:
+            what_if["labels"] = _labels(what_if["runs"])
+            if "reproduce" in what_if:
+                what_if["scores"] = score(what_if["labels"], what_if["reproduce"])
         path.write_text(json.dumps(result, indent=1))
         results[path.stem] = result
     if not results:
@@ -875,7 +983,7 @@ def main() -> None:
         os.environ["BENCH_MAX_USD"] = str(args.max_usd)
         print(f"spending cap ${args.max_usd:.2f}; already charged ${_spent():.2f}")
     chosen = [b for b in CATALOGS[args.catalog] if b.key in args.bugs.split(",")]
-    settings = [s for s in args.settings.split(",") if s in SETTINGS]
+    settings = [s for s in args.settings.split(",") if s in SETTINGS and s != "counterfactual"]
     if "TAU2_DATA_DIR" not in os.environ:
         sys.exit("set TAU2_DATA_DIR to tau2-bench's data folder")
     root = Path(tempfile.mkdtemp(prefix="pytracer-seeded-"))
@@ -935,6 +1043,12 @@ def _run_bugs(
                 truth["baseline_runs"] = baseline_runs(
                     bug, repo, root, args.baseline_repeats
                 )
+        what_if = None
+        if bug.counterfactual:
+            what_if = counterfactual_track(
+                bug, repo, root, args.out, args.repeats,
+                Path(captured["trace"]) if captured else None,
+            )
         results[bug.key] = {
             "catalog": args.catalog,
             "title": bug.title,
@@ -945,6 +1059,7 @@ def _run_bugs(
             "scores": {
                 s: score(truth["labels"], v) for s, v in reported.items()
             },  # none for a masked bug
+            **({"counterfactual": what_if} if what_if else {}),
         }
         (args.out / f"{bug.key}.json").write_text(
             json.dumps(results[bug.key], indent=1)

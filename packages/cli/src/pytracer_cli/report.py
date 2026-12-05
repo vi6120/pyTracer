@@ -278,12 +278,16 @@ def scenario_reason(s: ScenarioResult) -> str:
     if s.replay.failed:
         head = s.replay.error_type or "error"
         detail = s.replay.error_message
-        reason = f"replay error: {head}: {detail}" if detail else f"replay error: {head}"
-        first = s.replay.divergences[0].get("op") if s.replay.divergences else None
-        gaps = [g["reason"] for g in draft_gaps(s.recording) if g["op"] == first]
-        if gaps:
-            reason += f" The imported trace has no data for this call: {gaps[0]}."
-        return reason
+        first = s.replay.divergences[0] if s.replay.divergences else {}
+        gaps = [g["reason"] for g in draft_gaps(s.recording) if g["op"] == first.get("op")]
+        if gaps and first.get("reason") != "not_called":
+            # The recording is not missing this call by accident of the run: the
+            # trace it was imported from had no data for it.
+            return (
+                f"replay error: the imported trace has no data for {first.get('call')} "
+                f"({gaps[0]}), so it could not be served"
+            )
+        return f"replay error: {head}: {detail}" if detail else f"replay error: {head}"
     failed = [a for a in s.assertions if not a.passed]
     if failed:
         return "; ".join(f"{a.name} ({a.detail})" if a.detail else a.name for a in failed)

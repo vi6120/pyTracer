@@ -24,7 +24,8 @@ from .importer import (
     import_file,
     import_trace,
 )
-from .messages import model_call_input, normalize_messages
+from .hooks import ModelHooks, instrument_model_clients
+from .messages import model_call_input, model_call_name, normalize_messages
 
 __all__ = [
     "DRAFT",
@@ -33,9 +34,12 @@ __all__ = [
     "SEMCONV_VERSION",
     "DraftRecording",
     "Gap",
+    "ModelHooks",
     "draft_gaps",
     "import_file",
     "import_trace",
+    "instrument_model_clients",
     "model_call_input",
+    "model_call_name",
     "normalize_messages",
 ]

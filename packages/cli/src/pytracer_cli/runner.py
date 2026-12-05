@@ -10,7 +10,9 @@ import dataclasses
 import importlib
 import os
 import sys
+from collections import Counter
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -38,6 +40,7 @@ from pytracer_replay import (
     fingerprint,
     run_assertions,
 )
+from pytracer_replay.mocks import DRAFT
 from pytracer_sdk.schema import Span, SpanKind, SpanStatus
 
 from .collection import (
@@ -343,18 +346,22 @@ def run_scenario(
         else None
     )
     mocks = MockSet.from_trace(spans)
-    result = ReplayEngine(
-        scenario.mode,
-        strict=strict_eff,
-        sandbox=sandbox_eff,
-        fuzzy_match=scenario.fuzzy,
-        live_ops=scenario.live,
-        frozen_ops=scenario.freeze,
-        writes=scenario.writes,
-        evaluate_changed_prompts=evaluate_eff,
-        controls=controls,
-        cut_point=cut_eff,
-    ).replay(lambda: agent(**scenario.entry), mocks)
+    imported = any(span.attributes.get(DRAFT) for span in spans)
+    with _model_hooks() if imported else nullcontext():
+        result = ReplayEngine(
+            scenario.mode,
+            strict=strict_eff,
+            sandbox=sandbox_eff,
+            fuzzy_match=scenario.fuzzy,
+            live_ops=scenario.live,
+            frozen_ops=scenario.freeze,
+            writes=scenario.writes,
+            evaluate_changed_prompts=evaluate_eff,
+            controls=controls,
+            cut_point=cut_eff,
+        ).replay(lambda: agent(**scenario.entry), mocks)
+    if imported:
+        _tools_outside_pytracer(spans, result)
     if result.uninstrumented:
         # Recordings existed but the agent hit no @op seam, so nothing was injected
         # and it ran live. Fail loudly instead of a misleading green.
@@ -387,6 +394,41 @@ def run_scenario(
             else None
         ),
     )
+
+
+def _model_hooks() -> AbstractContextManager[Any]:
+    """The model-client hooks (pytracer-otel) for replaying an imported recording.
+
+    A framework with no adapter calls its provider's client directly; the hooks
+    route those calls through the op path so the trace's answers are served.
+    Without pytracer-otel installed, nothing is hooked.
+    """
+    try:
+        from pytracer_otel import instrument_model_clients
+    except ImportError:
+        return nullcontext()
+    return instrument_model_clients()
+
+
+def _tools_outside_pytracer(recording: list[Span], result: ReplayResult) -> None:
+    """Mark the imported trace's tool calls that never went through pyTracer.
+
+    The hooks reach the model clients, not a framework's tools: a tool the
+    framework runs itself is never served from the trace, so it ran live (or the
+    run took another path). Either way the run did not stay on its recording, so it
+    is recorded as having left it, and a verdict abstains instead of passing for
+    frozen.
+    """
+    recorded = Counter(s.tool_name or s.name for s in recording if s.kind is SpanKind.TOOL)
+    seen = Counter(s.tool_name or s.name for s in result.spans if s.kind is SpanKind.TOOL)
+    missing = [name for name, count in recorded.items() if seen[name] < count]
+    # Listed first: a tool that ran live is why a later model call, sent its live
+    # result, found no recording.
+    result.unrecorded_calls[:0] = [f"tool '{name}'" for name in missing]
+    result.divergences[:0] = [
+        {"call": f"tool '{name}'", "kind": "tool", "op": name, "reason": "not_called", "ran_live": None}
+        for name in missing
+    ]
 
 
 def run_collection(

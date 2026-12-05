@@ -139,15 +139,43 @@ def system_messages(instructions: Any) -> list[dict[str, Any]]:
 
 
 def _key_part(part: Mapping[str, Any]) -> dict[str, Any]:
-    """A part with the fields a fresh run regenerates (call ids) left out."""
+    """A part with only what decides the answer: no call ids, which a fresh run
+    regenerates, and no fields a provider adds alongside (cache hints, signatures)."""
+    kind = part.get("type")
+    if kind == "text":
+        return {"type": "text", "content": part.get("content")}
+    if kind == "tool_call":
+        return {"type": "tool_call", "name": part.get("name"), "arguments": part.get("arguments")}
+    if kind == "tool_call_response":
+        return {"type": "tool_call_response", "response": part.get("response")}
     return {k: v for k, v in part.items() if k != "id"}
 
 
+def _key_message(message: Mapping[str, Any]) -> dict[str, Any] | None:
+    parts = [
+        _key_part(p)
+        for p in message.get("parts") or []
+        if not (p.get("type") == "text" and not p.get("content"))
+    ]
+    if not parts:
+        return None
+    role = message.get("role")
+    # Tool results travel as a "tool" message (OpenAI, the GenAI conventions) or
+    # inside a "user" message (Anthropic): the same input to the model either way.
+    if all(p["type"] == "tool_call_response" for p in parts):
+        role = "tool"
+    return {"role": role, "parts": parts}
+
+
+def model_call_name(model: str | None) -> str:
+    """The name a model call is recorded and looked up under: ``chat <model>``,
+    after the GenAI conventions' span names, whatever the trace called the span."""
+    return f"chat {model}" if model else "chat"
+
+
 def model_call_input(model: str | None, messages: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """The match key of a model call: the model and the messages without call ids."""
-    return {
-        "model": model,
-        "messages": [
-            {"role": m.get("role"), "parts": [_key_part(p) for p in m.get("parts") or []]} for m in messages
-        ],
-    }
+    """The match key of a model call: the model, and each message's role and the
+    parts that decide the answer (text, tool calls by name and arguments, tool
+    results), without call ids or empty text."""
+    keyed = [_key_message(m) for m in messages]
+    return {"model": model, "messages": [m for m in keyed if m is not None]}

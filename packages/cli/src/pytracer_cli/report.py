@@ -15,6 +15,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from pytracer_replay.assertions import describe_requests, repeated_requests
+from pytracer_replay.mocks import DRAFT_MISSING
 from pytracer_sdk.codec import encode_value
 from pytracer_sdk.schema import Span, SpanStatus
 
@@ -189,6 +190,19 @@ def _chain_text(chain: dict[str, Any]) -> str:
     return f"{chain['op']}: " + ", ".join(parts)
 
 
+def draft_gaps(recording: list[Span]) -> list[dict[str, Any]]:
+    """What an imported recording lacks, per call: ``{"op", "kind", "reason"}``.
+
+    Empty for a recording pyTracer made itself. Read from the attribute
+    ``pytracer import`` sets, so no importer needs to be installed to report it.
+    """
+    return [
+        {"op": span.tool_name or span.name, "kind": span.kind.value, "reason": str(reason)}
+        for span in recording
+        for reason in span.attributes.get(DRAFT_MISSING) or []
+    ]
+
+
 def to_json(result: CollectionResult) -> dict[str, Any]:
     """Machine-readable result: counts, pass flag, and per-scenario detail."""
     return {
@@ -235,6 +249,10 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 # A what-if run: the recorded answer edited, and why; it ran live from
                 # there, so its verdict is judged like cut-point replay's.
                 "counterfactual": s.counterfactual,
+                # A recording imported from another tool's trace (`pytracer import`),
+                # and what it lacks, so a verdict that abstains can say why.
+                "draft": any(span.attributes.get("pytracer.draft") for span in s.recording),
+                "draft_gaps": draft_gaps(s.recording),
                 # What the agent returned, every span of the replayed run, and the
                 # ops it called more than once (with how each attempt ended).
                 "return_value": _json_value(s.replay.return_value),
@@ -260,7 +278,12 @@ def scenario_reason(s: ScenarioResult) -> str:
     if s.replay.failed:
         head = s.replay.error_type or "error"
         detail = s.replay.error_message
-        return f"replay error: {head}: {detail}" if detail else f"replay error: {head}"
+        reason = f"replay error: {head}: {detail}" if detail else f"replay error: {head}"
+        first = s.replay.divergences[0].get("op") if s.replay.divergences else None
+        gaps = [g["reason"] for g in draft_gaps(s.recording) if g["op"] == first]
+        if gaps:
+            reason += f" The imported trace has no data for this call: {gaps[0]}."
+        return reason
     failed = [a for a in s.assertions if not a.passed]
     if failed:
         return "; ".join(f"{a.name} ({a.detail})" if a.detail else a.name for a in failed)

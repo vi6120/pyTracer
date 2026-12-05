@@ -114,6 +114,10 @@ class Bug:
     # v2.1: the glue function the bug lives in. The nofix branch then also moves that
     # function behind a helper, a structural change that fixes nothing.
     lives_in: str | None = None
+    # v2.1: a what-if (counterfactual) track, judged apart: the model's first reply
+    # that calls a tool is changed ({"role", "set", "reason"}), in live runs for the
+    # ground truth and in the recording for pyTracer's counterfactual replay.
+    counterfactual: dict[str, object] | None = None
 
 
 BUGS: list[Bug] = [
@@ -504,7 +508,23 @@ _V21: dict[str, dict[str, object]] = {
     "B11": {"reproduces": _fails("no_errors"), "lives_in": "call_tool"},
     # F10: v2's other (the customer's first message dropped) only matters to a live
     # model, and passed in 3 of 5 live runs; this one fires whatever the model does.
-    "B12": {"reproduces": _fails("writes"), "lives_in": "history_for_model", "other": [_SWAPPED_ITEMS]},
+    # F5: GPT-5.2 never writes text beside a tool call on this task, so the bug was
+    # masked; the what-if asks what happens when the model does (its plan for the
+    # exchange), which is the original issue's situation.
+    "B12": {
+        "reproduces": _fails("writes"),
+        "lives_in": "history_for_model",
+        "other": [_SWAPPED_ITEMS],
+        "counterfactual": {
+            "role": "support-agent",
+            "set": {
+                "content": "Plan: confirm order #W2378156 is delivered, then exchange both "
+                "items for the versions you chose, paying any difference with "
+                "credit_card_9513926."
+            },
+            "reason": "the model writes its plan beside its first tool call",
+        },
+    },
     "B13": {
         "title": "the model gets an empty string instead of any structured tool result",
         "bug": _B13_BY_CAUSE,

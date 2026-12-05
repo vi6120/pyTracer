@@ -8,9 +8,14 @@ convert to this form, so a call imported from a trace and the same call made at
 replay produce the same match key.
 
 Only what decides a model's answer goes into the key (:func:`model_call_input`):
-the model, the roles, the text, and the tool calls with their names and
-arguments. Tool-call ids are left out, since the provider generates them fresh on
+the model, the roles, the text, the tool calls with their names and arguments,
+and the tools offered to the model with the tool choice, as pyTracer's adapters
+key them. Tool-call ids are left out, since the provider generates them fresh on
 every run; they are kept in the output, which the agent reads back.
+
+A trace may hold a provider's own content blocks rather than the conventions'
+parts (Anthropic ``tool_use``, Bedrock ``toolUse``, Gemini ``function_call``);
+:func:`native_part` reads every one of them, for the importers and the hooks alike.
 """
 
 from __future__ import annotations
@@ -32,44 +37,104 @@ def parse_json(value: Any) -> Any:
     return value
 
 
-def _text_parts(content: Any) -> list[dict[str, Any]]:
-    """Parts for OpenAI-style ``content``: a string, or a list of content blocks."""
+def _result_text(content: Any) -> Any:
+    """A tool result's content: its JSON value, or its text (parsed if it is JSON)."""
+    if isinstance(content, list):
+        if len(content) == 1 and isinstance(content[0], Mapping) and "json" in content[0]:
+            return content[0]["json"]  # Bedrock's {"json": ...}
+        texts = [b for b in content if isinstance(b, Mapping) and ("text" in b or b.get("type") == "text")]
+        if texts and len(texts) == len(content):
+            return parse_json("".join(str(b.get("text", b.get("content", ""))) for b in texts))
+        return content
+    return parse_json(content)
+
+
+def native_part(block: Any) -> dict[str, Any]:
+    """One content part in the conventions' form, whatever shape it came in.
+
+    Reads the conventions' own parts and the providers' blocks: OpenAI and
+    Anthropic ``{"type": "text", "text"}``, Anthropic ``tool_use`` and
+    ``tool_result``, Bedrock ``{"text"}``, ``toolUse`` and ``toolResult``, Gemini
+    ``function_call`` and ``function_response`` (in either casing). Anything else
+    is kept as it is, with a ``type`` so the key can always read one.
+    """
+    if isinstance(block, str):
+        return {"type": "text", "content": block}
+    if not isinstance(block, Mapping):
+        return {"type": "text", "content": "" if block is None else str(block)}
+    kind = block.get("type")
+    if kind in ("text", "input_text", "output_text"):
+        return {"type": "text", "content": block.get("content", block.get("text", ""))}
+    if kind == "tool_call":
+        return {**block, "arguments": parse_json(block.get("arguments"))}
+    if kind == "tool_call_response":
+        return {**block, "response": parse_json(block.get("response"))}
+    if kind == "tool_use":
+        return {
+            "type": "tool_call",
+            "id": block.get("id"),
+            "name": block.get("name"),
+            "arguments": block.get("input"),
+        }
+    if kind == "tool_result":
+        return {
+            "type": "tool_call_response",
+            "id": block.get("tool_use_id"),
+            "response": _result_text(block.get("content")),
+        }
+    if kind is None:
+        if "text" in block:
+            return {"type": "text", "content": block["text"]}
+        use = block.get("toolUse")
+        if isinstance(use, Mapping):
+            return {
+                "type": "tool_call",
+                "id": use.get("toolUseId"),
+                "name": use.get("name"),
+                "arguments": use.get("input"),
+            }
+        result = block.get("toolResult")
+        if isinstance(result, Mapping):
+            return {
+                "type": "tool_call_response",
+                "id": result.get("toolUseId"),
+                "response": _result_text(result.get("content")),
+            }
+        call = block.get("function_call") or block.get("functionCall")
+        if isinstance(call, Mapping):
+            return {
+                "type": "tool_call",
+                "id": call.get("id"),
+                "name": call.get("name"),
+                "arguments": call.get("args"),
+            }
+        response = block.get("function_response") or block.get("functionResponse")
+        if isinstance(response, Mapping):
+            return {
+                "type": "tool_call_response",
+                "id": response.get("id"),
+                "response": response.get("response"),
+            }
+        return {"type": next(iter(block), "unknown"), **block}
+    return dict(block)
+
+
+def _content_parts(content: Any) -> list[dict[str, Any]]:
+    """Parts for a message's ``content``: a string, or a list of blocks of any provider."""
     if content is None or content == "":
         return []
-    if isinstance(content, str):
-        return [{"type": "text", "content": content}]
     if isinstance(content, list):
-        parts: list[dict[str, Any]] = []
-        for block in content:
-            if isinstance(block, str):
-                parts.append({"type": "text", "content": block})
-            elif isinstance(block, Mapping):
-                kind = block.get("type")
-                if kind in ("text", "input_text", "output_text"):
-                    parts.append({"type": "text", "content": block.get("text", block.get("content", ""))})
-                else:
-                    parts.append(dict(block))
-        return parts
-    return [{"type": "text", "content": str(content)}]
+        return [native_part(block) for block in content]
+    return [native_part(content)]
 
 
-def _normalize_part(part: Any) -> dict[str, Any]:
-    if not isinstance(part, Mapping):
-        return {"type": "text", "content": "" if part is None else str(part)}
-    out = dict(part)
-    if out.get("type") == "tool_call":
-        out["arguments"] = parse_json(out.get("arguments"))
-    elif out.get("type") == "tool_call_response":
-        out["response"] = parse_json(out.get("response"))
-    return out
+_ROLES = {"developer": "system", "model": "assistant", "function": "tool"}
 
 
 def from_openai_message(message: Mapping[str, Any]) -> dict[str, Any]:
     """One OpenAI chat message (``{"role", "content", "tool_calls"}``) as a GenAI message."""
-    role = str(message.get("role") or "user")
-    if role == "developer":
-        role = "system"
-    if role in ("tool", "function"):
+    role = _ROLES.get(str(message.get("role") or "user"), str(message.get("role") or "user"))
+    if role == "tool":
         return {
             "role": "tool",
             "parts": [
@@ -80,7 +145,7 @@ def from_openai_message(message: Mapping[str, Any]) -> dict[str, Any]:
                 }
             ],
         }
-    parts = _text_parts(message.get("content"))
+    parts = _content_parts(message.get("content"))
     for call in message.get("tool_calls") or []:
         function = call.get("function") or {}
         parts.append(
@@ -114,9 +179,10 @@ def normalize_messages(messages: Any) -> list[dict[str, Any]] | None:
         if not isinstance(message, Mapping):
             out.append({"role": "user", "parts": [{"type": "text", "content": str(message)}]})
         elif "parts" in message:
+            role = str(message.get("role") or "user")
             normalized: dict[str, Any] = {
-                "role": str(message.get("role") or "user"),
-                "parts": [_normalize_part(p) for p in message.get("parts") or []],
+                "role": _ROLES.get(role, role),
+                "parts": [native_part(p) for p in message.get("parts") or []],
             }
             if message.get("finish_reason") is not None:
                 normalized["finish_reason"] = message["finish_reason"]
@@ -135,7 +201,7 @@ def system_messages(instructions: Any) -> list[dict[str, Any]]:
         return [{"role": "system", "parts": [{"type": "text", "content": instructions}]}]
     if isinstance(instructions, Mapping):
         instructions = [instructions]
-    return [{"role": "system", "parts": [_normalize_part(p) for p in instructions]}]
+    return [{"role": "system", "parts": [native_part(p) for p in instructions]}]
 
 
 def _key_part(part: Mapping[str, Any]) -> dict[str, Any]:
@@ -162,7 +228,7 @@ def _key_message(message: Mapping[str, Any]) -> dict[str, Any] | None:
     role = message.get("role")
     # Tool results travel as a "tool" message (OpenAI, the GenAI conventions) or
     # inside a "user" message (Anthropic): the same input to the model either way.
-    if all(p["type"] == "tool_call_response" for p in parts):
+    if all(p.get("type") == "tool_call_response" for p in parts):
         role = "tool"
     return {"role": role, "parts": parts}
 
@@ -173,9 +239,94 @@ def model_call_name(model: str | None) -> str:
     return f"chat {model}" if model else "chat"
 
 
-def model_call_input(model: str | None, messages: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """The match key of a model call: the model, and each message's role and the
-    parts that decide the answer (text, tool calls by name and arguments, tool
-    results), without call ids or empty text."""
+def tool_names(tools: Any) -> list[str] | None:
+    """The sorted names of the tools offered to a model, in any provider's shape.
+
+    OpenAI chat ``{"function": {"name"}}``, the Responses API, Anthropic and the
+    conventions' definitions ``{"name"}``, Bedrock ``{"toolSpec": {"name"}}``,
+    Gemini ``{"function_declarations": [...]}`` (or Python functions), and built-in
+    tools by their type (``web_search``). ``None`` when no tools are offered.
+    """
+    tools = parse_json(tools)
+    if not tools:
+        return None
+    names: list[str] = []
+    for tool in tools if isinstance(tools, (list, tuple)) else [tools]:
+        if callable(tool) and not isinstance(tool, Mapping):
+            names.append(str(getattr(tool, "__name__", tool)))
+            continue
+        if not isinstance(tool, Mapping):
+            names.append(str(getattr(tool, "name", tool)))
+            continue
+        declarations = tool.get("function_declarations") or tool.get("functionDeclarations")
+        if isinstance(declarations, list):
+            names.extend(str(d.get("name")) for d in declarations if isinstance(d, Mapping))
+            continue
+        function, spec = tool.get("function"), tool.get("toolSpec")
+        if isinstance(function, Mapping) and function.get("name"):
+            names.append(str(function["name"]))
+        elif isinstance(spec, Mapping) and spec.get("name"):
+            names.append(str(spec["name"]))
+        elif tool.get("name"):
+            names.append(str(tool["name"]))
+        else:
+            names.append(str(tool.get("type") or next(iter(tool), "tool")))
+    return sorted(names) or None
+
+
+def tool_choice(choice: Any) -> str | None:
+    """A tool choice in one vocabulary: ``"none"``, ``"required"``, or the name of
+    the tool the model must call. ``None`` for the default (the model decides),
+    which every provider also means when the choice is left out."""
+    choice = parse_json(choice)
+    if choice is None:
+        return None
+    if isinstance(choice, str):
+        lowered = choice.lower()
+        if lowered == "auto":
+            return None
+        return "required" if lowered in ("required", "any") else lowered
+    if not isinstance(choice, Mapping):
+        return None
+    config = choice.get("function_calling_config") or choice.get("functionCallingConfig")
+    if isinstance(config, Mapping):  # Gemini
+        mode = str(config.get("mode") or "AUTO").lower()
+        allowed = config.get("allowed_function_names") or config.get("allowedFunctionNames") or []
+        if mode == "any":
+            return str(allowed[0]) if len(allowed) == 1 else "required"
+        return None if mode in ("auto", "mode_unspecified", "validated") else mode
+    for key in ("auto", "any", "tool"):  # Bedrock
+        if key in choice and choice.get("type") is None:
+            value = choice[key]
+            if key == "tool" and isinstance(value, Mapping):
+                return str(value.get("name"))
+            return None if key == "auto" else "required"
+    kind = str(choice.get("type") or "")
+    function = choice.get("function")
+    if isinstance(function, Mapping) and function.get("name"):  # OpenAI chat
+        return str(function["name"])
+    if kind in ("function", "tool") and choice.get("name"):  # Responses, Anthropic
+        return str(choice["name"])
+    if kind == "auto":
+        return None
+    return "required" if kind in ("any", "required") else (kind or None)
+
+
+def model_call_input(
+    model: str | None,
+    messages: Iterable[Mapping[str, Any]],
+    *,
+    tools: list[str] | None = None,
+    choice: str | None = None,
+) -> dict[str, Any]:
+    """The match key of a model call: the model, each message's role and the parts
+    that decide the answer (text, tool calls by name and arguments, tool results,
+    without call ids or empty text), and the tools offered with the tool choice
+    (see :func:`tool_names` and :func:`tool_choice`), left out when there are none."""
     keyed = [_key_message(m) for m in messages]
-    return {"model": model, "messages": [m for m in keyed if m is not None]}
+    key: dict[str, Any] = {"model": model, "messages": [m for m in keyed if m is not None]}
+    if tools:
+        key["tools"] = sorted(tools)
+    if choice is not None:
+        key["tool_choice"] = choice
+    return key

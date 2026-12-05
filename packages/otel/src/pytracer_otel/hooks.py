@@ -52,7 +52,15 @@ from typing import Any
 from pytracer_sdk import SpanKind
 from pytracer_sdk.seam import ClassSeams, acall_through, call_through, key_data
 
-from .messages import model_call_input, model_call_name, normalize_messages, parse_json
+from .messages import (
+    model_call_input,
+    model_call_name,
+    native_part,
+    normalize_messages,
+    parse_json,
+    tool_choice,
+    tool_names,
+)
 
 REPLAY_ID = "pytracer-replay"
 
@@ -251,53 +259,20 @@ def _openai_tokens(response: Any) -> int | None:
 _ANTHROPIC_STOP = {"stop": "end_turn", "tool_call": "tool_use", "length": "max_tokens"}
 
 
-def _anthropic_result(content: Any) -> Any:
-    """A ``tool_result`` block's content: its text, parsed if it is JSON."""
-    if isinstance(content, list):
-        texts = [b.get("text", "") for b in content if isinstance(b, Mapping) and b.get("type") == "text"]
-        if len(texts) == len(content):
-            return parse_json("".join(texts))
-        return content
-    return parse_json(content)
-
-
 def _anthropic_request(kwargs: Mapping[str, Any]) -> tuple[str | None, list[dict[str, Any]]]:
     messages: list[dict[str, Any]] = []
     system = key_data(kwargs.get("system"))
     if isinstance(system, str) and system:
-        messages.append({"role": "system", "parts": [{"type": "text", "content": system}]})
+        messages.append({"role": "system", "parts": [native_part(system)]})
     elif isinstance(system, list) and system:
-        texts = [{"type": "text", "content": b.get("text", "")} for b in system if isinstance(b, Mapping)]
-        messages.append({"role": "system", "parts": texts})
+        messages.append({"role": "system", "parts": [native_part(b) for b in system]})
     for message in kwargs.get("messages") or []:
         message = key_data(message)
         content = message.get("content")
-        parts: list[dict[str, Any]] = []
-        for block in [content] if isinstance(content, str) else content or []:
-            if isinstance(block, str):
-                parts.append({"type": "text", "content": block})
-            elif block.get("type") == "text":
-                parts.append({"type": "text", "content": block.get("text", "")})
-            elif block.get("type") == "tool_use":
-                parts.append(
-                    {
-                        "type": "tool_call",
-                        "id": block.get("id"),
-                        "name": block.get("name"),
-                        "arguments": block.get("input"),
-                    }
-                )
-            elif block.get("type") == "tool_result":
-                parts.append(
-                    {
-                        "type": "tool_call_response",
-                        "id": block.get("tool_use_id"),
-                        "response": _anthropic_result(block.get("content")),
-                    }
-                )
-            else:
-                parts.append(dict(block))
-        messages.append({"role": str(message.get("role") or "user"), "parts": parts})
+        blocks = [content] if isinstance(content, str) else content or []
+        messages.append(
+            {"role": str(message.get("role") or "user"), "parts": [native_part(b) for b in blocks]}
+        )
     return kwargs.get("model"), messages
 
 
@@ -396,20 +371,6 @@ def _bedrock_call(args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> tuple[Any
     return operation, params if isinstance(params, Mapping) else {}
 
 
-def _bedrock_result(content: Any) -> Any:
-    """A ``toolResult``'s content: its JSON value, or its text parsed if it is JSON."""
-    if (
-        isinstance(content, list)
-        and len(content) == 1
-        and isinstance(content[0], Mapping)
-        and "json" in content[0]
-    ):
-        return content[0]["json"]
-    if isinstance(content, list) and all(isinstance(b, Mapping) and "text" in b for b in content):
-        return parse_json("".join(str(b["text"]) for b in content))
-    return content
-
-
 def _bedrock_request(
     _attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]
 ) -> tuple[str | None, list[dict[str, Any]]] | None:
@@ -417,38 +378,21 @@ def _bedrock_request(
     if operation not in _BEDROCK_OPERATIONS:
         return None  # any other AWS call goes through untouched
     messages: list[dict[str, Any]] = []
-    system = [{"type": "text", "content": b["text"]} for b in params.get("system") or [] if "text" in b]
+    system = [native_part(b) for b in params.get("system") or [] if "text" in b]
     if system:
         messages.append({"role": "system", "parts": system})
     for message in params.get("messages") or []:
-        parts: list[dict[str, Any]] = []
-        for block in message.get("content") or []:
-            if "text" in block:
-                parts.append({"type": "text", "content": block["text"]})
-            elif "toolUse" in block:
-                use = block["toolUse"]
-                parts.append(
-                    {
-                        "type": "tool_call",
-                        "id": use.get("toolUseId"),
-                        "name": use.get("name"),
-                        "arguments": use.get("input"),
-                    }
-                )
-            elif "toolResult" in block:
-                result = block["toolResult"]
-                parts.append(
-                    {
-                        "type": "tool_call_response",
-                        "id": result.get("toolUseId"),
-                        "response": _bedrock_result(result.get("content")),
-                    }
-                )
-            else:
-                parts.append({"type": next(iter(block), "unknown"), **block})
+        parts = [native_part(block) for block in message.get("content") or []]
         messages.append({"role": str(message.get("role") or "user"), "parts": parts})
     model = params.get("modelId")
     return (str(model) if model else None), messages
+
+
+def _bedrock_offered(
+    _attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]
+) -> tuple[list[str] | None, str | None]:
+    config = _bedrock_call(args, kwargs)[1].get("toolConfig") or {}
+    return tool_names(config.get("tools")), tool_choice(config.get("toolChoice"))
 
 
 def _bedrock_is_stream(_attr: str, args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
@@ -520,25 +464,11 @@ def _bedrock_tokens(response: Any) -> int | None:
 # --- Google Gemini (google-genai) -------------------------------------------------
 
 
-def _gemini_part(part: Any) -> dict[str, Any]:
-    if isinstance(part, str):
-        return {"type": "text", "content": part}
-    if not isinstance(part, Mapping):
-        return {"type": "text", "content": str(part)}
-    if part.get("text") is not None:
-        return {"type": "text", "content": part["text"]}
-    call = part.get("function_call") or part.get("functionCall")
-    if call:
-        return {
-            "type": "tool_call",
-            "id": call.get("id"),
-            "name": call.get("name"),
-            "arguments": call.get("args"),
-        }
-    response = part.get("function_response") or part.get("functionResponse")
-    if response:
-        return {"type": "tool_call_response", "id": response.get("id"), "response": response.get("response")}
-    return {"type": next(iter(part), "unknown"), **part}
+def _field(obj: Any, name: str, camel: str) -> Any:
+    """A field of a google-genai config, given as its pydantic type or a dict."""
+    if isinstance(obj, Mapping):
+        return obj.get(name, obj.get(camel))
+    return getattr(obj, name, None)
 
 
 def _gemini_content(content: Any) -> dict[str, Any]:
@@ -546,36 +476,40 @@ def _gemini_content(content: Any) -> dict[str, Any]:
         role = str(content.get("role") or "user")
         return {
             "role": "assistant" if role == "model" else role,
-            "parts": [_gemini_part(p) for p in content.get("parts") or []],
+            "parts": [native_part(p) for p in content.get("parts") or []],
         }
-    return {"role": "user", "parts": [_gemini_part(content)]}
+    return {"role": "user", "parts": [native_part(content)]}
 
 
 def _gemini_request(
     _attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]
 ) -> tuple[str | None, list[dict[str, Any]]]:
     contents = key_data(kwargs.get("contents"))
-    config = key_data(kwargs.get("config")) or {}
     messages: list[dict[str, Any]] = []
-    system = (
-        (config.get("system_instruction") or config.get("systemInstruction"))
-        if isinstance(config, Mapping)
-        else None
-    )
+    # Read field by field: a config's tools may be Python functions, which a whole
+    # dump of the config cannot carry.
+    system = key_data(_field(kwargs.get("config"), "system_instruction", "systemInstruction"))
     if system:
         parts = (
-            [_gemini_part(p) for p in system]
-            if isinstance(system, list)
-            else _gemini_content(system)["parts"]
+            [native_part(p) for p in system] if isinstance(system, list) else _gemini_content(system)["parts"]
         )
         messages.append({"role": "system", "parts": parts})
     if isinstance(contents, list) and not any(isinstance(c, Mapping) and "parts" in c for c in contents):
         # A list of parts (or strings) is one user turn.
-        messages.append({"role": "user", "parts": [_gemini_part(p) for p in contents]})
+        messages.append({"role": "user", "parts": [native_part(p) for p in contents]})
     else:
         messages.extend(_gemini_content(c) for c in (contents if isinstance(contents, list) else [contents]))
     model = kwargs.get("model")
     return (str(model) if model else None), messages
+
+
+def _gemini_offered(
+    _attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]
+) -> tuple[list[str] | None, str | None]:
+    config = kwargs.get("config")
+    tools = _field(config, "tools", "tools")
+    offered = [t if callable(t) and not hasattr(t, "model_dump") else key_data(t) for t in tools or []]
+    return tool_names(offered), tool_choice(key_data(_field(config, "tool_config", "toolConfig")))
 
 
 def _gemini_is_stream(attr: str, _args: tuple[Any, ...], _kwargs: Mapping[str, Any]) -> bool:
@@ -626,14 +560,13 @@ def _gemini_tokens(response: Any) -> int | None:
 
 def _responses_text(content: Any) -> list[dict[str, Any]]:
     if isinstance(content, str):
-        return [{"type": "text", "content": content}] if content else []
-    parts: list[dict[str, Any]] = []
-    for block in content or []:
-        if isinstance(block, Mapping) and block.get("type") in ("input_text", "output_text", "text"):
-            parts.append({"type": "text", "content": block.get("text", "")})
-        elif isinstance(block, Mapping):
-            parts.append({k: v for k, v in block.items() if k != "annotations"})
-    return parts
+        return [native_part(content)] if content else []
+    return [
+        native_part(
+            {k: v for k, v in block.items() if k != "annotations"} if isinstance(block, Mapping) else block
+        )
+        for block in content or []
+    ]
 
 
 def _responses_request(kwargs: Mapping[str, Any]) -> tuple[str | None, list[dict[str, Any]]]:
@@ -852,6 +785,23 @@ def _kwargs_request(
     return lambda _attr, _args, kwargs: read(kwargs)
 
 
+def _kwargs_offered(kwargs: Mapping[str, Any]) -> tuple[list[str] | None, str | None]:
+    """Offered tools and tool choice as OpenAI, the Responses API and Anthropic pass them."""
+    return tool_names(key_data(kwargs.get("tools"))), tool_choice(key_data(kwargs.get("tool_choice")))
+
+
+def _key(
+    provider: _Provider,
+    attr: str,
+    args: tuple[Any, ...],
+    kwargs: Mapping[str, Any],
+    model: str | None,
+    messages: list[dict[str, Any]],
+) -> dict[str, Any]:
+    tools, choice = provider.offered(attr, args, kwargs)
+    return model_call_input(model, messages, tools=tools, choice=choice)
+
+
 def _stream_flag(_attr: str, _args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> bool:
     return bool(kwargs.get("stream"))
 
@@ -885,6 +835,10 @@ class _Provider:
     # (Bedrock returns {"stream": events}; the others return the stream itself).
     stream_items: Callable[[Any], Any] = lambda result: result
     stream_result: Callable[[Any], Any] = lambda stream: stream
+    # The tools the call offers the model and its tool choice, for the key.
+    offered: Callable[[str, tuple[Any, ...], Mapping[str, Any]], tuple[list[str] | None, str | None]] = (
+        lambda _attr, args, kwargs: _kwargs_offered(kwargs)
+    )
     # A last step on a whole (not streamed) result, given the call's arguments
     # (``parse`` turns the response into the requested structured output).
     finish: Callable[[Any, Mapping[str, Any]], Any] = lambda result, _kwargs: result
@@ -988,6 +942,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             _bedrock_tokens,
             stream_items=lambda result: result["stream"],
             stream_result=lambda stream: {"stream": stream},
+            offered=_bedrock_offered,
         ),
     ),
     "gemini": (
@@ -1009,6 +964,7 @@ PROVIDERS: dict[str, tuple[_Provider, ...]] = {
             _gemini_response,
             _gemini_chunks,
             _gemini_tokens,
+            offered=_gemini_offered,
         ),
     ),
 }
@@ -1048,7 +1004,7 @@ def _sync_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Calla
                 live,
                 kind=SpanKind.LLM,
                 name=model_call_name(model),
-                input=model_call_input(model, messages),
+                input=_key(provider, attr, args, kwargs, model, messages),
                 tokens=None if stream else provider.tokens,
             )
             return _serve(provider, served, model, stream, False, kwargs)
@@ -1075,7 +1031,7 @@ def _async_hook(provider: _Provider) -> Callable[[str, Callable[..., Any]], Call
                 live,
                 kind=SpanKind.LLM,
                 name=model_call_name(model),
-                input=model_call_input(model, messages),
+                input=_key(provider, attr, args, kwargs, model, messages),
                 tokens=None if stream else provider.tokens,
             )
             return _serve(provider, served, model, stream, True, kwargs)
@@ -1112,7 +1068,9 @@ def _stream_manager_hook(
             model, messages = found
             pending = getattr(manager, slot)
             options = dict(
-                kind=SpanKind.LLM, name=model_call_name(model), input=model_call_input(model, messages)
+                kind=SpanKind.LLM,
+                name=model_call_name(model),
+                input=_key(provider, attr, args, kwargs, model, messages),
             )
             if is_async:
                 # The async manager holds the request as a coroutine, already made.

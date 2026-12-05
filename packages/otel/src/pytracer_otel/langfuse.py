@@ -20,7 +20,7 @@ from typing import Any
 from pytracer_sdk import SpanKind
 
 from .conventions import Interpretation
-from .messages import model_call_input, model_call_name, normalize_messages, parse_json
+from .messages import model_call_input, model_call_name, normalize_messages, parse_json, tool_names
 from .otlp import RawSpan, hex_id
 
 _KINDS = {"GENERATION": SpanKind.LLM, "TOOL": SpanKind.TOOL, "AGENT": SpanKind.AGENT}
@@ -85,13 +85,18 @@ def _interpret(obs: Mapping[str, Any], kind: SpanKind, name: str) -> Interpretat
         model = obs.get("model")
         out.name = model_call_name(str(model) if model else None)
         raw_input = parse_json(obs.get("input"))
+        offered = None
+        out.tools_unknown = True
         if isinstance(raw_input, Mapping) and "messages" in raw_input:
+            # Langfuse's OpenAI integration logs the request's tools beside its messages.
+            out.tools_unknown = "tools" not in raw_input
+            offered = tool_names(raw_input.get("tools"))
             raw_input = raw_input["messages"]
         messages = normalize_messages(raw_input)
         if messages is None:
             out.missing.append(f"model input not captured ({_HINT})")
         else:
-            out.input = model_call_input(str(model) if model else None, messages)
+            out.input = model_call_input(str(model) if model else None, messages, tools=offered)
         raw_output = parse_json(obs.get("output"))
         if isinstance(raw_output, Mapping) and isinstance(raw_output.get("choices"), list):
             raw_output = [c.get("message") for c in raw_output["choices"] if isinstance(c, Mapping)]

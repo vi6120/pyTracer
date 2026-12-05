@@ -94,3 +94,35 @@ def test_a_tool_the_framework_runs_itself_makes_the_verdict_abstain(tmp_path: Pa
     assert reason.startswith("The baseline never ran tool 'get_weather' through pyTracer")
     assert "decorate it with @pytracer.op" in reason
     assert "--env-file" not in reason
+
+
+def test_a_tool_the_run_no_longer_calls_is_not_flagged() -> None:
+    """A fix that drops a tool call is judged, not abstained on: only a call one of
+    the run's own model answers asked for must go through pyTracer."""
+    from pytracer_cli.runner import _tools_outside_pytracer
+    from pytracer_replay import ReplayMode, ReplayResult
+    from pytracer_sdk import Span, SpanKind, SpanStatus
+
+    def span(span_id: str, kind: SpanKind, output: Any = None) -> Span:
+        return Span(trace_id=TRACE, span_id=span_id, name="get_weather" if kind is SpanKind.TOOL else "chat m1",
+                    kind=kind, tool_name="get_weather" if kind is SpanKind.TOOL else None, output=output,
+                    start_time_ns=1)
+
+    recording = [span("a000000000000002", SpanKind.LLM, {"messages": [CALL]}), span("a000000000000003", SpanKind.TOOL)]
+    answered = {"messages": [ANSWER]}
+    result = ReplayResult(return_value=None, status=SpanStatus.OK, mode=ReplayMode.FULL,
+                          spans=[span("b000000000000001", SpanKind.LLM, answered)])
+    _tools_outside_pytracer(recording, result)
+    assert result.unrecorded_calls == [] and result.divergences == []
+
+    asked = ReplayResult(return_value=None, status=SpanStatus.OK, mode=ReplayMode.FULL,
+                         spans=[span("b000000000000001", SpanKind.LLM, {"messages": [CALL]})])
+    _tools_outside_pytracer(recording, asked)
+    assert asked.unrecorded_calls == ["tool 'get_weather'"]
+
+
+def test_import_says_when_it_replaces_a_recording(tmp_path: Path) -> None:
+    (tmp_path / "trace.json").write_text(json.dumps(_trace()))
+    first = runner.invoke(app, ["import", str(tmp_path / "trace.json")])
+    second = runner.invoke(app, ["import", str(tmp_path / "trace.json")])
+    assert "Wrote " in first.output and "Replaced " in second.output

@@ -229,3 +229,18 @@ def test_a_write_made_with_other_arguments_reads_differently_from_none() -> None
     assert not none.passed and not wrong.passed
     assert none.detail != wrong.detail
     assert wrong.detail.endswith("was called 0 times, expected 1 (1 with other arguments: new_item_ids=['b', 'a'])")
+
+
+def test_write_failures_carry_a_signature_without_the_arguments() -> None:
+    def calls(*items: list[str]) -> ReplayResult:
+        return _result([_tool("refund", {"arguments": {"item_ids": list(i)}}) for i in items])
+
+    want = Writes([WriteCall("refund", args={"item_ids": ["a", "b", "c"]}, times=1)])
+    # Made with other arguments: the signature says so, without the arguments.
+    two, one = want.check(calls(["a", "b"])), want.check(calls(["a"]))
+    assert two.signature == one.signature == "refund called 0 of 1 with other arguments"
+    assert two.detail != one.detail
+    assert want.check(calls()).signature == "refund called 0 of 1"
+    assert want.check(calls(["a", "b", "c"])).signature is None  # passed
+    twice = NoDuplicateWrites(["refund"]).check(calls(["a"], ["a"]))
+    assert twice.signature == "refund repeated 2 times"

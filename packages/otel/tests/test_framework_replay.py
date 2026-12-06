@@ -64,7 +64,8 @@ def test_pydantic_ai() -> None:
     _check("pydantic_ai.json", build)
 
 
-def test_strands() -> None:
+@pytest.mark.parametrize("fixture", ["strands.json", "strands_events.json"])
+def test_strands(fixture: str) -> None:
     pytest.importorskip("strands")
     from strands import Agent, tool
     from strands.models.openai import OpenAIModel
@@ -86,7 +87,7 @@ def test_strands() -> None:
         )
         return lambda: str(agent("Weather in Paris?")).strip()
 
-    _check("strands.json", build)
+    _check(fixture, build)
 
 
 def test_adk(monkeypatch: pytest.MonkeyPatch) -> None:

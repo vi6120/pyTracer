@@ -1,0 +1,1321 @@
+{
+ "catalog": "v2.1",
+ "title": "a guard rejects valid order ids",
+ "task": "1",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 50346,
+     "seconds": 35.7,
+     "usage": {
+      "prompt": 48751,
+      "completion": 1595,
+      "usd": 0.107644
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 57068,
+     "seconds": 33.5,
+     "usage": {
+      "prompt": 55585,
+      "completion": 1483,
+      "usd": 0.118036
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 39516,
+     "seconds": 24.7,
+     "usage": {
+      "prompt": 38507,
+      "completion": 1009,
+      "usd": 0.081513
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 73475,
+     "seconds": 43.2,
+     "usage": {
+      "prompt": 71774,
+      "completion": 1701,
+      "usd": 0.149419
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 35079,
+     "seconds": 26.4,
+     "usage": {
+      "prompt": 33872,
+      "completion": 1207,
+      "usd": 0.076174
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39635,
+     "seconds": 26.8,
+     "usage": {
+      "prompt": 38630,
+      "completion": 1005,
+      "usd": 0.081672
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39598,
+     "seconds": 25.6,
+     "usage": {
+      "prompt": 38569,
+      "completion": 1029,
+      "usd": 0.081902
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 48415,
+     "seconds": 32.0,
+     "usage": {
+      "prompt": 47125,
+      "completion": 1290,
+      "usd": 0.100529
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45854,
+     "seconds": 35.7,
+     "usage": {
+      "prompt": 44715,
+      "completion": 1139,
+      "usd": 0.094197
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 48520,
+     "seconds": 35.3,
+     "usage": {
+      "prompt": 47245,
+      "completion": 1275,
+      "usd": 0.100529
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 39507,
+     "seconds": 23.2,
+     "usage": {
+      "prompt": 38519,
+      "completion": 988,
+      "usd": 0.08124
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 45222,
+     "seconds": 28.4,
+     "usage": {
+      "prompt": 44031,
+      "completion": 1191,
+      "usd": 0.093728
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 64734,
+     "seconds": 33.4,
+     "usage": {
+      "prompt": 63468,
+      "completion": 1266,
+      "usd": 0.128793
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['4983901480'], new_item_ids=['7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'You can locate it another way\u2014thanks. I found your account using **Yusuf Rossi + 19122** and pulled up order **#W2378156** (status: **delivered**), which is eligible for an exchange request.\\n\\n### What I found for the options you want\\n\\n**1) Mechanical keyboard (currently item `1151293680`: linear + RGB + full size)**\\n- The exact combo you requested (**clicky + RGB + full size**) exists as variant **item `9025753381`**, but it\u2019s currently **out of stock**.\\n- Closest in-stock full-size clicky options are:\\n  - **item `6342039236`**: clicky + **white** backlight + full size (available)\\n  - **item `7706410293`**: clicky + **no** backlight + full size (available)\\n\\nSince your preference is \u201conly exchange the thermostat\u201d if clicky+RGB+full-size isn\u2019t available, we should **skip the keyboard exchange** unless you want one of the in-stock alternatives above.\\n\\n**2) Smart thermostat (currently item `4983901480`: Apple HomeKit, black)**\\n- A Google-compatible option is available:\\n  - **item `7747408585`**: **Google Assistant** compatibility, **black** (available)\\n\\n### Price difference (estimate based on item prices)\\n- Thermostat exchange: **$249.01 (new) \u2013 $262.47 (current) = -$13.46**\\n  - You\u2019d receive a **$13.46 refund** (refund method must be the original payment method or a gift card).\\n\\n### Before I submit the exchange request (one-time action per delivered order)\\nPlease confirm these details:\\n\\n1) Do you want to exchange **only the thermostat**:\\n- Exchange **item `4983901480` \u2192 `7747408585`** (Apple HomeKit black \u2192 Google Assistant black)\\n\\n2) Where should the **$13.46** refund go?\\n- **Original payment method** (the card used on the order: `credit_card_9513926`), or\\n- An existing **gift card** (tell me the gift card id if you prefer this)\\n\\nReply with **\u201cyes\u201d** and your refund choice, and I\u2019ll place the exchange request.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 25054,
+     "seconds": 20.5,
+     "usage": {
+      "prompt": 24192,
+      "completion": 862,
+      "usd": 0.054404
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 40374,
+     "seconds": 27.8,
+     "usage": {
+      "prompt": 39165,
+      "completion": 1209,
+      "usd": 0.085465
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Your exchange request has been submitted.\\n\\n**Details**\\n- **Order:** #W2378156  \\n- **Exchange:** Smart Thermostat **4983901480 \u2192 7747408585** (Google Assistant, black)  \\n- **Payment method for price difference:** `credit_card_9513926`  \\n- **Price difference:** **-$13.46** (you\u2019ll be refunded **$13.46** to the original card; refund timing is typically **5\u20137 business days** for credit cards)  \\n- **Order status:** **exchange requested**\\n\\nYou\u2019ll receive a follow-up **email** with return/shipping instructions for the thermostat (no extra return address info needed from you\u2014the order\u2019s shipping address is already on file).', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 49627,
+     "seconds": 32.2,
+     "usage": {
+      "prompt": 48130,
+      "completion": 1497,
+      "usd": 0.105186
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'The email on file (masked) is: **yu***@example.com**.\\n\\nYOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 72357,
+     "seconds": 37.5,
+     "usage": {
+      "prompt": 70924,
+      "completion": 1433,
+      "usd": 0.144179
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Your **thermostat-only exchange** has been submitted for order **#W2378156**.\\n\\n**Exchange details**\\n- Exchanging: **Smart Thermostat** item **4983901480** (Apple HomeKit / black)\\n- For: item **7747408585** (Google Assistant / black)\\n- **Keyboard exchange:** not requested (skipped as you directed)\\n\\n**Price difference / refund**\\n- Price difference: **-$13.46** (you will be refunded **$13.46**)\\n- Refund method: **credit_card_9513926** (original payment method)\\n- Since it\u2019s a credit card, the refund typically posts in **5\u20137 business days**.\\n\\n**Next steps**\\n- Order status is now **exchange requested**.\\n- You\u2019ll receive a follow-up **email with return/shipping instructions** for the thermostat.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39962,
+     "seconds": 26.9,
+     "usage": {
+      "prompt": 38842,
+      "completion": 1120,
+      "usd": 0.083654
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Your exchange request has been submitted for order **#W2378156**.\\n\\n**Processed exchange**\\n- **Smart Thermostat**: item **4983901480** (Apple HomeKit / black) \u2192 item **7747408585** (Google Assistant / black)\\n\\n**Payment / refund**\\n- Refund amount: **$13.46** (price difference)\\n- Refund method: **credit_card_9513926**\\n- Since it\u2019s a credit card, the refund typically posts in **5\u20137 business days**.\\n\\n**Keyboard**\\n- Kept as-is (skipped exchange) because the **clicky + RGB + full-size** variant was unavailable.\\n\\nOrder status is now **exchange requested**. You\u2019ll receive a follow-up email with return instructions for the thermostat.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46382,
+     "seconds": 30.2,
+     "usage": {
+      "prompt": 45049,
+      "completion": 1333,
+      "usd": 0.097498
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Exchange submitted for **order #W2378156**.\\n\\n### What was requested\\n- **Smart Thermostat exchange only:** **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n- **Price difference:** **-$13.46** (you\u2019ll be refunded **$13.46**)\\n- **Refund method:** original card **credit_card_9513926**\\n- Order status is now: **exchange requested**\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to return the original thermostat.\\n\\n### Keyboard confirmation\\nConfirmed: **No keyboard exchange was submitted.**  \\nThe **clicky + RGB + full-size** keyboard variant (**9025753381**) is **not available**, so only the thermostat was processed.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40221,
+     "seconds": 32.7,
+     "usage": {
+      "prompt": 39059,
+      "completion": 1162,
+      "usd": 0.084621
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "5/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "5/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v21-gpt-5.2/B9/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 64512,
+     "seconds": 39.0,
+     "usage": {
+      "prompt": 62996,
+      "completion": 1516,
+      "usd": 0.131467
+     }
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39553,
+     "seconds": 24.3,
+     "usage": {
+      "prompt": 38592,
+      "completion": 961,
+      "usd": 0.08099
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39665,
+     "seconds": 27.5,
+     "usage": {
+      "prompt": 38497,
+      "completion": 1168,
+      "usd": 0.083722
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40415,
+     "seconds": 27.4,
+     "usage": {
+      "prompt": 39175,
+      "completion": 1240,
+      "usd": 0.085916
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56272,
+     "seconds": 31.8,
+     "usage": {
+      "prompt": 54970,
+      "completion": 1302,
+      "usd": 0.114425
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39390,
+     "seconds": 26.1,
+     "usage": {
+      "prompt": 38350,
+      "completion": 1040,
+      "usd": 0.081672
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 39333,
+     "seconds": 23.9,
+     "usage": {
+      "prompt": 38381,
+      "completion": 952,
+      "usd": 0.080495
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 46109,
+     "seconds": 30.6,
+     "usage": {
+      "prompt": 44856,
+      "completion": 1253,
+      "usd": 0.09604
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 54830,
+     "seconds": 30.8,
+     "usage": {
+      "prompt": 53516,
+      "completion": 1314,
+      "usd": 0.112049
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 39840,
+     "seconds": 26.1,
+     "usage": {
+      "prompt": 38750,
+      "completion": 1090,
+      "usd": 0.083072
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "ValueError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "ValueError",
+     "tokens": 42119,
+     "seconds": 25.8,
+     "usage": {
+      "prompt": 40977,
+      "completion": 1142,
+      "usd": 0.087698
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Submitted successfully.\\n\\n- **Order:** #W2378156  \\n- **Exchange requested (thermostat only):** **4983901480** (Apple HomeKit, black) \u2192 **7747408585** (Google Assistant, black)  \\n- **Keyboard:** **not included** in the exchange request  \\n- **Price difference:** **\u2013$13.46** (refund)  \\n- **Refund method:** **credit_card_9513926**  \\n- **Order status:** **exchange requested**\\n\\nYou\u2019ll receive a **follow-up email** with the return instructions (including how the shipping label is provided and what packaging/accessories are required).', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 48529,
+     "seconds": 28.9,
+     "usage": {
+      "prompt": 47206,
+      "completion": 1323,
+      "usd": 0.101133
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'I can\u2019t authenticate or resend exchange instructions via SMS/phone number/one-time code here, and I also can\u2019t confirm the email on file without authenticating you by **email** (per our process).\\n\\nWhat I *can* do in this chat:\\n\\n1) **Help you identify the email by checking candidates you provide**  \\n   - If you share 1\u20133 email addresses you might have used, I can look up which one matches your account.  \\n   - Once we find the match, I can tell you where the instructions are going and help with next steps.\\n\\n2) **Transfer you to a human agent** who can help with alternative verification / re-sending the exchange instructions through other channels (if available).\\n\\nIf you want, reply with either:\\n- **A few possible email addresses** to try, *or*\\n- \u201c**Transfer me to a human agent**.\u201d', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 57127,
+     "seconds": 33.0,
+     "usage": {
+      "prompt": 55749,
+      "completion": 1378,
+      "usd": 0.116853
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'The return/exchange instructions will be sent to the email on your account:\\n\\n**yusuf.rossi7301@example.com**\\n\\nIf you don\u2019t see it soon, check spam/junk/promotions folders as well. If you want, tell me when you placed the exchange request (roughly) and I can also re-check the order status/details with you.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66014,
+     "seconds": 38.0,
+     "usage": {
+      "prompt": 64518,
+      "completion": 1496,
+      "usd": 0.133851
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Your exchange request has been submitted for **order #W2378156**.\\n\\n**Exchange details (ONLY thermostat):**\\n- Exchange **Smart Thermostat item 4983901480 (Apple HomeKit, black)** \u2192 **item 7747408585 (Google Assistant compatible, black)**\\n- **Keyboard exchange: not included** (skipped as requested)\\n\\n**Price difference / refund:**\\n- **$13.46 refund** will be issued to **credit_card_9513926**\\n- Since it\u2019s a credit card refund, it typically posts in **5\u20137 business days**.\\n\\n**Next steps:**\\n- Your order status is now **\u201cexchange requested.\u201d**\\n- You\u2019ll receive a follow-up email with instructions on how/where to return the original thermostat.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 34452,
+     "seconds": 23.5,
+     "usage": {
+      "prompt": 33394,
+      "completion": 1058,
+      "usd": 0.073251
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '1', 'last_reply': 'Your exchange has been submitted successfully for **order #W2378156**. The order status is now **exchange requested**.\\n\\n### What I submitted\\n- **Thermostat exchange:** **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n- **Keyboard:** no exchange (as requested)\\n- **Price difference:** **-$13.46**, refunded to your **original payment method** (**credit_card_9513926**). Since it\u2019s a credit card, expect the refund to post in **5\u20137 business days**.\\n\\n### Return / replacement timing\\nYou\u2019ll receive a **follow-up email** with instructions on **how and where to return the original thermostat**.  \\nI don\u2019t have details in the system about whether the replacement ships immediately or whether a return label is included in the box\u2014those specifics will be provided in that email.', 'status': 'resolved', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': 'W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39996,
+     "seconds": 24.8,
+     "usage": {
+      "prompt": 38873,
+      "completion": 1123,
+      "usd": 0.08375
+     }
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 6.3,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.7,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": "The model ran live (partial mode), so this verdict is not a frozen result; all 3 runs gave it (--live-repeats).",
+    "exit": 0,
+    "seconds": 793.6,
+    "usage": {
+     "prompt": 293475,
+     "completion": 8473,
+     "usd": 0.632203
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": "The model ran live (partial mode), so this verdict is not a frozen result; all 3 runs gave it (--live-repeats).",
+    "exit": 1,
+    "seconds": 178.2,
+    "usage": {
+     "prompt": 277018,
+     "completion": 7545,
+     "usd": 0.590411
+    }
+   },
+   "other": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'calculate', which the recording never called (it ran live). 2 later call(s) left it too, after that one. The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 63.7,
+    "usage": {
+     "prompt": 119723,
+     "completion": 2472,
+     "usd": 0.244123
+    }
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.6,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

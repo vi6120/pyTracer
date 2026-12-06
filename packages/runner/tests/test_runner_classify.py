@@ -415,6 +415,23 @@ def test_the_reason_says_what_the_recording_shows_instead() -> None:
     assert "Re-record a run that shows the bug" in reason
 
 
+def test_the_reason_says_how_a_pinned_check_failed_instead() -> None:
+    from pytracer_runner import explain_reproduction
+
+    never_made = {
+        "name": "s", "passed": False, "fingerprint": None, "unrecorded_calls": [],
+        "reproduces": {"fails": ["writes"], "passes": [], "how": {"writes": "return called 0 of 1 with other arguments"}},
+        "shows_failure": False,
+        "assertions": [{"name": "writes", "passed": False, "detail": "...", "signature": "return called 0 of 1"}],
+    }
+    base, cand = _run([never_made]), _run([dict(never_made, shows_failure=None)])
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.CANNOT_REPRODUCE}
+    reason = explain_reproduction(base, cand, verdicts)["s"]
+    assert "should fail writes (return called 0 of 1 with other arguments)" in reason
+    assert "but writes failed as return called 0 of 1." in reason
+
+
 def test_an_agreed_live_verdict_says_its_runs_agreed() -> None:
     from pytracer_runner import explain_reproduction
 

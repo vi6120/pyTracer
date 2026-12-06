@@ -402,12 +402,22 @@ def _not_the_pinned_failure(scenario: Mapping[str, Any]) -> str:
     """Why a baseline that does not show the scenario's declared failure has no verdict."""
     pinned = scenario.get("reproduces") or {}
     passed = {a.get("name"): a.get("passed") for a in scenario.get("assertions", [])}
-    wanted = [f"fail {', '.join(pinned.get('fails', []))}"]
+    signature = {a.get("name"): a.get("signature") for a in scenario.get("assertions", [])}
+    how = pinned.get("how") or {}
+    wanted = [
+        f"fail {', '.join(f'{n} ({how[n]})' if n in how else n for n in pinned.get('fails', []))}"
+    ]
     if pinned.get("passes"):
         wanted.append(f"pass {', '.join(pinned['passes'])}")
     off = [n for n in pinned.get("fails", []) if passed.get(n) is not False]
     off_text = [f"{n} passed" for n in off]
     off_text += [f"{n} failed" for n in pinned.get("passes", []) if passed.get(n) is not True]
+    # A pinned check that failed, but not the way the bug makes it fail.
+    off_text += [
+        f"{n} failed as {signature.get(n) or 'something without a signature'}"
+        for n, way in how.items()
+        if n not in off and signature.get(n) != way
+    ]
     return (
         f"The recording does not show the failure this scenario captures: the baseline "
         f"should {' and '.join(wanted)}, but {', '.join(off_text)}. It recorded a different "

@@ -70,6 +70,7 @@ def test_reproduces_names_the_captured_failure(tmp_path: Path) -> None:
         ({"fails": ["writes"]}, "does not have: ['writes']"),
         ({"fails": []}, "needs at least one assertion"),
         ({"fails": ["record"], "passes": ["record"]}, "cannot both fail and pass"),
+        ({"fails": ["record"], "how": {"no_errors": "x"}}, "'reproduces.how' pins ['no_errors']"),
     ],
 )
 def test_reproduces_is_checked_against_the_scenarios_assertions(

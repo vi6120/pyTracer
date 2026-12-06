@@ -321,7 +321,8 @@ scenarios:
       - { type: step_count, expected: 3, kind: tool }    # count spans of one kind
     reproduces:                # the failure this scenario captures, by assertion name
       fails: [contains]        # must fail on the baseline
-      passes: [no_errors]      # must still pass there</code></pre>
+      passes: [no_errors]      # must still pass there
+      # how: { writes: "refund called 0 of 1 with other arguments" }   # and how it fails</code></pre>
     <p><code>live</code> and <code>freeze</code> are the <strong>selective, per-step
     freeze</strong>: freeze a whole recorded run except the one step under test, or vice
     versa. <code>freeze_time</code> / <code>seed</code> pin the clock, timestamps, UUIDs
@@ -341,6 +342,14 @@ scenarios:
     branch as still failing whatever the fix. The names are the assertions' own (their
     <code>name</code>, else their type), and a name the scenario does not have is an
     error when the collection loads.</p>
+    <p>A check can fail in more than one way, and only one of them may be the bug. A
+    write the bug sends with the wrong arguments fails <code>writes</code>, and so does a
+    run where the model never made that write at all, which never reaches the bug.
+    <code>how</code> pins the failing check to the way the bug makes it fail, by its
+    signature: <code>pytracer run --json</code> lists each failed check's
+    <code>signature</code> (for example <code>refund called 0 of 1 with other
+    arguments</code>, against <code>refund called 0 of 1</code> for a write never made).
+    Copy it from a run that shows the bug.</p>
     <p><strong>Positional matching</strong> (<code>partial</code> mode) tolerates a model
     that re-words a tool's input each run: when an input does not match a recording
     exactly, the Nth call is served the Nth recording for that op, by call order. It

@@ -133,10 +133,14 @@ def _with_fields(value: Any, fields: dict[str, Any]) -> Any:
 
 
 def shows_failure(spec: ReproducesSpec, results: list[AssertionResult]) -> bool:
-    """Whether a run's assertion results show the failure ``spec`` describes."""
+    """Whether a run's assertion results show the failure ``spec`` describes: the
+    assertions it names fail and pass, and each one ``how`` pins fails that way."""
     passed = {r.name: r.passed for r in results}
-    return all(passed.get(name) is False for name in spec.fails) and all(
-        passed.get(name) is True for name in spec.passes
+    signature = {r.name: r.signature for r in results}
+    return (
+        all(passed.get(name) is False for name in spec.fails)
+        and all(passed.get(name) is True for name in spec.passes)
+        and all(signature.get(name) == how for name, how in spec.how.items())
     )
 
 
@@ -386,7 +390,7 @@ def run_scenario(
         assertions=assertion_results,
         fingerprint=fingerprint(result),
         recording=spans,
-        reproduces=pinned.model_dump() if pinned else None,
+        reproduces=pinned.model_dump(exclude=set() if pinned.how else {"how"}) if pinned else None,
         shows_failure=shows_failure(pinned, assertion_results) if pinned else None,
         counterfactual=(
             scenario.counterfactual.model_dump(include={"call", "occurrence", "reason"})

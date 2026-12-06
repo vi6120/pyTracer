@@ -61,12 +61,20 @@ class AssertionSpec(BaseModel):
 
 class ReproducesSpec(BaseModel):
     """The failure a scenario captures: the assertions it fails, and those it must still
-    pass. ``reproduce`` judges a branch only when the baseline shows exactly this."""
+    pass. ``reproduce`` judges a branch only when the baseline shows exactly this.
+
+    ``how`` pins how a failing assertion fails, by its signature as ``pytracer run``
+    reports it (``refund called 0 of 1 with other arguments``, not ``refund called 0
+    of 1``): a check can fail for the bug or for another reason, such as a run where
+    the model never reached the step the bug is in, and only its signature tells them
+    apart.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     fails: list[str]
     passes: list[str] = Field(default_factory=list)
+    how: dict[str, str] = Field(default_factory=dict)
 
 
 class CounterfactualSpec(BaseModel):
@@ -169,6 +177,12 @@ class ScenarioSpec(BaseModel):
         both = sorted(set(self.reproduces.fails) & set(self.reproduces.passes))
         if both:
             raise ValueError(f"scenario {self.name!r}: {both} cannot both fail and pass in 'reproduces'")
+        loose = sorted(set(self.reproduces.how) - set(self.reproduces.fails))
+        if loose:
+            raise ValueError(
+                f"scenario {self.name!r}: 'reproduces.how' pins {loose}, which 'reproduces.fails' "
+                "does not list (only a failing assertion has a way to fail)"
+            )
         return self
 
 

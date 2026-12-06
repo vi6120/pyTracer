@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pytracer_sdk import Resource, Span, SpanStatus
+from pytracer_sdk import Resource, Span, SpanKind, SpanStatus
 
 from . import langfuse, otlp
 from .conventions import Interpretation, interpret
@@ -102,6 +102,19 @@ def _build(
             span_id = parents.get(span_id)
         return span_id if span_id in kept else None
 
+    meanings = {raw.span_id: meaning for raw, meaning, _ in pairs if meaning is not None}
+
+    def agent_tools(span_id: str | None) -> list[str] | None:
+        """The tools the nearest agent span above lists (gen_ai.agent.tools)."""
+        seen: set[str] = set()
+        while span_id is not None and span_id not in seen:
+            seen.add(span_id)
+            found = meanings.get(span_id)
+            if found is not None and found.kind is SpanKind.AGENT and found.agent_tools:
+                return found.agent_tools
+            span_id = parents.get(span_id)
+        return None
+
     spans: list[Span] = []
     gaps: list[Gap] = []
     sources: list[str] = []
@@ -110,6 +123,13 @@ def _build(
             continue
         if source not in sources:
             sources.append(source)
+        if meaning.kind is SpanKind.LLM and "tools" in meaning.unrecorded and isinstance(meaning.input, dict):
+            # A model call whose span does not list its tools (Strands) was offered
+            # the tools of the agent that made it.
+            inherited = agent_tools(raw.parent_span_id)
+            if inherited:
+                meaning.input["tools"] = sorted(inherited)
+                meaning.unrecorded.remove("tools")
         attributes: dict[str, Any] = {DRAFT: True, DRAFT_SOURCE: source}
         if meaning.unrecorded:
             attributes[DRAFT_UNRECORDED] = list(meaning.unrecorded)

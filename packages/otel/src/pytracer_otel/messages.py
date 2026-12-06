@@ -68,7 +68,10 @@ def native_part(block: Any) -> dict[str, Any]:
     if kind == "tool_call":
         return {**block, "arguments": parse_json(block.get("arguments"))}
     if kind == "tool_call_response":
-        return {**block, "response": parse_json(block.get("response"))}
+        # The conventions name the value "response"; Pydantic AI writes "result".
+        response = block["response"] if "response" in block else block.get("result")
+        # A result given as content blocks (Strands: [{"text": ...}]) is read as its text.
+        return {**{k: v for k, v in block.items() if k != "result"}, "response": _result_text(response)}
     if kind == "tool_use":
         return {
             "type": "tool_call",

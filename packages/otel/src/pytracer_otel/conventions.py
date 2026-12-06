@@ -20,7 +20,7 @@ call are not interpreted (``None``).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from pytracer_sdk import SpanKind
@@ -64,6 +64,9 @@ class Interpretation:
     missing: list[str] = field(default_factory=list)
     # The settings of a model call (messages.SETTINGS) its trace does not record.
     unrecorded: list[str] = field(default_factory=list)
+    # An agent span's tools (gen_ai.agent.tools), which its model calls were offered
+    # when their own spans do not list them.
+    agent_tools: list[str] | None = None
 
 
 def unflatten(attrs: Mapping[str, Any], prefix: str) -> Any:
@@ -227,7 +230,12 @@ def _genai(raw: RawSpan) -> Interpretation | None:
         return out
     if operation in _AGENT_OPS:
         agent = attrs.get("gen_ai.agent.name")
-        return Interpretation(SpanKind.AGENT, raw.name, agent_name=str(agent) if agent else None)
+        return Interpretation(
+            SpanKind.AGENT,
+            raw.name,
+            agent_name=str(agent) if agent else None,
+            agent_tools=tool_names(attrs.get("gen_ai.agent.tools")),
+        )
     if operation in _MODEL_OPS or (
         operation is None and (attrs.get("gen_ai.request.model") or attrs.get("gen_ai.response.model"))
     ):
@@ -316,8 +324,30 @@ def _openinference(raw: RawSpan) -> Interpretation | None:
     return out
 
 
+# Content the v0.1.0 conventions also allow on a span's events (Strands puts it on
+# gen_ai.client.inference.operation.details events rather than the span).
+_EVENT_CONTENT = (
+    "gen_ai.input.messages",
+    "gen_ai.output.messages",
+    "gen_ai.system_instructions",
+    "gen_ai.tool.definitions",
+)
+
+
+def _with_event_content(raw: RawSpan) -> RawSpan:
+    """The span with any content its events carry lifted onto it, where it has none."""
+    lifted = {
+        key: value
+        for _name, attrs in raw.events
+        for key, value in attrs.items()
+        if key in _EVENT_CONTENT and key not in raw.attributes
+    }
+    return replace(raw, attributes={**lifted, **raw.attributes}) if lifted else raw
+
+
 def interpret(raw: RawSpan) -> tuple[Interpretation, str] | None:
     """The span's meaning and the convention it was read with, or ``None``."""
+    raw = _with_event_content(raw)
     for convention, reader in ((f"otel-genai/{SEMCONV_VERSION}", _genai), ("openinference", _openinference)):
         found = reader(raw)
         if found is not None:

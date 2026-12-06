@@ -65,6 +65,25 @@ jobs:
               opentelemetry-sdk==1.46.1 opentelemetry-exporter-otlp-proto-http==1.46.1
               httpx==0.28.1 zstandard==0.26.0
             store_tests: ""
+            # The framework replays run in their own groups below.
+            pytest_args: "--ignore=tests/test_framework_replay.py"
+          # Each framework replayed from its own real trace (packages/otel/tests/fixtures)
+          # through the model hooks, at the versions the fixtures were made with.
+          - group: otel-pydantic-ai
+            adapters: "packages/otel"
+            frameworks: "pydantic-ai-slim[openai]==2.79.0 openai==3.65.0 httpx==0.29.0"
+            store_tests: ""
+            pytest_args: "tests/test_framework_replay.py -k test_pydantic_ai"
+          - group: otel-strands
+            adapters: "packages/otel"
+            frameworks: "strands-agents[openai]==1.69.0 openai==3.65.0 httpx==0.29.0"
+            store_tests: ""
+            pytest_args: "tests/test_framework_replay.py -k test_strands"
+          - group: otel-adk
+            adapters: "packages/otel"
+            frameworks: "google-adk==2.16.0 google-genai==3.7.0 httpx==0.29.0"
+            store_tests: ""
+            pytest_args: "tests/test_framework_replay.py -k test_adk"
           - group: all-frameworks
             adapters: "packages/langgraph packages/autogen packages/crewai packages/openai-agents"
             frameworks: >-

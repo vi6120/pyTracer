@@ -27,6 +27,7 @@ from .importer import (
     import_trace,
 )
 from .hooks import ModelHooks, instrument_model_clients
+from .tools import ToolHooks, instrument_framework_tools
 from .messages import model_call_input, model_call_name, normalize_messages
 
 __all__ = [
@@ -39,9 +40,11 @@ __all__ = [
     "DraftRecording",
     "Gap",
     "ModelHooks",
+    "ToolHooks",
     "draft_gaps",
     "import_file",
     "import_trace",
+    "instrument_framework_tools",
     "instrument_model_clients",
     "model_call_input",
     "model_call_name",

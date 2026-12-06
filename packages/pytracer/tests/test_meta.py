@@ -30,5 +30,6 @@ def test_all_components_are_installed() -> None:
         "pytracer_runner",
         "pytracer_registry",
         "pytracer_cli",
+        "pytracer_otel",
     ):
         assert importlib.import_module(module) is not None

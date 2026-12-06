@@ -49,6 +49,21 @@ def test_strands() -> None:
     assert first.attributes["pytracer.draft.unrecorded"] == NOT_RECORDED
 
 
+def test_strands_default_telemetry_imports_the_same() -> None:
+    """Without the latest-conventions opt-in, Strands puts content on older-style
+    events (gen_ai.user.message, gen_ai.tool.message, gen_ai.choice); it imports to
+    exactly the same keys and tool results."""
+
+    def keyed(name: str) -> list:
+        return [
+            (s.kind.value, s.input, s.output if s.kind.value == "tool" else None)
+            for s in import_file(FIXTURES / name).spans
+        ]
+
+    assert keyed("strands_events.json") == keyed("strands.json")
+    assert [g for g in import_file(FIXTURES / "strands_events.json").gaps if g.span_id] == []
+
+
 def test_one_conversation_keys_alike_from_both_openai_frameworks() -> None:
     assert _calls("pydantic_ai.json")[0][0].input == _calls("strands.json")[0][0].input
 

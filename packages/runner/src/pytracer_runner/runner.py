@@ -664,14 +664,32 @@ def _same_failure(candidate: Mapping[str, Any], baseline: Mapping[str, Any]) -> 
         return fingerprint == baseline.get("fingerprint")
     # Nothing raised (a fingerprint identifies an error), so the failure is the
     # assertions: the same ones failing with the same detail is the same failure.
-    # With the recordings frozen, the same bug produces the same detail.
-    failed = _failed_assertions(candidate)
-    return bool(failed) and failed == _failed_assertions(baseline)
+    # With the recordings frozen, the same bug produces the same detail. When either
+    # run's model ran live, a detail holds values and text the live model chose,
+    # which differ from run to run, so each failed assertion is compared by its
+    # signature (how it failed, without those values: a write not made, made twice,
+    # made with other arguments), or by its name when it has none.
+    live = _model_ran_live(candidate) or _model_ran_live(baseline)
+    failed = _failed_assertions(candidate, live=live)
+    return bool(failed) and failed == _failed_assertions(baseline, live=live)
 
 
-def _failed_assertions(scenario: Mapping[str, Any]) -> list[tuple[Any, Any]]:
+def _model_ran_live(scenario: Mapping[str, Any]) -> bool:
+    """Whether the run's model answered live for at least part of it: partial or live
+    mode, cut-point replay past its cut, or a what-if after its edited answer."""
+    return (
+        scenario.get("mode") in _LIVE_MODEL_MODES
+        or bool(scenario.get("cut_at"))
+        or bool(scenario.get("counterfactual"))
+    )
+
+
+def _failed_assertions(scenario: Mapping[str, Any], *, live: bool = False) -> list[tuple[Any, Any]]:
+    """Each failed assertion's name and how it failed: its detail, or, for a run whose
+    model ran live, its signature (none for an assertion without one). A report from
+    before signatures has no such field, and keeps being compared by detail."""
     return sorted(
-        (str(a.get("name")), str(a.get("detail")))
+        (str(a.get("name")), str(a.get("signature") or "") if live and "signature" in a else str(a.get("detail")))
         for a in scenario.get("assertions", [])
         if not a.get("passed")
     )

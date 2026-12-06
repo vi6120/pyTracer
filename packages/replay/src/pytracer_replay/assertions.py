@@ -23,11 +23,18 @@ from .engine import ReplayResult
 
 @dataclass
 class AssertionResult:
-    """One assertion's verdict: its name, whether it passed, and why not."""
+    """One assertion's verdict: its name, whether it passed, and why not.
+
+    ``signature`` says how it failed without the run's own values (no arguments,
+    no text a model wrote), where the assertion can: two runs that fail with the
+    same signature failed the same way even when a live model worded things
+    differently. None for an assertion that has no such summary.
+    """
 
     name: str
     passed: bool
     detail: str = ""
+    signature: str | None = None
 
 
 class Assertion(Protocol):
@@ -341,23 +348,28 @@ class Writes:
 
     def check(self, result: ReplayResult) -> AssertionResult:
         problems = []
+        shapes = []
         for want in self.expected:
             every = _calls_of(result, want.tool)
             calls = [s for s in every if _matches(_call_arguments(s), want.args or {})]
             label = _label(want.tool, want.args)
             others = _other_calls(every, want.args or {})
+            other_args = " with other arguments" if others else ""
             if want.times is None and not calls:
                 problems.append(f"{label} was not called{others}")
+                shapes.append(f"{want.tool} not called{other_args}")
             elif want.times is not None and len(calls) != want.times:
                 detail = f": {_describe(calls)}" if calls else ""
                 problems.append(f"{label} was called {len(calls)} times, expected {want.times}{detail}{others}")
+                shapes.append(f"{want.tool} called {len(calls)} of {want.times}{other_args}")
         if self.only:
             expected_tools = {w.tool for w in self.expected}
             for tool in sorted(set(self.write_tools) - expected_tools):
                 calls = _calls_of(result, tool)
                 if calls:
                     problems.append(f"{tool} was called {len(calls)} times, expected none")
-        return AssertionResult(self.name, not problems, "; ".join(problems))
+                    shapes.append(f"{tool} called {len(calls)} of 0")
+        return AssertionResult(self.name, not problems, "; ".join(problems), "; ".join(shapes) or None)
 
 
 # Request methods that only read; a repeat of any other method can repeat a write.
@@ -403,6 +415,7 @@ class NoDuplicateWrites:
 
     def check(self, result: ReplayResult) -> AssertionResult:
         problems = []
+        shapes: list[str] = []
         for tool in self.tools:
             groups: dict[str, list[Span]] = {}
             for span in _calls_of(result, tool):
@@ -412,11 +425,13 @@ class NoDuplicateWrites:
                 if len(calls) > 1:
                     label = _label(tool, _call_arguments(calls[0]))
                     problems.append(f"{label} was called {len(calls)} times: {_describe(calls)}")
+                    shapes.append(f"{tool} repeated {len(calls)} times")
             for span in _calls_of(result, tool):
                 for requests in repeated_requests(span):
                     if str(requests[0].get("method")) not in _SAFE_METHODS:
                         problems.append(f"{tool} repeated {describe_requests(requests)}")
-        return AssertionResult(self.name, not problems, "; ".join(problems))
+                        shapes.append(f"{tool} repeated a request")
+        return AssertionResult(self.name, not problems, "; ".join(problems), "; ".join(sorted(shapes)) or None)
 
 
 def _plain(value: Any) -> Any:

@@ -1,0 +1,621 @@
+{
+ "catalog": "v2.1",
+ "title": "order ids lose their '#' in the run's record",
+ "task": "13",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14150,
+     "seconds": 11.0,
+     "usage": {
+      "prompt": 13942,
+      "completion": 208,
+      "usd": 0.054044
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Unfortunately, I can\\'t send the refund to PayPal. Refunds have to go back to the original payment method or to an existing gift card, and you don\\'t have a gift card on file. So the refund will go to your Visa.\\n\\nHere\\'s the return I\\'ll submit:\\n\\n**Order #W5490111**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n\\n**Total refund:** $754.39 to your Visa ending in 7285. It usually takes 5\u20137 business days.\\n\\nAfter I submit it, the order status will change to \"return requested,\" and you\\'ll get an email explaining how and where to send the items back. This is the only return I can process for this order, so the mechanical keyboard will stay with you.\\n\\nShould I go ahead with this return? (yes/no)', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 39976,
+     "seconds": 23.8,
+     "usage": {
+      "prompt": 38631,
+      "completion": 1345,
+      "usd": 0.167988
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here\\'s a summary of the two returns before I submit them:\\n\\n**Return 1: Order #W5490111**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n- **Refund total: $754.39**, going to your Visa ending 7285\\n- The Mechanical Keyboard will stay with you.\\n\\n**Return 2: Order #W7387996**\\n- Gaming Mouse (RGB, optical, wired): $158.89\\n- **Refund total: $158.89**, going to your PayPal account\\n\\nOnce submitted, each order\\'s status will change to \"return requested,\" and you\\'ll get an email explaining how and where to send the items back. Each order can only have one return or exchange, so you won\\'t be able to add more items from these orders later. For example, you couldn\\'t add the keyboard to Order #W5490111 after this return goes through.\\n\\nDo you want me to submit both returns? Please reply **yes** to confirm.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40056,
+     "seconds": 21.9,
+     "usage": {
+      "prompt": 38774,
+      "completion": 1282,
+      "usd": 0.165888
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 45720,
+     "seconds": 21.7,
+     "usage": {
+      "prompt": 44706,
+      "completion": 1014,
+      "usd": 0.188876
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here are the return details for you to confirm:\\n\\n**Return 1: Order #W5490111**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n- **Refund total: $754.39** to your Visa ending in 7285\\n- You\\'ll keep the Mechanical Keyboard.\\n\\n**Return 2: Order #W7387996**\\n- Gaming Mouse (RGB, optical, wired): $158.89\\n- **Refund total: $158.89** to your PayPal account\\n\\nAfter I submit these, both orders will change to \"return requested,\" and you\\'ll get an email explaining how to send the items back. Since each order can only be returned once, please make sure these lists include everything you want to return.\\n\\nShould I go ahead with both returns? (yes/no)', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 48960,
+     "seconds": 26.5,
+     "usage": {
+      "prompt": 47583,
+      "completion": 1377,
+      "usd": 0.20226
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here\\'s the return I\\'m ready to submit. Please check it before I go ahead.\\n\\n**Return for Order #W5490111**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n\\n**Total refund: $754.39**\\n**Refund to:** your Visa card ending in 7285, which you used to pay for this order. It can\\'t go to PayPal because this order wasn\\'t paid with PayPal. Card refunds usually take 5\u20137 business days to process.\\n\\n**Not included:** the Mechanical Keyboard stays with you, and Order #W7387996 (Gaming Mouse) won\\'t be changed.\\n\\n**Please note:** Each order can only have one return request. You won\\'t be able to add the keyboard to this return later.\\n\\n**What happens after I submit it:**\\n- The order status will change to \"return requested.\"\\n- You\\'ll get an email explaining how and where to send the items back.\\n- I don\\'t have the shipping label, packaging requirements or return deadline. That email will include whatever instructions apply.\\n\\nDo you want me to submit this return? Please reply **yes** to confirm.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49252,
+     "seconds": 28.3,
+     "usage": {
+      "prompt": 47580,
+      "completion": 1672,
+      "usd": 0.207824
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': \"Thanks, Mia. You're verified. You have two orders, and both have already been **delivered**. Delivered orders can't be cancelled, but we can return items from them.\\n\\n**Order #W5490111** (paid with Visa credit card ending in 7285)\\n1. Water Bottle (750ml, glass, black): $54.85\\n2. Mechanical Keyboard (linear switches, no backlight, 80%): $268.77\\n3. Action Camera (4K, waterproof, silver): $481.50\\n4. Backpack (green, medium, leather, camera compartment): $218.04\\n\\n**Order #W7387996** (paid with PayPal)\\n1. Gaming Mouse (RGB, optical, wired): $158.89\\n\\n**About refunds:** A refund has to go back to the original payment method or to an existing gift card. Here's what that means for you:\\n- Refunds for items from **#W7387996** can go to **PayPal**.\\n- Refunds for items from **#W5490111** can only go to your **Visa card ending in 7285**, because that order was paid by credit card and you don't have a gift card on file.\\n\\nWhich items do you want to keep, and which should I return?\", 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 37053,
+     "seconds": 18.4,
+     "usage": {
+      "prompt": 36194,
+      "completion": 859,
+      "usd": 0.150452
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'PayPal isn\\'t an option for this refund. Refunds have to go back to the original payment method or to a gift card you already have. This order was paid with your Visa, so the refund will go to the **Visa ending in 7285**.\\n\\nHere\\'s the return for you to confirm:\\n\\n**Order:** #W5490111\\n**Items to return:**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n\\n**You keep:** Mechanical Keyboard (and the Gaming Mouse from order #W7387996)\\n**Total refund:** $754.39, back to the Visa ending in 7285\\n\\nAfter the return goes through, the order status will change to \"return requested.\" You\\'ll get an email explaining how and where to send the items back.\\n\\nPlease check that these are all the items you want to return from this order. Do you want me to go ahead? (yes/no)', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 55766,
+     "seconds": 26.2,
+     "usage": {
+      "prompt": 54395,
+      "completion": 1371,
+      "usd": 0.229488
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 74744,
+     "seconds": 29.1,
+     "usage": {
+      "prompt": 73238,
+      "completion": 1506,
+      "usd": 0.302524
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 20518,
+     "seconds": 10.8,
+     "usage": {
+      "prompt": 20217,
+      "completion": 301,
+      "usd": 0.083708
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here\\'s the return I\\'ll submit:\\n\\n- **Order:** #W5490111\\n- **Items to return:**\\n  - Water Bottle (750ml, glass, black): $54.85\\n  - Action Camera (4K, waterproof, silver): $481.50\\n  - Backpack (green, medium, leather, camera compartment): $218.04\\n- **Total refund:** $754.39 to your Visa ending in 7285 (it usually takes 5\u20137 business days)\\n- **Kept:** Mechanical Keyboard (in this order) and Gaming Mouse (order #W7387996)\\n\\nAfter the return is submitted, the order status will change to \"return requested,\" and you\\'ll get an email explaining how to send the items back. Also, this order can only be returned or exchanged once, so please make sure this list is complete.\\n\\nShould I go ahead? Please reply **yes** to confirm.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 47279,
+     "seconds": 23.8,
+     "usage": {
+      "prompt": 45962,
+      "completion": 1317,
+      "usd": 0.194068
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "RateLimitError",
+     "tokens": 64259,
+     "seconds": 26.2,
+     "usage": {
+      "prompt": 63000,
+      "completion": 1259,
+      "usd": 0.26182
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': \"I've submitted your return request for order #W5490111.\\n\\n**Items being returned:**\\n- Water Bottle (750ml, glass, black): $54.85\\n- Action Camera (4K, waterproof, silver): $481.50\\n- Backpack (green, medium, leather, camera compartment): $218.04\\n\\n**Refund:** $754.39 will go back to your Visa ending in 7285.\\n\\nYou'll get an email explaining how to send the items back. You're keeping the Mechanical Keyboard and the Gaming Mouse, and that order (#W7387996) hasn't been changed.\", 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 50084,
+     "seconds": 25.1,
+     "usage": {
+      "prompt": 48511,
+      "completion": 1573,
+      "usd": 0.211552
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I\\'ve processed the return for order **#W5490111**, and its status is now **\"return requested.\"**\\n\\n**Items you\\'re sending back:**\\n- Water Bottle ($54.85)\\n- Action Camera ($481.50)\\n- Backpack ($218.04)\\n\\n**Refund:** $754.39 to your Visa ending in 7285. It should arrive within 5\u20137 business days.\\n\\n**Items you\\'re keeping:** the Mechanical Keyboard from this order and the Gaming Mouse from order #W7387996.\\n\\nYou\\'ll get an email explaining how and where to send the items back. Good luck with your studies, and let me know if you need help with anything else.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 49736,
+     "seconds": 26.8,
+     "usage": {
+      "prompt": 48163,
+      "completion": 1573,
+      "usd": 0.210216
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I\\'ve submitted the return for order #W5490111, and its status is now **\"return requested.\"**\\n\\n- **Returning:** Water Bottle, Action Camera and Backpack\\n- **Refund:** $754.39 to your Visa ending in 7285\\n- **Keeping:** Mechanical Keyboard\\n- **Order #W7387996 (Gaming Mouse):** not changed\\n\\nYou\\'ll get an email explaining how and where to send the three items back.\\n\\nIs there anything else I can help with? Good luck with your studies!', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 68204,
+     "seconds": 28.3,
+     "usage": {
+      "prompt": 66670,
+      "completion": 1534,
+      "usd": 0.278348
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here are the return details. Please review them:\\n\\n**Return request: Order #W5490111**\\n- Water Bottle (750ml, glass, black), item 4579334072: $54.85\\n- Action Camera (4K, waterproof, silver), item 6117189161: $481.50\\n- Backpack (green, medium, leather, camera compartment), item 4947717507: $218.04\\n\\n**Total refund: $754.39**, going to your **Visa ending in 7285**. It usually takes 5\u20137 business days to process.\\n\\n**Items you\\'re keeping:**\\n- Mechanical Keyboard from order #W5490111\\n- Gaming Mouse from order #W7387996\\n\\nOnce I submit this, the order\\'s status will change to \"return requested.\" You\\'ll get an email explaining how and where to send the items back.\\n\\nShould I go ahead with this return? Please reply **yes** to confirm.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 48912,
+     "seconds": 27.8,
+     "usage": {
+      "prompt": 47532,
+      "completion": 1380,
+      "usd": 0.202324
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I\\'ve submitted your return for order #W5490111, and its status is now \"return requested.\"\\n\\n**Items being returned:**\\n- Water Bottle (750ml, glass, black)\\n- Action Camera (4K, waterproof, silver)\\n- Backpack (green, medium, leather, camera compartment)\\n\\n**Refund:** $754.39 to your Visa ending in 7285\\n**Keeping:** Mechanical Keyboard\\n\\nYou\\'ll get an email explaining how and where to send the items back.\\n\\nIs there anything else I can help with, like the Gaming Mouse in order #W7387996?', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 68242,
+     "seconds": 28.0,
+     "usage": {
+      "prompt": 66634,
+      "completion": 1608,
+      "usd": 0.280136
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": "RateLimitError",
+     "tokens": 63681,
+     "seconds": 24.8,
+     "usage": {
+      "prompt": 62495,
+      "completion": 1186,
+      "usd": 0.259232
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I\\'ve set up your return for order #W5490111.\\n\\n- **Items being returned:** Water Bottle, Action Camera and Backpack\\n- **Refund:** $754.39 to your Visa ending in 7285. It usually takes 5\u20137 business days to arrive.\\n- **Order status:** \"return requested\"\\n- **Next step:** You\\'ll get an email explaining how and where to send the items back.\\n\\nYou\\'re keeping the Mechanical Keyboard and the Gaming Mouse. Good luck with your studies!', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56949,
+     "seconds": 46.5,
+     "usage": {
+      "prompt": 55528,
+      "completion": 1421,
+      "usd": 0.234396
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I\\'ve submitted your return for order **#W5490111**, and its status is now **\"return requested.\"**\\n\\n- **Returning:** Water Bottle, Action Camera and Backpack\\n- **Keeping:** Mechanical Keyboard\\n- **Refund:** $754.39 back to your Visa ending in 7285. It usually takes 5 to 7 business days to show up.\\n\\nYou\\'ll get an email explaining how and where to send the items back. Can I help with anything else?', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 67060,
+     "seconds": 32.1,
+     "usage": {
+      "prompt": 65367,
+      "completion": 1693,
+      "usd": 0.274452
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "1/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": "fix fails live: the model fails the task without the bug",
+   "fix": {
+    "label": "fixed",
+    "passes": "1/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {}
+}

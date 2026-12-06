@@ -13,3 +13,7 @@ bffafd13f1fab327224862e84fd7d54d85808f7a:benchmarks/verdicts/results/v2-gpt-5.2/
 4acda6513f8c1082ba68b18c82417554483aaaed:benchmarks/verdicts/results/v21-gpt-5.2/B15/trace.jsonl:generic-api-key:10
 fddf96ea3e98d50d653e20eba54ab681a390a588:benchmarks/verdicts/results/v21-gpt-5.2/B10/trace.jsonl:generic-api-key:12
 fddf96ea3e98d50d653e20eba54ab681a390a588:benchmarks/verdicts/results/v21-gpt-5.2/B10/trace.jsonl:generic-api-key:14
+# The v2.1 Opus 5.5 run B recordings: the same pytracer.http request digests.
+dcfb0ed0e900321ad825bd0a401a18bc9aa7cd10:benchmarks/verdicts/results/v21-opus-5.5/B8/trace.jsonl:generic-api-key:22
+83d2d75de2f99e3828b89dd6df2b4a49561506bd:benchmarks/verdicts/results/v21-opus-5.5/B9/trace.jsonl:generic-api-key:4
+36d089903738e6d5136a6a1b20bceabdb2e64cb6:benchmarks/verdicts/results/v21-opus-5.5/B13/trace.jsonl:generic-api-key:6

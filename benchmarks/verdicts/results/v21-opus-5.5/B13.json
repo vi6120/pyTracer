@@ -1,0 +1,1177 @@
+{
+ "catalog": "v2.1",
+ "title": "the model gets an empty string instead of any structured tool result",
+ "task": "88",
+ "shape": "changes the model's input",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 20665,
+     "seconds": 11.1,
+     "usage": {
+      "prompt": 20424,
+      "completion": 241,
+      "usd": 0.081108
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 41671,
+     "seconds": 19.7,
+     "usage": {
+      "prompt": 41176,
+      "completion": 495,
+      "usd": 0.16616
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 499,
+     "seconds": 6.3,
+     "usage": {
+      "prompt": 438,
+      "completion": 61,
+      "usd": 0.0
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14082,
+     "seconds": 9.9,
+     "usage": {
+      "prompt": 13894,
+      "completion": 188,
+      "usd": 0.053784
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 65565,
+     "seconds": 24.9,
+     "usage": {
+      "prompt": 64418,
+      "completion": 1147,
+      "usd": 0.264456
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66037,
+     "seconds": 21.7,
+     "usage": {
+      "prompt": 64931,
+      "completion": 1106,
+      "usd": 0.26866
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65792,
+     "seconds": 22.2,
+     "usage": {
+      "prompt": 64752,
+      "completion": 1040,
+      "usd": 0.267256
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66098,
+     "seconds": 23.3,
+     "usage": {
+      "prompt": 64964,
+      "completion": 1134,
+      "usd": 0.269228
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14062,
+     "seconds": 9.4,
+     "usage": {
+      "prompt": 13881,
+      "completion": 181,
+      "usd": 0.053664
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65755,
+     "seconds": 22.0,
+     "usage": {
+      "prompt": 64745,
+      "completion": 1010,
+      "usd": 0.266324
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49835,
+     "seconds": 34.3,
+     "usage": {
+      "prompt": 49058,
+      "completion": 777,
+      "usd": 0.199456
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14106,
+     "seconds": 9.9,
+     "usage": {
+      "prompt": 13910,
+      "completion": 196,
+      "usd": 0.053952
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 34724,
+     "seconds": 17.3,
+     "usage": {
+      "prompt": 34330,
+      "completion": 394,
+      "usd": 0.136816
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49726,
+     "seconds": 21.0,
+     "usage": {
+      "prompt": 48927,
+      "completion": 799,
+      "usd": 0.19912
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 41663,
+     "seconds": 17.6,
+     "usage": {
+      "prompt": 41201,
+      "completion": 462,
+      "usd": 0.16568
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66289,
+     "seconds": 24.4,
+     "usage": {
+      "prompt": 65001,
+      "completion": 1288,
+      "usd": 0.271104
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66017,
+     "seconds": 24.4,
+     "usage": {
+      "prompt": 64836,
+      "completion": 1181,
+      "usd": 0.269768
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 55111,
+     "seconds": 21.9,
+     "usage": {
+      "prompt": 54124,
+      "completion": 987,
+      "usd": 0.226936
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 75455,
+     "seconds": 25.6,
+     "usage": {
+      "prompt": 74211,
+      "completion": 1244,
+      "usd": 0.307952
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66247,
+     "seconds": 24.2,
+     "usage": {
+      "prompt": 65088,
+      "completion": 1159,
+      "usd": 0.269284
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "4/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "4/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v21-opus-5.5/B13/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 58654,
+     "seconds": 27.0,
+     "usage": {
+      "prompt": 57333,
+      "completion": 1321,
+      "usd": 0.23624
+     }
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66417,
+     "seconds": 25.7,
+     "usage": {
+      "prompt": 65157,
+      "completion": 1260,
+      "usd": 0.272032
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 27579,
+     "seconds": 12.0,
+     "usage": {
+      "prompt": 27233,
+      "completion": 346,
+      "usd": 0.110492
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65868,
+     "seconds": 21.9,
+     "usage": {
+      "prompt": 64853,
+      "completion": 1015,
+      "usd": 0.266552
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66173,
+     "seconds": 23.2,
+     "usage": {
+      "prompt": 65044,
+      "completion": 1129,
+      "usd": 0.269372
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66428,
+     "seconds": 25.2,
+     "usage": {
+      "prompt": 65216,
+      "completion": 1212,
+      "usd": 0.270416
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 7534,
+     "seconds": 8.9,
+     "usage": {
+      "prompt": 7403,
+      "completion": 131,
+      "usd": 0.026528
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49726,
+     "seconds": 19.9,
+     "usage": {
+      "prompt": 48908,
+      "completion": 818,
+      "usd": 0.199436
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 58331,
+     "seconds": 27.0,
+     "usage": {
+      "prompt": 57276,
+      "completion": 1055,
+      "usd": 0.23242
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 58463,
+     "seconds": 29.1,
+     "usage": {
+      "prompt": 57172,
+      "completion": 1291,
+      "usd": 0.234692
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 75135,
+     "seconds": 37.8,
+     "usage": {
+      "prompt": 73666,
+      "completion": 1469,
+      "usd": 0.300068
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 65987,
+     "seconds": 26.9,
+     "usage": {
+      "prompt": 64807,
+      "completion": 1180,
+      "usd": 0.269208
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66124,
+     "seconds": 26.6,
+     "usage": {
+      "prompt": 64935,
+      "completion": 1189,
+      "usd": 0.269804
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 7503,
+     "seconds": 8.4,
+     "usage": {
+      "prompt": 7380,
+      "completion": 123,
+      "usd": 0.026484
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66044,
+     "seconds": 24.0,
+     "usage": {
+      "prompt": 64869,
+      "completion": 1175,
+      "usd": 0.26984
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1 (1 with other arguments: reason='no longer needed')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 66059,
+     "seconds": 26.0,
+     "usage": {
+      "prompt": 64907,
+      "completion": 1152,
+      "usd": 0.269312
+     }
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch sends model 'support-agent' an input the recording does not have. If the branch edits that prompt, re-run with --evaluate-changed-prompts to judge it live, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). Its input holds a redacted value, which may be why: the recording stores a placeholder ([redacted:...]) in place of the original, and code that slices or parses that value reads something different on replay. If so, leave the matching rule out of the Redactor for this scenario and re-record.",
+    "exit": 2,
+    "seconds": 6.1,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch sends model 'support-agent' an input the recording does not have. If the branch edits that prompt, re-run with --evaluate-changed-prompts to judge it live, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). Its input holds a redacted value, which may be why: the recording stores a placeholder ([redacted:...]) in place of the original, and code that slices or parses that value reads something different on replay. If so, leave the matching rule out of the Redactor for this scenario and re-record.",
+    "exit": 2,
+    "seconds": 5.7,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch sends model 'support-agent' an input the recording does not have (it ran live). 9 later call(s) left it too, after that one. If the branch edits that prompt, re-run with --evaluate-changed-prompts to judge it live, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). Its input holds a redacted value, which may be why: the recording stores a placeholder ([redacted:...]) in place of the original, and code that slices or parses that value reads something different on replay. If so, leave the matching rule out of the Redactor for this scenario and re-record.",
+    "exit": 2,
+    "seconds": 17.0,
+    "usage": {
+     "prompt": 33647,
+     "completion": 665,
+     "usd": 0.144116
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch sends model 'support-agent' an input the recording does not have (it ran live). 10 later call(s) left it too, after that one. If the branch edits that prompt, re-run with --evaluate-changed-prompts to judge it live, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). Its input holds a redacted value, which may be why: the recording stores a placeholder ([redacted:...]) in place of the original, and code that slices or parses that value reads something different on replay. If so, leave the matching rule out of the Redactor for this scenario and re-record.",
+    "exit": 2,
+    "seconds": 19.5,
+    "usage": {
+     "prompt": 44338,
+     "completion": 884,
+     "usd": 0.18714
+    }
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details', which the recording never called (it ran live). 3 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). In partial mode the model runs live, so the branch may have left its recording because the model answered differently, not because of the change; full mode tells the two apart.",
+    "exit": 2,
+    "seconds": 56.9,
+    "usage": {
+     "prompt": 115590,
+     "completion": 2367,
+     "usd": 0.475592
+    }
+   },
+   "nofix": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'transfer_to_human_agents', which the recording never called (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 48.4,
+    "usage": {
+     "prompt": 99368,
+     "completion": 1700,
+     "usd": 0.404484
+    }
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "The branch calls tool 'get_order_details', which the recording never called (it ran live). 3 later call(s) left it too, after that one. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it, or re-run with --cut-point to judge it from a live run (from that call on, the model and the tools run live, so only where the tools are safe to run). In partial mode the model runs live, so the branch may have left its recording because the model answered differently, not because of the change; full mode tells the two apart.",
+    "exit": 2,
+    "seconds": 34.4,
+    "usage": {
+     "prompt": 79004,
+     "completion": 1326,
+     "usd": 0.323288
+    }
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": "Cut-point replay: the branch left its recording at llm 'support-agent' and ran live from there, tools included, so this verdict comes from a live run; all 3 runs gave it (--live-repeats).",
+    "exit": 0,
+    "seconds": 50.7,
+    "usage": {
+     "prompt": 133419,
+     "completion": 2468,
+     "usd": 0.559172
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": "Cut-point replay: the branch left its recording at llm 'support-agent' and ran live from there, tools included, so this verdict comes from a live run; all 3 runs gave it (--live-repeats).",
+    "exit": 1,
+    "seconds": 51.2,
+    "usage": {
+     "prompt": 113268,
+     "completion": 2324,
+     "usd": 0.479956
+    }
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

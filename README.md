@@ -338,6 +338,13 @@ deprecated: it keeps working until it is removed, not before 0.3.0. For agents
 moving to Microsoft Agent Framework, see the
 [AutoGen to Agent Framework recipe](examples/autogen-to-maf/README.md).
 
+Frameworks without an adapter (Strands, Pydantic AI, Google ADK and others) are
+covered from 0.1.5 by `pytracer-otel`: `pytracer import` turns the OpenTelemetry
+trace you already capture into a recording, and the run replays through hooks on
+the model clients and the frameworks' tool calls; verdicts can go back to your
+observability tool as spans. See [Import traces from other
+tools](https://pytracer.com/docs#otel).
+
 These are standard PyPI wheels, so [uv](https://docs.astral.sh/uv/) works too
 (`uv add pytracer-sdk`, or `uv pip install pytracer-all`). pyTracer is a Python
 library; there is no npm package (a TypeScript SDK is on the roadmap, not yet
@@ -433,8 +440,8 @@ overhead. Run the load tests yourself with [benchmarks/](benchmarks/).
 
 Near-term: published benchmarks, side-effect assertions and return values in
 `run --json`, replay controls (choose the redactor, reproduce a collaborator's remote
-branch), reusing existing OpenTelemetry or Langfuse spans, and full retry-chain
-capture. Later: a TypeScript SDK, side-effect governance on the hosted service, and
+branch), and full retry-chain capture. Reusing existing OpenTelemetry or Langfuse
+spans is built and ships in 0.1.5 (see the changelog). Later: a TypeScript SDK, side-effect governance on the hosted service, and
 cross-run failure intelligence. The [roadmap](https://pytracer.com/#roadmap) is kept
 current on the website.
 

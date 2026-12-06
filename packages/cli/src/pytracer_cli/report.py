@@ -272,7 +272,8 @@ def to_json(result: CollectionResult) -> dict[str, Any]:
                 "frozen_writes_before_cut": s.replay.frozen_writes_before_cut,
                 "concurrency_ambiguities": s.replay.concurrency_ambiguities,
                 "assertions": [
-                    {"name": a.name, "passed": a.passed, "detail": a.detail} for a in s.assertions
+                    {"name": a.name, "passed": a.passed, "detail": a.detail, "signature": a.signature}
+                    for a in s.assertions
                 ],
                 # The failure the scenario captures, and whether this run shows it;
                 # `reproduce` judges a branch only against a baseline that does.

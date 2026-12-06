@@ -17,6 +17,21 @@
 
 ### Added
 
+- **Import traces from other tools** (`pytracer import`, new package
+  `pytracer-otel`). OpenTelemetry GenAI traces (conventions v0.1.0), OpenInference
+  traces and Langfuse exports become recordings `pytracer run` and `reproduce`
+  replay. Model calls replay in any framework through hooks on the OpenAI,
+  Anthropic, AWS Bedrock and Google Gemini clients, and tool calls through seams in
+  Strands, Pydantic AI and Google ADK; tested on real traces from all three. A
+  trace is a draft: every call it has no data for, and every model-call setting it
+  does not record, is listed, and a verdict that would rest on one abstains with
+  the reason.
+
+- **Send verdicts to your observability tool** (`pytracer reproduce --otlp-out` /
+  `--otlp-export`). Each verdict becomes an OpenTelemetry span with the GenAI
+  evaluation attributes, placed in the imported trace it judges; the backend is set
+  with the standard `OTEL_EXPORTER_OTLP_*` variables, and nothing is sent without one.
+
 - **Counterfactual replay (experimental).** A scenario's `counterfactual` edits one
   recorded answer (`set` changes fields and keeps the type; `output` replaces a plain
   answer; `reason` is required) and runs every call after it live, so code the model

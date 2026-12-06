@@ -134,9 +134,23 @@ def _content_parts(content: Any) -> list[dict[str, Any]]:
 _ROLES = {"developer": "system", "model": "assistant", "function": "tool"}
 
 
+def _is_result_block(block: Any) -> bool:
+    return isinstance(block, Mapping) and (
+        "toolResult" in block
+        or block.get("type") == "tool_result"
+        or "function_response" in block
+        or "functionResponse" in block
+    )
+
+
 def from_openai_message(message: Mapping[str, Any]) -> dict[str, Any]:
     """One OpenAI chat message (``{"role", "content", "tool_calls"}``) as a GenAI message."""
     role = _ROLES.get(str(message.get("role") or "user"), str(message.get("role") or "user"))
+    content = message.get("content")
+    if role == "tool" and isinstance(content, list) and any(_is_result_block(b) for b in content):
+        # A tool message holding a provider's result blocks (Bedrock toolResult,
+        # Anthropic tool_result, Gemini function_response): one part per block.
+        return {"role": "tool", "parts": [native_part(b) for b in content]}
     if role == "tool":
         return {
             "role": "tool",

@@ -19,6 +19,7 @@ dependencies = [
     "pytracer-runner==0.1.4",
     "pytracer-registry==0.1.4",
     "pytracer-cli==0.1.4",
+    "pytracer-otel==0.1.4",
 ]
 
 [project.urls]

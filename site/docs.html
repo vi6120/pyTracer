@@ -59,6 +59,7 @@
         <li><a href="#pytest">Run collections in pytest</a></li>
         <li><a href="#reproduce">6. Reproduce on any branch</a></li>
         <li><a href="#frameworks">Framework adapters</a></li>
+        <li><a href="#otel">Import traces from other tools</a></li>
         <li><a href="#selfhost">Self-hosting the gateway</a></li>
         <li><a href="#usecases">Use cases</a></li>
       </ul>
@@ -116,6 +117,7 @@ uv pip install pytracer-all        # or into the active environment</code></pre>
         <tr><td><a href="https://pypi.org/project/pytracer-openai-agents/"><code>pytracer-openai-agents</code></a></td><td>Adapter - OpenAI Agents SDK</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-crewai/"><code>pytracer-crewai</code></a></td><td>Adapter - CrewAI</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-autogen/"><code>pytracer-autogen</code></a></td><td>Adapter - AutoGen (deprecated: AutoGen is archived; use the Agent Framework adapter)</td><td>Apache-2.0</td></tr>
+        <tr><td><code>pytracer-otel</code> (from 0.1.5)</td><td>Bridge to OpenTelemetry: import traces from other tools, replay any framework's model calls, export verdicts (<a href="#otel">below</a>)</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-gateway/"><code>pytracer-gateway</code></a></td><td>Ingestion server (self-host or hosted)</td><td>AGPL-3.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-registry/"><code>pytracer-registry</code></a></td><td>Collaboration registry engine</td><td>AGPL-3.0</td></tr>
       </tbody>
@@ -602,6 +604,108 @@ app.invoke(inputs, config={"callbacks": [PyTracerCallbackHandler()]})</code></pr
     <p>When a combination cannot share an environment, run each framework in its own
     environment (or service), each with its adapter pointed at the same gateway and
     project. Each service records its own traces under that project.</p>
+
+    <h2 id="otel">Import traces from other tools</h2>
+    <p>A run you already trace with OpenTelemetry can become a pyTracer recording without
+    instrumenting anything: <code>pytracer import</code> reads the trace your
+    observability tool holds, and <code>pytracer run</code> and <code>reproduce</code>
+    replay it. This is how Strands, Pydantic AI, Google ADK and other frameworks without
+    a pyTracer adapter get verdicts. It needs <code>pytracer-otel</code>, from 0.1.5:</p>
+    <pre><code>pip install "pytracer-cli[otel]"
+pytracer import trace.json              # writes trace.recording.jsonl, lists what it lacks</code></pre>
+    <p><code>pytracer import</code> reads OpenTelemetry traces that follow the GenAI
+    semantic conventions (pinned to <code>semantic-conventions-genai</code> v0.1.0;
+    older spellings are read too) as OTLP/JSON or JSON lines, OpenInference traces
+    (Arize Phoenix) and Langfuse exports (the public API's trace or observations JSON).
+    Keep only agent, model and tool spans; anything else is left out.</p>
+
+    <h3 id="otel-capture">Capture the content replay needs</h3>
+    <p>Observability tools record message content only when asked to. A trace without it
+    imports, but every call it lacks is listed and never served, so its verdicts
+    abstain. Tested settings, with the framework versions they were tested on:</p>
+    <table>
+      <thead><tr><th>Framework</th><th>What to set where the trace is captured</th></tr></thead>
+      <tbody>
+        <tr><td>Pydantic AI 2.79</td><td><code>Agent.instrument_all(InstrumentationSettings(...))</code>; content is included by default</td></tr>
+        <tr><td>Strands Agents 1.69</td><td>Nothing: its default telemetry and the
+          <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> form both carry
+          the content, and import alike</td></tr>
+        <tr><td>Google ADK 2.16</td><td><code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> and
+          <code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY</code>. Without them
+          ADK puts no content on its spans at all (it sends prompts and answers as log records,
+          which are not imported)</td></tr>
+        <tr><td>Other GenAI instrumentations</td><td><code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=SPAN_ONLY</code>
+          (or their own content switch); content stored outside the trace
+          (<code>*_ref</code> attributes) is not fetched</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="otel-replay">What replays</h3>
+    <p><code>pytracer run</code> replays an imported recording through two kinds of hook,
+    installed for that run only:</p>
+    <ul>
+      <li><strong>Model calls, in any framework</strong>: the OpenAI client (chat completions
+      and the Responses API, with <code>parse</code> and the <code>stream</code> helpers),
+      Anthropic messages (with <code>messages.stream</code>), AWS Bedrock Converse and
+      ConverseStream, and Google Gemini <code>generate_content</code>, sync and async,
+      streamed or not. The trace's answer comes back in the client's own types.</li>
+      <li><strong>Tool calls, in Strands, Pydantic AI and ADK</strong>, where the framework
+      runs a tool. In another framework without a pyTracer adapter, decorate a tool with
+      <code>@pytracer.op</code>: a call that passes the same arguments by name, or its only
+      argument by position, is served the trace's result.</li>
+    </ul>
+    <p>A model call is matched on its messages and on the tools offered, the tool choice,
+    the stop sequences and the output format, as the adapters match theirs.</p>
+
+    <h3 id="otel-abstain">When a verdict abstains on an imported trace</h3>
+    <ul>
+      <li>The run reaches a call the trace has no data for (content not captured, a tool
+      result left out). The reason names the gap.</li>
+      <li>A tool a served answer asked for runs outside pyTracer (a framework without a
+      tool seam, and no <code>@op</code>).</li>
+      <li>The branch changes a model-call setting the trace did not record: traces never
+      record the tool choice or the output format, and record the tools offered and the
+      stop sequences only when the instrumentation captures them. The reason names the
+      setting and both values.</li>
+      <li>A Python call passes two or more arguments by position: the trace keeps their
+      names, not their order, so matching them could swap two (a transfer's source and
+      destination).</li>
+    </ul>
+    <p>No trace records the clock or random draws; the import says so, and a run that
+    leaves its recording because of one is reported as leaving it.</p>
+
+    <h3 id="otel-limits">Known limits</h3>
+    <ul>
+      <li>A recorded stream is read whole before the framework sees it, so a recorded run is
+      not streamed token by token (the chunks are the same). Whether a call streams is not
+      part of its key: a call recorded without streaming and replayed with
+      <code>stream=True</code> gets the whole answer as one chunk.</li>
+      <li>A model call that forces a tool (a tool choice other than the default) never
+      matches an imported trace, since no trace records the choice; its verdict abstains.</li>
+      <li>Gemini's automatic function calling runs tools inside one
+      <code>generate_content</code> call, so such a run is recorded as one call.</li>
+      <li>Responses API calls that continue with <code>previous_response_id</code> carry only
+      the new turn, so they do not match a trace of the whole conversation.</li>
+      <li>Async Bedrock through <code>aiobotocore</code> is not hooked.</li>
+      <li>An ADK agent used as a tool is recorded as one tool call.</li>
+      <li>The OpenAI <code>parse</code> and Anthropic <code>stream</code> helpers are hooked
+      through those SDKs' internals; CI pins the versions, and a change makes the call run
+      live, so the verdict abstains rather than passes.</li>
+    </ul>
+
+    <h3 id="otel-export">Send verdicts to your observability tool</h3>
+    <p><code>pytracer reproduce</code> can write its verdicts as OpenTelemetry spans
+    (<code>--otlp-out verdicts.json</code>) or send them over OTLP/HTTP
+    (<code>--otlp-export</code>, with <code>pip install "pytracer-otel[export]"</code>). A
+    verdict on an imported trace is placed in that trace, under its root span, beside
+    the run it judges. Each verdict span carries <code>pytracer.verdict</code>, the
+    reason, and the GenAI conventions' evaluation attributes and
+    <code>gen_ai.evaluation.result</code> event. The backend is set the standard way, in
+    your own shell, so pyTracer never handles its key:</p>
+    <pre><code>export OTEL_EXPORTER_OTLP_ENDPOINT="https://your-backend/otlp"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer%20..."
+pytracer reproduce --branch fix/rain --otlp-export</code></pre>
+    <p>With no endpoint set, nothing is sent.</p>
 
     <h2 id="selfhost">Self-hosting the gateway</h2>
     <p>The gateway plus its stores run as a Docker stack. A single-instance setup

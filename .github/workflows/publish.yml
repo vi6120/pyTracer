@@ -41,7 +41,7 @@ jobs:
           # Component packages into dist/.
           for p in sdk stores gateway replay runner registry cli \
                    langgraph openai-agents crewai autogen agent-framework \
-                   claude-agent-sdk; do
+                   claude-agent-sdk otel; do
             python -m build --outdir dist "packages/$p"
           done
           # The pytracer-all meta-package pins the others with ==, so build it into

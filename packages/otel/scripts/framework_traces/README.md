@@ -10,6 +10,7 @@ from its trace through the model hooks.
 |---|---|---|
 | `pydantic_ai.json` | Pydantic AI 2.79.0, OpenAI chat | `capture_pydantic_ai.py` |
 | `strands.json` | Strands Agents 1.69.0, OpenAI chat (streamed) | `capture_strands.py` |
+| `strands_events.json` | Strands Agents 1.69.0, its default telemetry (content on older-style span events) | `capture_strands.py` with `OTEL_SEMCONV_STABILITY_OPT_IN` empty |
 | `adk.json` | Google ADK 2.16.0, Gemini | `capture_adk.py` with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY` |
 | `adk_legacy.json` | Google ADK 2.16.0, Gemini | `capture_adk.py` with `OTEL_SEMCONV_STABILITY_OPT_IN` empty: ADK's legacy spans, which carry no content |
 

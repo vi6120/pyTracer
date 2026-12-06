@@ -1,6 +1,6 @@
 # Releasing pyTracer to PyPI
 
-pyTracer is a monorepo of 12 packages published together at one version. This
+pyTracer is a monorepo of 15 packages published together at one version. This
 guide covers the one-time setup and the steps to cut a release. Publishing uses
 PyPI Trusted Publishing (OIDC), so there are no long-lived tokens to store.
 
@@ -13,13 +13,14 @@ is `pytracer-all`, and the common install is `pytracer-sdk`.
 ```
 pytracer-sdk        pytracer-stores     pytracer-gateway    pytracer-replay
 pytracer-runner     pytracer-registry   pytracer-cli        pytracer-all
-pytracer-langgraph  pytracer-openai-agents  pytracer-crewai  pytracer-autogen
+pytracer-otel       pytracer-langgraph  pytracer-openai-agents  pytracer-crewai
+pytracer-autogen    pytracer-agent-framework  pytracer-claude-agent-sdk
 ```
 
 ## One-time setup
 
 1. Create accounts on <https://pypi.org> and <https://test.pypi.org>.
-2. For **each** of the 12 names above, add a **Trusted Publisher** (PyPI ->
+2. For **each** of the 15 names above, add a **Trusted Publisher** (PyPI ->
    the project, or "pending publisher" if the project does not exist yet ->
    Publishing -> Add a new pending publisher) with:
    - **PyPI Project Name:** the package name (e.g. `pytracer-sdk`)
@@ -30,7 +31,8 @@ pytracer-langgraph  pytracer-openai-agents  pytracer-crewai  pytracer-autogen
    Do the same on TestPyPI if you want dry runs.
 
 Pending publishers let the first upload create the project, so you configure all
-12 before the very first release.
+15 before the very first release (`pytracer-otel` is new in 0.1.5, so it needs its
+own pending publisher before that release).
 
 ## Cutting a release
 
@@ -44,7 +46,7 @@ Pending publishers let the first upload create the project, so you configure all
    pip install build twine
    rm -rf dist && mkdir dist
    for p in sdk stores gateway replay runner registry cli pytracer \
-            langgraph openai-agents crewai autogen; do
+            otel langgraph openai-agents crewai autogen agent-framework claude-agent-sdk; do
      python -m build --outdir dist "packages/$p"
    done
    twine check dist/*
@@ -88,8 +90,8 @@ twine upload dist/*
 ## Notes
 
 - Because packages depend on each other with exact pins (`==<version>`), publish
-  all 12 at the same version; a partial release leaves the meta-package
-  uninstallable until the rest land. The publish workflow builds the 11 component
+  all 15 at the same version; a partial release leaves the meta-package
+  uninstallable until the rest land. The publish workflow builds the 14 component
   packages first and publishes `pytracer-all` **last** for this reason, so the
   meta-package only becomes installable once its pinned dependencies are already
   on the index.

@@ -220,13 +220,17 @@ def _genai(raw: RawSpan) -> Interpretation | None:
     operation = attrs.get("gen_ai.operation.name")
     if operation == "execute_tool" or (operation is None and attrs.get("gen_ai.tool.name")):
         out = Interpretation(SpanKind.TOOL, raw.name)
-        _tool_call(
-            raw,
-            out,
-            attrs.get("gen_ai.tool.name"),
-            attrs.get("gen_ai.tool.call.arguments"),
-            attrs.get("gen_ai.tool.call.result"),
-        )
+        arguments = attrs.get("gen_ai.tool.call.arguments")
+        result = attrs.get("gen_ai.tool.call.result")
+        # Before the v0.1.0 attributes, instrumentations (Strands without the opt-in)
+        # put them on events: the arguments on gen_ai.tool.message, the result on
+        # gen_ai.choice.
+        for name, event in raw.events:
+            if arguments is None and name.endswith(".tool.message"):
+                arguments = event.get("content")
+            elif result is None and name.endswith(".choice"):
+                result = event.get("message", event.get("content"))
+        _tool_call(raw, out, attrs.get("gen_ai.tool.name"), arguments, result)
         return out
     if operation in _AGENT_OPS:
         agent = attrs.get("gen_ai.agent.name")

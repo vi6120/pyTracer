@@ -30,7 +30,10 @@ from .hooks import ModelHooks, instrument_model_clients
 from .tools import ToolHooks, instrument_framework_tools
 from .messages import model_call_input, model_call_name, normalize_messages
 
+__version__ = "0.1.4"
+
 __all__ = [
+    "__version__",
     "DRAFT",
     "DRAFT_MISSING",
     "DRAFT_SOURCE",

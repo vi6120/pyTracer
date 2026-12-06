@@ -1,0 +1,541 @@
+{
+ "catalog": "v2.1",
+ "title": "only the last 6 messages are sent to the model",
+ "task": "5",
+ "shape": "changes the model's input",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 23377,
+     "seconds": 21.3,
+     "usage": {
+      "prompt": 22649,
+      "completion": 728,
+      "usd": 0.049828
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 9333,
+     "seconds": 12.4,
+     "usage": {
+      "prompt": 9030,
+      "completion": 303,
+      "usd": 0.020044
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 22883,
+     "seconds": 622.0,
+     "usage": {
+      "prompt": 22267,
+      "completion": 616,
+      "usd": 0.047591
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 26902,
+     "seconds": 27.0,
+     "usage": {
+      "prompt": 25991,
+      "completion": 911,
+      "usd": 0.058238
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 25078,
+     "seconds": 24.8,
+     "usage": {
+      "prompt": 24396,
+      "completion": 682,
+      "usd": 0.052241
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 48352,
+     "seconds": 31.5,
+     "usage": {
+      "prompt": 47309,
+      "completion": 1043,
+      "usd": 0.097393
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 9279,
+     "seconds": 12.6,
+     "usage": {
+      "prompt": 9001,
+      "completion": 278,
+      "usd": 0.019644
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 98801,
+     "seconds": 55.7,
+     "usage": {
+      "prompt": 96910,
+      "completion": 1891,
+      "usd": 0.196067
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 55612,
+     "seconds": 40.1,
+     "usage": {
+      "prompt": 54323,
+      "completion": 1289,
+      "usd": 0.113111
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 9384,
+     "seconds": 14.4,
+     "usage": {
+      "prompt": 9055,
+      "completion": 329,
+      "usd": 0.020452
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 24275,
+     "seconds": 25.1,
+     "usage": {
+      "prompt": 23280,
+      "completion": 995,
+      "usd": 0.05467
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 23747,
+     "seconds": 25.6,
+     "usage": {
+      "prompt": 22838,
+      "completion": 909,
+      "usd": 0.052693
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 9311,
+     "seconds": 12.7,
+     "usage": {
+      "prompt": 9028,
+      "completion": 283,
+      "usd": 0.019761
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 9366,
+     "seconds": 15.3,
+     "usage": {
+      "prompt": 9031,
+      "completion": 335,
+      "usd": 0.020494
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "BadRequestError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "BadRequestError",
+     "tokens": 26369,
+     "seconds": 25.4,
+     "usage": {
+      "prompt": 25614,
+      "completion": 755,
+      "usd": 0.055394
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44333,
+     "seconds": 35.9,
+     "usage": {
+      "prompt": 42716,
+      "completion": 1617,
+      "usd": 0.097391
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 48990,
+     "seconds": 44.6,
+     "usage": {
+      "prompt": 47310,
+      "completion": 1680,
+      "usd": 0.106313
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 12079,
+     "seconds": 22.9,
+     "usage": {
+      "prompt": 11227,
+      "completion": 852,
+      "usd": 0.031575
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 50283,
+     "seconds": 43.0,
+     "usage": {
+      "prompt": 48482,
+      "completion": 1801,
+      "usd": 0.110058
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W6390527', item_ids=['8538875209'], payment_method_id='paypal_7644869') was called 0 times, expected 1; exchange_delivered_order_items was called 1 times, expected none"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44286,
+     "seconds": 37.4,
+     "usage": {
+      "prompt": 42599,
+      "completion": 1687,
+      "usd": 0.098166
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "0/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": "fix fails live: the model fails the task without the bug",
+   "fix": {
+    "label": "fixed",
+    "passes": "0/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {}
+}

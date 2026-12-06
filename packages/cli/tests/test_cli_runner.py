@@ -355,3 +355,27 @@ def test_set_builds_nested_values_with_the_answers_own_types() -> None:
     with pytest.raises(Exception, match="does not fit"):
         _with_fields(Reply(), {"tool_calls": "not a list"})
     assert CounterfactualSpec  # imported for the schema the field comes from
+
+
+def test_reproduces_can_pin_how_a_check_fails() -> None:
+    # B5 of the v2.1 benchmark: the bug sends the return with 2 of 3 items, so
+    # `writes` fails "with other arguments". A recording where the model never made
+    # the return fails `writes` too, but never reaches the bug: pinned by how it
+    # fails, that recording does not show the captured failure.
+    from pytracer_replay import AssertionResult
+
+    from pytracer_cli.collection import ReproducesSpec
+    from pytracer_cli.runner import shows_failure
+
+    pinned = ReproducesSpec(fails=["writes"], how={"writes": "return called 0 of 1 with other arguments"})
+    truncated = [AssertionResult("writes", False, "...", "return called 0 of 1 with other arguments")]
+    never_made = [AssertionResult("writes", False, "...", "return called 0 of 1")]
+    assert shows_failure(pinned, truncated) is True
+    assert shows_failure(pinned, never_made) is False
+    # Without `how`, both show it, as before.
+    assert shows_failure(ReproducesSpec(fails=["writes"]), never_made) is True
+
+
+def test_a_report_lists_how_only_when_it_is_pinned(tmp_path: Path) -> None:
+    plain = run_path(_pinned(tmp_path, {"fails": ["contains"]})).scenarios[0]
+    assert plain.reproduces == {"fails": ["contains"], "passes": []}

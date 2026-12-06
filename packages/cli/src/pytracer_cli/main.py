@@ -432,7 +432,8 @@ def reproduce(
         "--live-repeats",
         min=1,
         help="How many times to run a ref whose verdict rests on a live run (cut-point "
-        "replay past its cut, or a model running live in partial mode); the verdict "
+        "replay past its cut, a model running live in partial mode, or a changed model "
+        "call run live by --evaluate-changed-prompts); the verdict "
         "stands only if every run gives it, else it is cannot judge. Frozen verdicts "
         "are never repeated. 1 turns repeats off.",
     ),

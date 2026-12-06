@@ -327,6 +327,19 @@ def explain_reproduction(
                 f"The model ran live ({live[name]} mode), so this verdict is not a frozen "
                 "result" + _agreed(runs) + (" Or judge it in full mode." if not runs else "")
             )
+        elif value in {"fixed", "still_failing", "diverged"} and (
+            _evaluated_live(cand_by_name.get(name, {})) or _evaluated_live(base_by_name.get(name, {}))
+        ):
+            first = next(
+                c for c in (cand_by_name.get(name, {}).get("live_fallbacks") or [])
+                + (base_by_name.get(name, {}).get("live_fallbacks") or [])
+                if str(c).startswith("llm ")
+            )
+            reasons[name] = (
+                f"The input to {first} changed, so it ran live (--evaluate-changed-prompts), "
+                "and so did every model call whose input changed after it, so this verdict "
+                "comes from a live model and is not a frozen result" + _agreed(runs)
+            )
         elif value == "cannot_judge":
             scenario = cand_by_name.get(name, {})
             reasons[name] = _why(scenario, "the branch") + _live_model_path(scenario, "the branch")
@@ -686,11 +699,26 @@ def _same_failure(candidate: Mapping[str, Any], baseline: Mapping[str, Any]) -> 
 
 def _model_ran_live(scenario: Mapping[str, Any]) -> bool:
     """Whether the run's model answered live for at least part of it: partial or live
-    mode, cut-point replay past its cut, or a what-if after its edited answer."""
+    mode, cut-point replay past its cut, a what-if after its edited answer, or a changed
+    model call evaluated live."""
     return (
         scenario.get("mode") in _LIVE_MODEL_MODES
         or bool(scenario.get("cut_at"))
         or bool(scenario.get("counterfactual"))
+        or _evaluated_live(scenario)
+    )
+
+
+def _evaluated_live(scenario: Mapping[str, Any]) -> bool:
+    """Whether a model call ran live because its input changed (--evaluate-changed-prompts).
+
+    Such a call does not count as leaving the recording, since evaluating the edit is
+    the point; but what the model answers is then live, and so are the model calls
+    after it whose input that answer changed, so a verdict drawn from the run is not
+    a frozen result.
+    """
+    return bool(scenario.get("evaluated_changed_prompts")) and any(
+        str(call).startswith("llm ") for call in scenario.get("live_fallbacks") or []
     )
 
 

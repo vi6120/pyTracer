@@ -167,6 +167,14 @@
 
 ### Fixed
 
+- **A verdict from a model call evaluated live read as frozen.** With
+  `--evaluate-changed-prompts`, a model call whose input changed runs live, and so do
+  the model calls after it; the verdict then rested on one live run, with no note,
+  and was compared on text the live model wrote. It is now treated like a partial-mode
+  verdict: repeated with `--live-repeats` (it stands only if every run agrees), marked
+  as coming from a live model, and compared by failure signature. Found by the
+  seeded-bug benchmark (v2.1 run B, B3).
+
 - **A live model's wording made the same failure look different.** When a model ran
   live (partial mode, past a cut, after a what-if edit), two refs that failed the
   same check were compared on its detail text, which holds what the model wrote, so a

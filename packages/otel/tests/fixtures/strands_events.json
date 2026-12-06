@@ -1,0 +1,756 @@
+{
+ "resourceSpans": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "telemetry.sdk.language",
+      "value": {
+       "stringValue": "python"
+      }
+     },
+     {
+      "key": "telemetry.sdk.name",
+      "value": {
+       "stringValue": "opentelemetry"
+      }
+     },
+     {
+      "key": "telemetry.sdk.version",
+      "value": {
+       "stringValue": "1.46.1"
+      }
+     },
+     {
+      "key": "service.instance.id",
+      "value": {
+       "stringValue": "2388a904-b5e6-4443-aa14-176c33fb47ad"
+      }
+     },
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "unknown_service:python"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "strands.telemetry.tracer"
+     },
+     "spans": [
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "p+muL7j3VV4=",
+       "parentSpanId": "OD/jRUDZNVI=",
+       "name": "chat",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576394253000",
+       "endTimeUnixNano": "1796516576438671000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.394254+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "gpt-5.2"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.438641+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.usage.prompt_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.usage.completion_tokens",
+         "value": {
+          "intValue": "5"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "5"
+         }
+        },
+        {
+         "key": "gen_ai.usage.total_tokens",
+         "value": {
+          "intValue": "25"
+         }
+        },
+        {
+         "key": "gen_ai.server.time_to_first_token",
+         "value": {
+          "intValue": "44"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576394271000",
+         "name": "gen_ai.system.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Be brief.\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576394278000",
+         "name": "gen_ai.user.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Weather in Paris?\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576438629000",
+         "name": "gen_ai.choice",
+         "attributes": [
+          {
+           "key": "finish_reason",
+           "value": {
+            "stringValue": "tool_use"
+           }
+          },
+          {
+           "key": "message",
+           "value": {
+            "stringValue": "[{\"toolUse\": {\"toolUseId\": \"call_7\", \"name\": \"get_weather\", \"input\": {\"city\": \"Paris\"}}}]"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      },
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "5ww7fHj1kF8=",
+       "parentSpanId": "OD/jRUDZNVI=",
+       "name": "execute_tool get_weather",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576439279000",
+       "endTimeUnixNano": "1796516576439737000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.439281+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "execute_tool"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "gen_ai.tool.name",
+         "value": {
+          "stringValue": "get_weather"
+         }
+        },
+        {
+         "key": "gen_ai.tool.call.id",
+         "value": {
+          "stringValue": "call_7"
+         }
+        },
+        {
+         "key": "gen_ai.tool.description",
+         "value": {
+          "stringValue": "Today's weather in a city."
+         }
+        },
+        {
+         "key": "gen_ai.tool.json_schema",
+         "value": {
+          "stringValue": "{\"properties\": {\"city\": {\"description\": \"Parameter city\", \"type\": \"string\"}}, \"required\": [\"city\"], \"type\": \"object\"}"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.439727+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.tool.status",
+         "value": {
+          "stringValue": "success"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576439303000",
+         "name": "gen_ai.tool.message",
+         "attributes": [
+          {
+           "key": "role",
+           "value": {
+            "stringValue": "tool"
+           }
+          },
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "{\"city\": \"Paris\"}"
+           }
+          },
+          {
+           "key": "id",
+           "value": {
+            "stringValue": "call_7"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576439725000",
+         "name": "gen_ai.choice",
+         "attributes": [
+          {
+           "key": "message",
+           "value": {
+            "stringValue": "[{\"text\": \"rainy, 14C\"}]"
+           }
+          },
+          {
+           "key": "id",
+           "value": {
+            "stringValue": "call_7"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      },
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "OD/jRUDZNVI=",
+       "parentSpanId": "gNrRF17h25Q=",
+       "name": "execute_event_loop_cycle",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576394109000",
+       "endTimeUnixNano": "1796516576440123000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.394111+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "execute_event_loop_cycle"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "event_loop.cycle_id",
+         "value": {
+          "stringValue": "1f257a42-8092-4876-9b11-05578af192fb"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.440115+00:00"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576394130000",
+         "name": "gen_ai.user.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Weather in Paris?\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440110000",
+         "name": "gen_ai.choice",
+         "attributes": [
+          {
+           "key": "message",
+           "value": {
+            "stringValue": "[{\"toolUse\": {\"toolUseId\": \"call_7\", \"name\": \"get_weather\", \"input\": {\"city\": \"Paris\"}}}]"
+           }
+          },
+          {
+           "key": "tool.result",
+           "value": {
+            "stringValue": "[{\"toolResult\": {\"toolUseId\": \"call_7\", \"status\": \"success\", \"content\": [{\"text\": \"rainy, 14C\"}]}}]"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      },
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "r9NwIRILoqk=",
+       "parentSpanId": "J+SWYgsRU4E=",
+       "name": "chat",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576440380000",
+       "endTimeUnixNano": "1796516576441936000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.440381+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "gpt-5.2"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.441926+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.usage.prompt_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.usage.completion_tokens",
+         "value": {
+          "intValue": "5"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "5"
+         }
+        },
+        {
+         "key": "gen_ai.usage.total_tokens",
+         "value": {
+          "intValue": "25"
+         }
+        },
+        {
+         "key": "gen_ai.server.time_to_first_token",
+         "value": {
+          "intValue": "1"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576440398000",
+         "name": "gen_ai.system.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Be brief.\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440404000",
+         "name": "gen_ai.user.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Weather in Paris?\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440413000",
+         "name": "gen_ai.assistant.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"toolUse\": {\"toolUseId\": \"call_7\", \"name\": \"get_weather\", \"input\": {\"city\": \"Paris\"}}}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440423000",
+         "name": "gen_ai.tool.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"toolResult\": {\"toolUseId\": \"call_7\", \"status\": \"success\", \"content\": [{\"text\": \"rainy, 14C\"}]}}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576441923000",
+         "name": "gen_ai.choice",
+         "attributes": [
+          {
+           "key": "finish_reason",
+           "value": {
+            "stringValue": "end_turn"
+           }
+          },
+          {
+           "key": "message",
+           "value": {
+            "stringValue": "[{\"text\": \"Rainy, 14C in Paris.\"}]"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      },
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "J+SWYgsRU4E=",
+       "parentSpanId": "gNrRF17h25Q=",
+       "name": "execute_event_loop_cycle",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576440200000",
+       "endTimeUnixNano": "1796516576441992000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.440202+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "execute_event_loop_cycle"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "event_loop.cycle_id",
+         "value": {
+          "stringValue": "007ba894-e8a7-4e9e-a424-136a359e870c"
+         }
+        },
+        {
+         "key": "event_loop.parent_cycle_id",
+         "value": {
+          "stringValue": "1f257a42-8092-4876-9b11-05578af192fb"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.441987+00:00"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576440222000",
+         "name": "gen_ai.user.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Weather in Paris?\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440232000",
+         "name": "gen_ai.assistant.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"toolUse\": {\"toolUseId\": \"call_7\", \"name\": \"get_weather\", \"input\": {\"city\": \"Paris\"}}}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576440241000",
+         "name": "gen_ai.tool.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"toolResult\": {\"toolUseId\": \"call_7\", \"status\": \"success\", \"content\": [{\"text\": \"rainy, 14C\"}]}}]"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      },
+      {
+       "traceId": "qk1dhxQ9wHtcRx5vrjEs1Q==",
+       "spanId": "gNrRF17h25Q=",
+       "name": "invoke_agent weather_agent",
+       "kind": "SPAN_KIND_INTERNAL",
+       "startTimeUnixNano": "1796516576393695000",
+       "endTimeUnixNano": "1796516576442176000",
+       "attributes": [
+        {
+         "key": "gen_ai.event.start_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.393699+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "invoke_agent"
+         }
+        },
+        {
+         "key": "gen_ai.system",
+         "value": {
+          "stringValue": "strands-agents"
+         }
+        },
+        {
+         "key": "gen_ai.agent.name",
+         "value": {
+          "stringValue": "weather_agent"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "gpt-5.2"
+         }
+        },
+        {
+         "key": "gen_ai.agent.tools",
+         "value": {
+          "stringValue": "[\"get_weather\"]"
+         }
+        },
+        {
+         "key": "gen_ai.event.end_time",
+         "value": {
+          "stringValue": "2026-12-06T00:22:56.442166+00:00"
+         }
+        },
+        {
+         "key": "gen_ai.usage.prompt_tokens",
+         "value": {
+          "intValue": "40"
+         }
+        },
+        {
+         "key": "gen_ai.usage.completion_tokens",
+         "value": {
+          "intValue": "10"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "40"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "10"
+         }
+        },
+        {
+         "key": "gen_ai.usage.total_tokens",
+         "value": {
+          "intValue": "50"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_read.input_tokens",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_creation.input_tokens",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_read_input_tokens",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_write_input_tokens",
+         "value": {
+          "intValue": "0"
+         }
+        }
+       ],
+       "events": [
+        {
+         "timeUnixNano": "1796516576393951000",
+         "name": "gen_ai.system.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Be brief.\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576393965000",
+         "name": "gen_ai.user.message",
+         "attributes": [
+          {
+           "key": "content",
+           "value": {
+            "stringValue": "[{\"text\": \"Weather in Paris?\"}]"
+           }
+          }
+         ]
+        },
+        {
+         "timeUnixNano": "1796516576442157000",
+         "name": "gen_ai.choice",
+         "attributes": [
+          {
+           "key": "message",
+           "value": {
+            "stringValue": "Rainy, 14C in Paris.\n"
+           }
+          },
+          {
+           "key": "finish_reason",
+           "value": {
+            "stringValue": "end_turn"
+           }
+          }
+         ]
+        }
+       ],
+       "status": {
+        "code": "STATUS_CODE_OK"
+       },
+       "flags": 256
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

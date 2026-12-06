@@ -69,8 +69,9 @@ def run_reproduction(
     produced no results (for example a failed dependency install); the error
     carries the run's stderr so the cause is visible, not truncated.
 
-    A verdict that rests on a live run (cut-point replay after its cut, or a model
-    running live in partial or live mode) can change from run to run. Those refs are
+    A verdict that rests on a live run (cut-point replay after its cut, a model
+    running live in partial or live mode, or a changed model call evaluated live with
+    --evaluate-changed-prompts) can change from run to run. Those refs are
     run ``live_repeats`` times in all, and such a verdict stands only if every run
     gave it; otherwise it becomes ``cannot_judge``. Each repeated scenario's verdicts
     are kept in the candidate results under ``live_repeats``, for the explanation.
@@ -121,7 +122,7 @@ def run_reproduction(
     # A baseline that also ran live (partial or live mode) is repeated with it; a
     # frozen baseline gives the same result every time and is reused.
     baseline_live = any(
-        s.get("mode") in _LIVE_MODES or s.get("counterfactual")
+        s.get("mode") in _LIVE_MODES or s.get("counterfactual") or _evaluated_live(s)
         for s in baseline.results.get("scenarios", [])
     )
     seen: dict[str, list[str]] = {name: [_value(verdicts[name])] for name in live}
@@ -145,16 +146,24 @@ def _value(verdict: Any) -> str:
     return str(getattr(verdict, "value", verdict))
 
 
+def _evaluated_live(scenario: dict[str, Any]) -> bool:
+    """Whether a model call whose input changed ran live (--evaluate-changed-prompts)."""
+    return bool(scenario.get("evaluated_changed_prompts")) and any(
+        str(call).startswith("llm ") for call in scenario.get("live_fallbacks") or []
+    )
+
+
 def _rests_on_a_live_run(
     baseline: dict[str, Any], candidate: dict[str, Any], verdicts: dict[str, Any]
 ) -> list[str]:
     """Scenarios whose verdict came from a live run: a cut-point replay past its cut,
-    or a model running live. Abstentions already say there is no verdict."""
+    a model running live, or a changed model call evaluated live. Abstentions already
+    say there is no verdict."""
     live = {
         s["name"]
         for run in (baseline, candidate)
         for s in run.get("scenarios", [])
-        if s.get("mode") in _LIVE_MODES or s.get("cut_at")
+        if s.get("mode") in _LIVE_MODES or s.get("cut_at") or _evaluated_live(s)
     }
     return sorted(n for n, v in verdicts.items() if n in live and _value(v) in _VERDICTS)
 

@@ -275,3 +275,21 @@ def test_a_counterfactual_baseline_is_repeated_with_the_candidate() -> None:
     _, _, verdicts = _reproduce(runner)
     assert verdicts["s"] is Outcome.FIXED
     assert runner.calls.count("main") == 3 and runner.calls.count("fix") == 3
+
+
+def test_a_verdict_from_a_model_call_evaluated_live_is_repeated() -> None:
+    # --evaluate-changed-prompts ran the changed model call live: one live run does
+    # not decide the verdict, and runs that disagree withhold it.
+    def evaluated(passed: bool) -> dict[str, Any]:
+        return _run([{"name": "s", "passed": passed, "fingerprint": None, "mode": "full",
+                      "evaluated_changed_prompts": True,
+                      "unrecorded_calls": ["llm 'agent'"], "live_fallbacks": ["llm 'agent'"]}])
+
+    runner = SequenceRunner({"main": [FROZEN_BASE], "fix": [evaluated(False), evaluated(True), evaluated(True)]})
+    _, candidate, verdicts = run_reproduction(
+        runner, collection_path="c.yaml", baseline_ref="main", candidate_ref="fix",
+        classify=classify_reproduction, evaluate_changed_prompts=True,
+    )
+    assert runner.calls == ["main", "fix", "fix", "fix"]
+    assert verdicts["s"] is Outcome.CANNOT_JUDGE
+    assert candidate.results["live_repeats"]["s"][1:] == ["fixed", "fixed"]

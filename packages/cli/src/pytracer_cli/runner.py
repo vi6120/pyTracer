@@ -12,7 +12,7 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Callable
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager, ExitStack, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -397,17 +397,22 @@ def run_scenario(
 
 
 def _model_hooks() -> AbstractContextManager[Any]:
-    """The model-client hooks (pytracer-otel) for replaying an imported recording.
+    """The model-client hooks and framework tool seams (pytracer-otel) for replaying
+    an imported recording.
 
-    A framework with no adapter calls its provider's client directly; the hooks
-    route those calls through the op path so the trace's answers are served.
-    Without pytracer-otel installed, nothing is hooked.
+    A framework with no adapter calls its provider's client directly and runs its
+    tools itself; the hooks route model calls, and the seams the tool calls of
+    Strands, Pydantic AI and ADK, through the op path, so the trace's answers and
+    results are served. Without pytracer-otel installed, nothing is hooked.
     """
     try:
-        from pytracer_otel import instrument_model_clients
+        from pytracer_otel import instrument_framework_tools, instrument_model_clients
     except ImportError:
         return nullcontext()
-    return instrument_model_clients()
+    stack = ExitStack()
+    stack.enter_context(instrument_model_clients())
+    stack.enter_context(instrument_framework_tools())
+    return stack
 
 
 def _requested_tools(spans: list[Span]) -> Counter[str]:

@@ -1,0 +1,621 @@
+{
+ "catalog": "v2.1",
+ "title": "cancellations are left out of the run's record",
+ "task": "88",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 20688,
+     "seconds": 11.6,
+     "usage": {
+      "prompt": 20442,
+      "completion": 246,
+      "usd": 0.081272
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 45777,
+     "seconds": 18.7,
+     "usage": {
+      "prompt": 44932,
+      "completion": 845,
+      "usd": 0.187116
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': \"I've cancelled order **#W8835847**, including all three items.\\n\\n- **Reason:** ordered by mistake\\n- **Refund:** $689.97 is already back on your gift card (gift_card_2652153), so your balance is now **$708.97**.\\n\\nIs there anything else I can help with?\", 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66275,
+     "seconds": 23.9,
+     "usage": {
+      "prompt": 65198,
+      "completion": 1077,
+      "usd": 0.268584
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'Order **#W8835847** is cancelled, with the reason marked as \"ordered by mistake.\" The **$689.97** refund has already gone back to your gift card (gift_card_2652153).\\n\\nIs there anything else I can help you with?', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66034,
+     "seconds": 24.1,
+     "usage": {
+      "prompt": 65037,
+      "completion": 997,
+      "usd": 0.266736
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14082,
+     "seconds": 10.2,
+     "usage": {
+      "prompt": 13895,
+      "completion": 187,
+      "usd": 0.053792
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65828,
+     "seconds": 23.0,
+     "usage": {
+      "prompt": 64825,
+      "completion": 1003,
+      "usd": 0.266132
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14116,
+     "seconds": 10.3,
+     "usage": {
+      "prompt": 13923,
+      "completion": 193,
+      "usd": 0.05376
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 45571,
+     "seconds": 20.0,
+     "usage": {
+      "prompt": 44737,
+      "completion": 834,
+      "usd": 0.186432
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65975,
+     "seconds": 23.9,
+     "usage": {
+      "prompt": 64899,
+      "completion": 1076,
+      "usd": 0.2678
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 493,
+     "seconds": 6.0,
+     "usage": {
+      "prompt": 438,
+      "completion": 55,
+      "usd": 0.0
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14026,
+     "seconds": 9.0,
+     "usage": {
+      "prompt": 13850,
+      "completion": 176,
+      "usd": 0.053616
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 20756,
+     "seconds": 11.0,
+     "usage": {
+      "prompt": 20499,
+      "completion": 257,
+      "usd": 0.081452
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I\\'ve cancelled your whole order **#W8835847**, with \"ordered by mistake\" as the reason. That included the T-shirt, the gaming mouse and the bookshelf.\\n\\nThe full **$689.97** has been refunded to your gift card (gift_card_2652153). Your gift card balance should now be **$708.97**, and you can use it for your new order.\\n\\nThe glass, white, 4 ft bookshelf is still out of stock, so you\\'ll need to wait until it\\'s back to order it.\\n\\nIs there anything else I can help you with?', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66055,
+     "seconds": 22.4,
+     "usage": {
+      "prompt": 64939,
+      "completion": 1116,
+      "usd": 0.268788
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I\\'ve cancelled order **#W8835847**, with \"ordered by mistake\" as the reason.\\n\\n- **Refund:** $689.97 went back to your gift card (gift_card_2652153) right away.\\n- **New gift card balance:** $708.97 ($19.00 before + $689.97 refund).\\n\\nYou can use that balance when you reorder. Is there anything else I can help with?', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66118,
+     "seconds": 34.7,
+     "usage": {
+      "prompt": 65025,
+      "completion": 1093,
+      "usd": 0.268556
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I\\'ve cancelled order **#W8835847** with the reason \"ordered by mistake.\" The T-shirt, gaming mouse and bookshelf were all part of that order, so they\\'re all cancelled.\\n\\n**Refund:** $689.97 is back on your gift card (gift_card_2652153), and your balance should now be about **$708.97**.\\n\\nWhen you buy again, keep in mind that the bookshelf in glass, white, 4 ft is still out of stock right now.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 76421,
+     "seconds": 26.3,
+     "usage": {
+      "prompt": 75183,
+      "completion": 1238,
+      "usd": 0.311728
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I\\'ve cancelled order **#W8835847**, with \"ordered by mistake\" as the reason.\\n\\nThe refund of **$689.97** has already gone back to your gift card (gift_card_2652153).\\n\\nIs there anything else I can help with?', 'status': 'failed', 'writes': [{'tool': 'cancel_pending_order', 'order_id': '#W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 65880,
+     "seconds": 22.1,
+     "usage": {
+      "prompt": 64863,
+      "completion": 1017,
+      "usd": 0.266824
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I\\'ve cancelled order **#W8835847**, with the reason recorded as \"ordered by mistake.\"\\n\\n- **Cancelled items:** the T-shirt, the gaming mouse and the bookshelf\\n- **Refund:** $689.97 was added to your gift card (gift_card_2652153) right away. Your gift card balance should now be **$708.97**.\\n\\nWhen you reorder, the glass, white bookshelf is currently out of stock in 4 ft but available in 5 ft and 6 ft.', 'status': 'failed', 'writes': [{'tool': 'cancel_pending_order', 'order_id': '#W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66031,
+     "seconds": 23.3,
+     "usage": {
+      "prompt": 64927,
+      "completion": 1104,
+      "usd": 0.26858
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 20646,
+     "seconds": 11.3,
+     "usage": {
+      "prompt": 20407,
+      "completion": 239,
+      "usd": 0.081048
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '88', 'last_reply': 'I cancelled order **#W8835847** for the reason \"ordered by mistake.\" That cancelled all three items: the T-shirt, the gaming mouse and the bookshelf.\\n\\nThe full **$689.97** went back to your gift card (gift_card_2652153), and it\\'s already there for you to use.\\n\\nThe glass, white, 4-foot bookshelf is still out of stock, so you may want to check that it\\'s available again before you reorder. Is there anything else I can help with?', 'status': 'failed', 'writes': [{'tool': 'cancel_pending_order', 'order_id': '#W8835847'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66127,
+     "seconds": 21.8,
+     "usage": {
+      "prompt": 65062,
+      "completion": 1065,
+      "usd": 0.268156
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "cancel_pending_order(order_id='#W8835847', reason='ordered by mistake') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned None"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 27593,
+     "seconds": 12.1,
+     "usage": {
+      "prompt": 27246,
+      "completion": 347,
+      "usd": 0.11054
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "2/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": "fix fails live: the model fails the task without the bug",
+   "fix": {
+    "label": "fixed",
+    "passes": "2/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {}
+}

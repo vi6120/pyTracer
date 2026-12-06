@@ -132,6 +132,14 @@
   path, and a live session (Claude Code 2.1.332) was captured and replayed
   with no CLI started and no tool run.
 
+- **`reproduces.how` pins how a check fails, not only that it fails.** A check
+  such as `writes` can fail for the bug (the write made with other arguments) or
+  because the run never reached the bug (the write never made), and such a recording
+  reported every branch as still failing, fixes included. `how` names the failure by
+  the check's signature as `pytracer run` reports it, so a recording of the other
+  failure is `cannot_reproduce`, with what it shows instead. Found by the seeded-bug
+  benchmark (v2.1, B5).
+
 ### Deprecated
 
 - **`pytracer-autogen`.** Microsoft has archived AutoGen, which gets no bug or
@@ -158,6 +166,13 @@
   9.7 ms to 3.0 ms (511 to 156 µs per span).
 
 ### Fixed
+
+- **A live model's wording made the same failure look different.** When a model ran
+  live (partial mode, past a cut, after a what-if edit), two refs that failed the
+  same check were compared on its detail text, which holds what the model wrote, so a
+  branch that changed nothing was reported as diverged. Write checks now carry a
+  signature of how they failed, without the run's arguments, and live runs are
+  compared on it. Found by the seeded-bug benchmark (v2.1, B6).
 
 - **A counterfactual's `set` left nested values as plain data.** Changing a model
   reply's tool calls gave the agent dictionaries where its framework expects typed

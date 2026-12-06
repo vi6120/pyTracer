@@ -9,3 +9,7 @@ bffafd13f1fab327224862e84fd7d54d85808f7a:benchmarks/verdicts/results/v2-gpt-5.2/
 914372566c4a18cc14910d7e359780fa39bea9b2:benchmarks/verdicts/results/v2-gpt-5.2/B8/trace.jsonl:generic-api-key:17
 958b22d8ae680ea66ecb79baec6263224e9f33a1:benchmarks/verdicts/results/v2-gpt-5.2/B5/trace.jsonl:generic-api-key:12
 958b22d8ae680ea66ecb79baec6263224e9f33a1:benchmarks/verdicts/results/v2-gpt-5.2/B5/trace.jsonl:generic-api-key:16
+# The v2.1 GPT-5.2 run A recordings: the same pytracer.http request digests.
+4acda6513f8c1082ba68b18c82417554483aaaed:benchmarks/verdicts/results/v21-gpt-5.2/B15/trace.jsonl:generic-api-key:10
+fddf96ea3e98d50d653e20eba54ab681a390a588:benchmarks/verdicts/results/v21-gpt-5.2/B10/trace.jsonl:generic-api-key:12
+fddf96ea3e98d50d653e20eba54ab681a390a588:benchmarks/verdicts/results/v21-gpt-5.2/B10/trace.jsonl:generic-api-key:14

@@ -1,0 +1,281 @@
+{
+ "catalog": "v2.1",
+ "title": "text the model wrote alongside a tool call is dropped from the history",
+ "task": "0",
+ "shape": "changes the model's input",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 66102,
+     "seconds": 41.5,
+     "usage": {
+      "prompt": 64539,
+      "completion": 1563,
+      "usd": 0.134825
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 34152,
+     "seconds": 32.0,
+     "usage": {
+      "prompt": 32741,
+      "completion": 1411,
+      "usd": 0.077051
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40178,
+     "seconds": 27.7,
+     "usage": {
+      "prompt": 39008,
+      "completion": 1170,
+      "usd": 0.084644
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7747408585', '7706410293'], payment_method_id='credit_card_9513926') was called 2 times: #1 failed (ValueError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 70542,
+     "seconds": 36.4,
+     "usage": {
+      "prompt": 69140,
+      "completion": 1402,
+      "usd": 0.140623
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "1/1",
+    "fix": "0/1",
+    "nofix": "0/1",
+    "other": "0/1"
+   },
+   "masked": "main passes live: the bug does not show on this task",
+   "fix": {
+    "label": "fixed",
+    "passes": "0/1"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/1"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/1"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {},
+ "counterfactual": {
+  "spec": {
+   "role": "support-agent",
+   "set": {
+    "content": "Plan: confirm order #W2378156 is delivered, then exchange both items for the versions you chose, paying any difference with credit_card_9513926."
+   },
+   "reason": "the model writes its plan beside its first tool call"
+  },
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 47266,
+     "seconds": 35.7,
+     "usage": {
+      "prompt": 45753,
+      "completion": 1513,
+      "usd": 0.10125
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 44648,
+     "seconds": 32.8,
+     "usage": {
+      "prompt": 43007,
+      "completion": 1641,
+      "usd": 0.098236
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 35325,
+     "seconds": 25.4,
+     "usage": {
+      "prompt": 34028,
+      "completion": 1297,
+      "usd": 0.077707
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (2 with other arguments: new_item_ids=['7747408585', '7706410293']; new_item_ids=['7747408585', '7706410293'])"
+      },
+      "no_duplicate_writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7747408585', '7706410293'], payment_method_id='credit_card_9513926') was called 2 times: #1 failed (ValueError), #2 retry failed (ValueError)"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 91218,
+     "seconds": 649.3,
+     "usage": {
+      "prompt": 89464,
+      "completion": 1754,
+      "usd": 0.181118
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "1/1",
+    "fix": "1/1",
+    "nofix": "1/1",
+    "other": "0/1"
+   },
+   "masked": "main passes live: the bug does not show on this task",
+   "fix": {
+    "label": "fixed",
+    "passes": "1/1"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "1/1"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/1"
+   }
+  }
+ }
+}

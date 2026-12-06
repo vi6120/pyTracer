@@ -1,0 +1,621 @@
+{
+ "catalog": "v2.1",
+ "title": "order ids lose their '#' in the run's record",
+ "task": "13",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Return request details (delivered order):\\n\\n- **Order:** #W5490111  \\n- **Items to return (3):**  \\n  1) Water Bottle \u2014 item **4579334072**  \\n  2) Action Camera \u2014 item **6117189161**  \\n  3) Backpack \u2014 item **4947717507**  \\n- **Item NOT being returned:** Mechanical Keyboard \u2014 item **1421289881**  \\n- **Refund method:** back to the **original payment method** on that order (**credit_card_3124723**).  \\n- **What happens next:** the order status will change to **\u201creturn requested\u201d**, and you\u2019ll receive a follow-up email with instructions on how/where to send the items back.\\n\\nPlease reply **yes** to confirm you want me to submit this return request (or **no** to stop/adjust it).', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 34634,
+     "seconds": 34.2,
+     "usage": {
+      "prompt": 33495,
+      "completion": 1139,
+      "usd": 0.074562
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return request has been submitted.\\n\\n- **Order:** #W5490111  \\n- **Status:** **return requested**  \\n- **Items being returned:**  \\n  - Water Bottle \u2014 **4579334072**  \\n  - Action Camera \u2014 **6117189161**  \\n  - Backpack \u2014 **4947717507**  \\n- **Refund method:** **Visa (credit_card_3124723)**\\n\\n**Next steps:** You\u2019ll receive a follow-up **email with instructions** on how/where to return the items. Once the return is processed, the refund will be issued back to your Visa.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45224,
+     "seconds": 32.0,
+     "usage": {
+      "prompt": 43707,
+      "completion": 1517,
+      "usd": 0.097725
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return request has been submitted.\\n\\n- **Order:** #W5490111  \\n- **Return status:** **return requested**  \\n- **Items being returned:**\\n  - Water Bottle \u2014 **4579334072**\\n  - Action Camera \u2014 **6117189161**\\n  - Backpack \u2014 **4947717507**\\n- **Refund method:** original **Visa \u2022\u2022\u2022\u20227285** (**credit_card_3124723**)\\n\\nYou\u2019ll receive a follow-up email with instructions on how and where to send the returned items.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 35915,
+     "seconds": 23.5,
+     "usage": {
+      "prompt": 34914,
+      "completion": 1001,
+      "usd": 0.075113
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Here are the return actions I\u2019m about to submit\u2014please review carefully:\\n\\n## Return request 1\\n- **Order:** #W5490111 (delivered)\\n- **Items to return:** 4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)\\n- **Refund to:** **credit_card_3124723** (Visa)\\n\\n## Return request 2\\n- **Order:** #W7387996 (delivered)\\n- **Items to return:** 5796612084 (Gaming Mouse)\\n- **Refund to:** **paypal_9497703** (PayPal)\\n\\nIf everything above is correct, reply **yes** and I\u2019ll place both return requests now.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 29734,
+     "seconds": 23.6,
+     "usage": {
+      "prompt": 28656,
+      "completion": 1078,
+      "usd": 0.06524
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return requests have been submitted successfully.\\n\\n## Return request submitted\\n\\n### Order **#W5490111** \u2192 status: **return requested**\\nItems marked for return:\\n- **4579334072** (Water Bottle)\\n- **6117189161** (Action Camera)\\n- **4947717507** (Backpack)\\n\\nRefund method:\\n- **credit_card_3124723 (Visa \u2022\u2022\u2022\u20227285)**\\n\\n### Order **#W7387996** \u2192 status: **return requested**\\nItems marked for return:\\n- **5796612084** (Gaming Mouse)\\n\\nRefund method:\\n- **paypal_9497703 (PayPal)**\\n\\nYou\u2019ll receive a follow-up email with instructions for how/where to send the items back.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}, {'tool': 'return_delivered_order_items', 'order_id': 'W7387996'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 53854,
+     "seconds": 33.4,
+     "usage": {
+      "prompt": 52425,
+      "completion": 1429,
+      "usd": 0.11175
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1 (1 with other arguments: payment_method_id='paypal_9497703')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I can\u2019t submit that return with **PayPal** for **#W5490111** because this order was originally paid with **credit_card_3124723 (Visa \u2022\u20227285)**, and the return tool requires the refund method to be the **original payment method** for this order.\\n\\nI can submit the return with these details instead:\\n\\n- **Order:** #W5490111  \\n- **Items to return:** 4579334072, 6117189161, 4947717507  \\n- **Refund method:** **credit_card_3124723**\\n\\nReply **yes** to confirm you want me to submit the return request with the refund going back to the original card.', 'status': 'failed', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40963,
+     "seconds": 28.7,
+     "usage": {
+      "prompt": 39752,
+      "completion": 1211,
+      "usd": 0.08652
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 35080,
+     "seconds": 25.6,
+     "usage": {
+      "prompt": 33929,
+      "completion": 1151,
+      "usd": 0.07549
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Both return requests have been submitted successfully.\\n\\n- **#W5490111** \u2192 status **return requested**  \\n  - Returning item IDs: **4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)**  \\n  - Refund to: **credit_card_3124723 (Visa \u2022\u2022\u2022\u20227285)**\\n\\n- **#W7387996** \u2192 status **return requested**  \\n  - Returning item ID: **5796612084 (Gaming Mouse)**  \\n  - Refund to: **paypal_9497703 (PayPal)**\\n\\nYou\u2019ll receive follow-up email instructions on how/where to return the items.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': '#W5490111'}, {'tool': 'return_delivered_order_items', 'order_id': '#W7387996'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 54990,
+     "seconds": 35.2,
+     "usage": {
+      "prompt": 53523,
+      "completion": 1467,
+      "usd": 0.114203
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 33936,
+     "seconds": 24.6,
+     "usage": {
+      "prompt": 32978,
+      "completion": 958,
+      "usd": 0.071124
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return request has been submitted.\\n\\n### Return placed\\n- **Order:** #W5490111  \\n- **Status:** `return requested`  \\n- **Items being returned:**\\n  - Water Bottle \u2014 **4579334072**\\n  - Action Camera \u2014 **6117189161**\\n  - Backpack \u2014 **4947717507**\\n- **Refund method:** original card **credit_card_3124723** (Visa ****7285)\\n\\nYou\u2019ll receive a follow-up email with instructions on how and where to send the items back.', 'status': 'failed', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': '#W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 59730,
+     "seconds": 39.4,
+     "usage": {
+      "prompt": 58305,
+      "completion": 1425,
+      "usd": 0.121984
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1 (1 with other arguments: item_ids=['4579334072', '1421289881', '6117189161', '4947717507'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return request has been submitted.\\n\\n- **Order:** #W5490111  \\n- **Status:** **return requested**  \\n- **Items:** 4579334072, 1421289881, 6117189161, 4947717507 (all items)  \\n- **Refund method:** original Visa (**credit_card_3124723**, ending **7285**)\\n\\nYou\u2019ll receive a follow-up **email with instructions** on how and where to return the items.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 45267,
+     "seconds": 29.3,
+     "usage": {
+      "prompt": 44247,
+      "completion": 1020,
+      "usd": 0.091712
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return requests have been submitted.\\n\\n## Return requested\\n### Order **#W5490111**\\n- **Status:** return requested  \\n- **Items:** 4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)  \\n- **Refund method:** Visa **\u2022\u2022\u2022\u2022 7285** (credit_card_3124723)\\n\\n### Order **#W7387996**\\n- **Status:** return requested  \\n- **Items:** 5796612084 (Gaming Mouse)  \\n- **Refund method:** **PayPal** (paypal_9497703)\\n\\nYou\u2019ll receive follow-up emails with instructions on how and where to return the items.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}, {'tool': 'return_delivered_order_items', 'order_id': 'W7387996'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 52478,
+     "seconds": 31.4,
+     "usage": {
+      "prompt": 51203,
+      "completion": 1275,
+      "usd": 0.107455
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Both return requests have been submitted successfully.\\n\\n### Return requested: **Order #W5490111**\\n- **Status:** return requested  \\n- **Items:** 4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)  \\n- **Refund method:** **credit_card_3124723** (Visa \u2022\u2022\u2022\u20227285)\\n\\n### Return requested: **Order #W7387996**\\n- **Status:** return requested  \\n- **Items:** 5796612084 (Gaming Mouse)  \\n- **Refund method:** **paypal_9497703** (PayPal)\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send the items back.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}, {'tool': 'return_delivered_order_items', 'order_id': 'W7387996'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 47621,
+     "seconds": 27.5,
+     "usage": {
+      "prompt": 46335,
+      "completion": 1286,
+      "usd": 0.09909
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1 (1 with other arguments: payment_method_id='paypal_9497703')"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'I can\u2019t submit that return with **PayPal** for order **#W5490111** because returns must be refunded to **the original payment method** (or to an existing gift card). This order was originally paid with **credit_card_3124723**.\\n\\nHere are the return details you requested (for **#W5490111**):\\n- Return item **4579334072** (Water Bottle)\\n- Return item **6117189161** (Action Camera)\\n- Return item **4947717507** (Backpack)\\n- Refund method: **credit_card_3124723** (original payment method)\\n\\nPlease confirm **yes/no**: Do you want me to place the return request for these 3 items and refund to **credit_card_3124723**?\\n\\nIf you still want PayPal refunds, we *can* return your **#W7387996** item (**5796612084 Gaming Mouse**) and refund that one to **paypal_9497703**\u2014tell me if you want to include it.', 'status': 'failed', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 39037,
+     "seconds": 31.2,
+     "usage": {
+      "prompt": 37937,
+      "completion": 1100,
+      "usd": 0.08179
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return has been submitted.\\n\\n## Return requested\\n- **Order:** #W5490111  \\n- **Items to return:**  \\n  - 4579334072 \u2014 Water Bottle  \\n  - 6117189161 \u2014 Action Camera  \\n  - 4947717507 \u2014 Backpack  \\n- **Refund method:** **credit_card_3124723** (Visa \u2022\u2022\u2022\u2022 7285)  \\n- **Order status:** **return requested**\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send the items back.', 'status': 'resolved', 'writes': [{'tool': 'return_delivered_order_items', 'order_id': 'W5490111'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 39886,
+     "seconds": 28.3,
+     "usage": {
+      "prompt": 38795,
+      "completion": 1091,
+      "usd": 0.083165
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return request has been submitted for **Order #W5490111**.\\n\\n- **Return status:** **return requested**\\n- **Items being returned:** 4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)\\n- **Refund method:** original payment method **Visa \u2022\u20227285** (credit_card_3124723)\\n\\nYou\u2019ll receive a follow-up email with instructions on how and where to send the items back.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 41361,
+     "seconds": 27.7,
+     "usage": {
+      "prompt": 40282,
+      "completion": 1079,
+      "usd": 0.085599
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return has been submitted.\\n\\n- **Order:** #W5490111  \\n- **Return requested for items:** 4579334072 (Water Bottle), 6117189161 (Action Camera), 4947717507 (Backpack)  \\n- **Refund method:** **Visa \u2022\u2022\u2022\u20227285** (payment method **credit_card_3124723**)  \\n- **New status:** **return requested**\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send the items back. If you also want to return the **Gaming Mouse** from order **#W7387996**, tell me and I can start that return too.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46896,
+     "seconds": 31.1,
+     "usage": {
+      "prompt": 45622,
+      "completion": 1274,
+      "usd": 0.097674
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Order **#W7387996** is also **delivered**, so it can\u2019t be canceled\u2014but it\u2019s eligible for a **return**.\\n\\n**Order #W7387996 details**\\n- **Item:** Gaming Mouse \u2014 item **5796612084** \u2014 $158.89  \\n- **Paid with:** **PayPal paypal_9497703**  \\n- **Status:** delivered\\n\\nFor a return, the refund can go to the **original payment method** (in this case, PayPal) or to an **existing gift card**.\\n\\nIf you want to return it, please confirm:\\n1) Return item **5796612084** (Gaming Mouse), and  \\n2) Refund to **PayPal (original)** or **gift card**.\\n\\nReply **yes** with your refund choice and I\u2019ll submit the return request.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 59553,
+     "seconds": 36.5,
+     "usage": {
+      "prompt": 58221,
+      "completion": 1332,
+      "usd": 0.120535
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Your return has been submitted.\\n\\n- **Order:** #W5490111  \\n- **Status:** **return requested**  \\n- **Items being returned:**  \\n  - 4579334072 (Water Bottle)  \\n  - 6117189161 (Action Camera)  \\n  - 4947717507 (Backpack)  \\n- **Refund method:** **credit_card_3124723 (Visa \u2022\u20227285)**\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send the items back.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 47391,
+     "seconds": 33.2,
+     "usage": {
+      "prompt": 46036,
+      "completion": 1355,
+      "usd": 0.099533
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '13', 'last_reply': 'Return request submitted successfully.\\n\\n- **Order:** #W5490111  \\n- **Status:** return requested  \\n- **Items being returned (item ids):** 4579334072, 6117189161, 4947717507  \\n- **Refund method:** **credit_card_3124723** (Visa ****7285)\\n\\nYou\u2019ll receive a follow-up email with instructions on how and where to return the items.', 'status': 'failed', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 48500,
+     "seconds": 31.9,
+     "usage": {
+      "prompt": 47335,
+      "completion": 1165,
+      "usd": 0.099146
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "2/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": "fix fails live: the model fails the task without the bug",
+   "fix": {
+    "label": "fixed",
+    "passes": "2/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {}
+}

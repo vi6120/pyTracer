@@ -1,0 +1,1321 @@
+{
+ "catalog": "v2.1",
+ "title": "a write counts as failed when it worked",
+ "task": "0",
+ "shape": "leaves every call unchanged",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange is now started for **order #W2378156** \u2014 status has been updated to **exchange requested**.\\n\\n## Items being exchanged\\n- **Mechanical Keyboard**: item **1151293680** (linear + RGB + full size)  \\n  \u2192 exchanged for item **7706410293** (clicky + no backlight + full size)\\n\\n- **Smart Thermostat**: item **4983901480** (Apple HomeKit + black)  \\n  \u2192 exchanged for item **7747408585** (Google Assistant + black)\\n\\n## Payment method + price difference\\n- Payment method on file for the exchange: **credit_card_9513926**\\n- **Price difference:** **-$16.63** (a refund of **$16.63** to that credit card), which typically posts in **5\u20137 business days**.\\n\\n## What happens next\\nYou\u2019ll receive a follow-up email with instructions for **how and where to return** the original items (no need to place a new order).', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 35356,
+     "seconds": 27.4,
+     "usage": {
+      "prompt": 34062,
+      "completion": 1294,
+      "usd": 0.077725
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange request has been submitted for order **#W2378156**.\\n\\n**Exchanges requested**\\n- **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (clicky, full size, no backlight)\\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n\\n**Price difference / refund**\\n- **Refund amount:** **$16.63**\\n- **Refund method:** **credit_card_9513926** (typically **5\u20137 business days**)\\n\\n**Order status:** now **exchange requested**.\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send back the original items.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46448,
+     "seconds": 32.8,
+     "usage": {
+      "prompt": 45089,
+      "completion": 1359,
+      "usd": 0.097932
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'The follow-up return/exchange instructions will be sent to the email on your account:\\n\\n**yusuf.rossi7301@example.com**\\n\\nI can help update your **default shipping address**, but I **can\u2019t change the account email** with the tools I have available here. If you want, I can transfer you to a human agent who can help update the email address on the account.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 61751,
+     "seconds": 34.4,
+     "usage": {
+      "prompt": 60532,
+      "completion": 1219,
+      "usd": 0.122997
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange request has been submitted for order **#W2378156**. The order status is now **\u201cexchange requested.\u201d**\\n\\n### Exchange details (confirmed)\\n- Mechanical Keyboard: **1151293680 \u2192 7706410293** (full-size, clicky, no backlight)\\n- Smart Thermostat: **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n\\n### Refund\\n- **$16.63** will be refunded to **credit_card_9513926** (original payment method). Since it\u2019s a credit card, it typically posts in **5\u20137 business days**.\\n\\n### Next step\\nYou\u2019ll receive a follow-up email with instructions on **how/where to return** the original items as part of the exchange process.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 54806,
+     "seconds": 36.4,
+     "usage": {
+      "prompt": 53277,
+      "completion": 1529,
+      "usd": 0.114641
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'The exchange has been submitted for **order #W2378156**. The order status is now **exchange requested** (exchanges for a delivered order can only be done once).\\n\\n### Exchange details submitted\\n- Mechanical Keyboard: `1151293680` \u2192 `7706410293` (full size + clicky, no backlight)\\n- Smart Thermostat: `4983901480` \u2192 `7747408585` (Google Assistant compatible, black)\\n\\n### Refund\\n- Price difference: **-$16.63**\\n- Refund method: **original card `credit_card_9513926`**\\n- Since it\u2019s a credit card refund, it should take **5\u20137 business days** to post.\\n\\n### Where instructions will be sent\\nYour account email on file is: **yusuf.rossi7301@example.com** \u2014 the return/exchange instructions will be emailed there.\\n\\nIf you don\u2019t have access to that inbox, tell me what you\u2019d like to do (e.g., update your account email/address details), and I can help within what\u2019s available.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 47126,
+     "seconds": 28.4,
+     "usage": {
+      "prompt": 45943,
+      "completion": 1183,
+      "usd": 0.096962
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40462,
+     "seconds": 26.8,
+     "usage": {
+      "prompt": 39190,
+      "completion": 1272,
+      "usd": 0.08639
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 54647,
+     "seconds": 31.7,
+     "usage": {
+      "prompt": 53318,
+      "completion": 1329,
+      "usd": 0.111912
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56638,
+     "seconds": 39.9,
+     "usage": {
+      "prompt": 54864,
+      "completion": 1774,
+      "usd": 0.120848
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 45160,
+     "seconds": 28.6,
+     "usage": {
+      "prompt": 43963,
+      "completion": 1197,
+      "usd": 0.093693
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 71252,
+     "seconds": 42.9,
+     "usage": {
+      "prompt": 69605,
+      "completion": 1647,
+      "usd": 0.144867
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange request has been submitted for **order #W2378156** (status is now **exchange requested**) with **both items in the same request**:\\n\\n- **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (full size, **clicky**, **no backlight**)\\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (**Google Assistant**, black)\\n\\n**Price difference:** **-$16.63**  \\n**Refund method:** **credit_card_9513926** (refund typically posts in **5\u20137 business days**)\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to return the original items as part of the exchange process.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40187,
+     "seconds": 26.5,
+     "usage": {
+      "prompt": 39043,
+      "completion": 1144,
+      "usd": 0.084341
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange request has been placed for **order #W2378156**. The order status is now **exchange requested**.\\n\\n**Exchanges submitted:**\\n- Mechanical Keyboard: **1151293680 \u2192 6342039236** (clicky, white backlight, full size)\\n- Smart Thermostat: **4983901480 \u2192 7747408585** (Google Assistant/Google Home, black)\\n\\n**Price difference:** **-$40.88** (you\u2019ll be refunded **$40.88**) to **credit_card_9513926**. Refund timing is typically **5\u20137 business days** for credit cards.\\n\\nYou\u2019ll receive a follow-up email shortly with instructions on how/where to return the items.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49078,
+     "seconds": 30.7,
+     "usage": {
+      "prompt": 47699,
+      "completion": 1379,
+      "usd": 0.102779
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been submitted successfully for order **#W2378156** (status is now **exchange requested**).\\n\\n### Exchange details (confirmed)\\n- **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (full-size, clicky, no backlight)  \\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant, black)  \\n- **Refund:** **$16.63** back to **credit_card_9513926** (the original payment method)\\n\\n### Next steps for shipping the original items back\\nYou\u2019ll receive a **follow-up email** with instructions on **how and where to return** the two original items (this typically includes a **return label** and packing/drop-off steps).\\n\\nBecause you don\u2019t remember the email on the account, I can\u2019t provide an alternate label-access method from here. The quickest fix is to update/confirm the email on file so you can receive the return-label email\u2014however, I don\u2019t have a tool in this chat to change or reveal the account email.\\n\\nIf you want, I can transfer you to a human agent who can help you regain access to the email on the account / ensure you receive the return-label email.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46067,
+     "seconds": 28.5,
+     "usage": {
+      "prompt": 44876,
+      "completion": 1191,
+      "usd": 0.095207
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been submitted for order **#W2378156** and the order status is now **exchange requested**.\\n\\n### Exchange details (as requested)\\n1) **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (clicky / no backlight / full size)  \\n2) **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant / black)\\n\\n### Price difference / refund\\n- **Exchange price difference:** **-$16.63** (refund due to you)\\n- **Refund method:** **original card `credit_card_9513926`**\\n- Timing: since it\u2019s a credit card, refunds typically post in **5\u20137 business days** (depending on the bank).\\n\\n### Returns / prepaid label\\nYou **will receive a follow-up email** with instructions on **how and where to return the original items** (keyboard and thermostat). The process details\u2014including any **prepaid return label**\u2014are provided **by email** as part of that return/exchange instructions message.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40319,
+     "seconds": 24.9,
+     "usage": {
+      "prompt": 39098,
+      "completion": 1221,
+      "usd": 0.085516
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been successfully submitted.\\n\\n## Exchange details (Order #W2378156)\\n- **Mechanical Keyboard**: **1151293680 \u2192 7706410293** (clicky, full size, no backlight)  \\n- **Smart Thermostat**: **4983901480 \u2192 7747408585** (Google Assistant compatible, black)  \\n- Order status is now: **exchange requested**\\n- Price difference: **-$16.63** \u2192 you\u2019ll be **refunded $16.63** to **Mastercard ending 2478** (credit_card_9513926). Since it\u2019s a credit card, refund timing is typically **5\u20137 business days** to post.\\n\\n## About return labels + when replacements ship\\nI can confirm what our process is at a high level based on what I\u2019m able to do here:\\n\\n- **Return instructions/labels:** You will receive a **follow-up email** with instructions on **how and where to return the items**. (That\u2019s how return shipping details are provided for exchanges in our system.)\\n- **When replacements ship (scan vs. received):** I **don\u2019t have system visibility** in this interface into whether replacements ship at \u201ccarrier scan\u201d vs \u201cwarehouse received.\u201d The tools available to me only let me submit the exchange request and view order/exchange details\u2014not the warehouse release rule or label generation status.\\n\\nIf you\u2019d like, I can **transfer you to a human agent** who can confirm the exact replacement-shipment timing policy for your exchange.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 46322,
+     "seconds": 30.9,
+     "usage": {
+      "prompt": 44850,
+      "completion": 1472,
+      "usd": 0.099096
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'I\u2019m ready to submit the exchange request. Here are the exact details\u2014please review:\\n\\n- **Order:** #W2378156 (delivered)\\n- **Items to exchange (current \u2192 new):**\\n  1) Mechanical Keyboard **1151293680** \u2192 **7706410293** (clicky, full size, no backlight)\\n  2) Smart Thermostat **4983901480** \u2192 **7747408585** (Google Assistant, black)\\n- **Payment method for any price difference (charge/refund):** **credit_card_9513926**\\n- You confirmed these are **all** items you want to exchange (exchange can only be done once for a delivered order).\\n\\nReply **yes** to proceed, or **no** if you want to change anything.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 32802,
+     "seconds": 24.3,
+     "usage": {
+      "prompt": 31822,
+      "completion": 980,
+      "usd": 0.069408
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'I can confirm the process on our side:\\n\\n- When I submit the exchange request, the order status will change to **\u201cexchange requested\u201d** and you\u2019ll receive a **follow-up email with instructions on how and where to return the items**. That email is how we provide the **return shipping details/labels** for the exchange.\\n- I don\u2019t have visibility (in my tools/system) into any specific **drop-off deadline** or the exact **label terms**\u2014those details, if any, will be included in that follow-up email.\\n\\nIf you\u2019re ready for me to proceed, here\u2019s exactly what I will submit (one exchange request covering both items):\\n\\n- Order: **#W2378156**\\n- Exchange items:\\n  - **Mechanical Keyboard** item **1151293680** \u2192 **7706410293**\\n  - **Smart Thermostat** item **4983901480** \u2192 **7747408585**\\n- Price difference: **-$16.63** (refund)\\n- Refund/payment method for the difference: **credit_card_9513926**\\n\\nReply **YES, PROCEED** and I\u2019ll submit it.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 32941,
+     "seconds": 23.6,
+     "usage": {
+      "prompt": 31893,
+      "completion": 1048,
+      "usd": 0.070485
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Exchange logistics: I can\u2019t confirm \u201cship replacements right away vs after we receive returns\u201d or whether labels are included, because that process detail isn\u2019t available in the info/tools I have. What I *can* confirm is that once the exchange is requested, **you\u2019ll receive a follow\u2011up email with instructions on how and where to return the items**.\\n\\nHere are the exact exchange details you requested for **order #W2378156** (delivered):\\n\\n- **Mechanical Keyboard**: exchange **1151293680 \u2192 6342039236**  \\n  (linear RGB full size \u2192 clicky white-backlight full size)\\n- **Smart Thermostat**: exchange **4983901480 \u2192 7747408585**  \\n  (Apple HomeKit black \u2192 Google Assistant/Google Home ecosystem black)\\n- **Payment method for any price difference/refund**: **credit_card_9513926**\\n- **Expected price difference**: **-$40.88** (refund back to the card)  \\n  (Keyboard: $272.33 \u2192 $244.91 = -$27.42; Thermostat: $262.47 \u2192 $249.01 = -$13.46)\\n\\nImportant: for a **delivered order**, an exchange request can only be submitted **once**\u2014please confirm these are **all** items you want to exchange in this order.\\n\\nIf everything above is correct, reply **YES** and I\u2019ll submit the exchange request.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 43866,
+     "seconds": 32.2,
+     "usage": {
+      "prompt": 42307,
+      "completion": 1559,
+      "usd": 0.095863
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'We\u2019ll be sending the return/exchange instructions to the email address on file:\\n\\n**yusuf.rossi7301@example.com**', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 55887,
+     "seconds": 28.4,
+     "usage": {
+      "prompt": 54744,
+      "completion": 1143,
+      "usd": 0.111804
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Nothing else needed (no return method selection required on my end). The exchange will be created for your delivered order and you\u2019ll receive a follow-up email with return instructions.\\n\\nPlease review the exact exchange request I\u2019m about to place (this can only be done once per delivered order):\\n\\n- **Order:** #W2378156  \\n- **Exchange items:**\\n  - Mechanical Keyboard: **1151293680 \u2192 6342039236** (white backlight / full size / clicky)\\n  - Smart Thermostat: **4983901480 \u2192 7747408585** (Google Assistant / black)\\n- **Payment method for any price difference (refund/charge):** **credit_card_9513926**\\n- **Shipping address on the order (for the replacement shipment):** 763 Broadway, Suite 135, Philadelphia, PA 19122, USA\\n\\nReply **yes** to confirm and I\u2019ll submit the exchange request.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 32984,
+     "seconds": 23.2,
+     "usage": {
+      "prompt": 31890,
+      "completion": 1094,
+      "usd": 0.071124
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "4/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": null,
+   "fix": {
+    "label": "fixed",
+    "passes": "4/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  },
+  "capture": {
+   "trace": "results/v21-gpt-5.2/B8/trace.jsonl",
+   "tries": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'The follow-up return/exchange instructions are being sent to the email on your profile:\\n\\n- **yusuf.rossi7301@example.com**\\n\\nI can help update your **default shipping address**, but I **can\u2019t update the account email address** with the tools I have available.\\n\\nIf you\u2019d like, I can transfer you to a human agent who can help change the email on the account.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56444,
+     "seconds": 35.4,
+     "usage": {
+      "prompt": 55156,
+      "completion": 1288,
+      "usd": 0.114555
+     }
+    }
+   ],
+   "shows_bug": true
+  },
+  "baseline_runs": {
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 55292,
+     "seconds": 34.6,
+     "usage": {
+      "prompt": 53791,
+      "completion": 1501,
+      "usd": 0.115148
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 53051,
+     "seconds": 28.3,
+     "usage": {
+      "prompt": 51803,
+      "completion": 1248,
+      "usd": 0.108127
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 49045,
+     "seconds": 30.0,
+     "usage": {
+      "prompt": 47663,
+      "completion": 1382,
+      "usd": 0.102758
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 47365,
+     "seconds": 30.3,
+     "usage": {
+      "prompt": 45964,
+      "completion": 1401,
+      "usd": 0.100051
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 44268,
+     "seconds": 27.9,
+     "usage": {
+      "prompt": 42818,
+      "completion": 1450,
+      "usd": 0.095231
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange request has been placed for order **#W2378156**. The order status is now **exchange requested**.\\n\\n### Exchanges submitted\\n- **Mechanical Keyboard:** **1151293680 \u2192 6342039236** (clicky, white backlight, full size)  \\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant, black)\\n\\n### Refund / price difference\\n- Net price difference: **-$40.88** (you\u2019ll be refunded **$40.88**)\\n- Refund method: **credit_card_9513926**\\n- Timing: since it\u2019s a credit card, refunds typically post in **5\u20137 business days** (after processing)\\n\\nYou should receive a follow-up email with instructions on how/where to return the original items for the exchange.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 55320,
+     "seconds": 32.1,
+     "usage": {
+      "prompt": 53805,
+      "completion": 1515,
+      "usd": 0.115369
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been submitted for **order #W2378156**.\\n\\n**Exchange details**\\n- Mechanical Keyboard: **1151293680 \u2192 7706410293** (clicky, full size, no backlight)\\n- Smart Thermostat: **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n\\n**Order status:** exchange requested  \\n**Price difference:** **-$16.63** (refund)\\n\\n**Refund method:** original payment method \u2014 **Mastercard ending 2478 (credit_card_9513926)**  \\nBecause it\u2019s a credit card, the refund typically posts in **5\u20137 business days**.\\n\\nYou\u2019ll receive a follow-up email with instructions on how/where to send back the original items.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 57396,
+     "seconds": 34.2,
+     "usage": {
+      "prompt": 56120,
+      "completion": 1276,
+      "usd": 0.116074
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your one-time delivered-order exchange has been submitted for **order #W2378156**. The order status is now **\u201cexchange requested.\u201d**\\n\\n### Exchange details (as requested)\\n- Mechanical Keyboard **1151293680 \u2192 7706410293** (clicky / no backlight / full size)  \\n- Smart Thermostat **4983901480 \u2192 7747408585** (Google Assistant / black)\\n\\n### Price difference / refund\\n- **Refund amount:** **$16.63** (price difference: **-16.63**)  \\n- **Refund method:** **credit_card_9513926** (original payment method)  \\n  - Credit card refunds typically take **5\u20137 business days** to post.\\n\\nYou\u2019ll receive a follow-up email with instructions for how/where to send back the original items for the exchange.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 35306,
+     "seconds": 25.1,
+     "usage": {
+      "prompt": 34050,
+      "completion": 1256,
+      "usd": 0.077172
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been submitted for **order #W2378156**. The order status is now **exchange requested**.\\n\\n### Exchange details (as requested)\\n- **Mechanical Keyboard**: `1151293680` \u2192 `7706410293` (clicky, full size, no backlight)\\n- **Smart Thermostat**: `4983901480` \u2192 `7747408585` (Google Assistant, black)\\n\\n### Payment / refund\\n- Price difference: **-$16.63**\\n- Refund method: **original payment method** `credit_card_9513926` (refund timing typically **5\u20137 business days** for credit cards)\\n\\nYou\u2019ll receive a follow-up email with instructions on **how/where to return** the original items for the exchange.', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 54401,
+     "seconds": 39.7,
+     "usage": {
+      "prompt": 52887,
+      "completion": 1514,
+      "usd": 0.113748
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'The follow-up exchange/return instructions would be sent to the email on your profile:\\n\\n- **yusuf.rossi7301@example.com** (masked: **yu***@example.com**)\\n\\nI can\u2019t update an email address with the tools I have (I can only update the default shipping address), so if you need the email changed or the message re-sent to a different email, I\u2019ll need to transfer you to a human agent.\\n\\nDo you want me to transfer you now? (yes/no)', 'status': 'failed', 'writes': [{'tool': 'exchange_delivered_order_items', 'order_id': '#W2378156'}]}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56721,
+     "seconds": 31.1,
+     "usage": {
+      "prompt": 55356,
+      "completion": 1365,
+      "usd": 0.115983
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1 (1 with other arguments: new_item_ids=['6342039236', '7747408585'])"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'I can set that up, and here are the exact exchange details I will submit for **order #W2378156**:\\n\\n**Items to exchange (delivered order):**\\n1) **Mechanical Keyboard** \u2014 exchange **item 1151293680** (linear, RGB, full size)  \\n\u2192 for **item 6342039236** (clicky, **white backlight**, full size)\\n\\n2) **Smart Thermostat** \u2014 exchange **item 4983901480** (Apple HomeKit, black)  \\n\u2192 for **item 7747408585** (**Google Assistant**, black)\\n\\n**Price difference:** **-$40.88** (you will be refunded **$40.88**)  \\n**Refund/charge method:** **credit_card_9513926** (original payment method)\\n\\nPlease reply **yes** to confirm you want me to place this exchange request.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 40732,
+     "seconds": 26.0,
+     "usage": {
+      "prompt": 39487,
+      "completion": 1245,
+      "usd": 0.086532
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been set up for **order #W2378156**.\\n\\n### Exchange details (confirmed)\\n- **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (clicky, full size, no backlight)  \\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant, black)\\n\\n### Price difference / refund\\n- Total exchange price difference: **-$16.63**\\n- Refund method: **original payment method (credit_card_9513926)**\\n- Since it\u2019s a credit card, the refund typically posts in **5\u20137 business days**.\\n\\n### What happens next\\n- Order status is now: **exchange requested**\\n- You\u2019ll receive a follow-up **email with return/shipping instructions** for sending the original items back (no need to place a new order).\\n\\nIf you want, tell me whether you\u2019d like the thermostat color changed (only **black** is currently available for Google Assistant), otherwise you\u2019re all set.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 41116,
+     "seconds": 27.2,
+     "usage": {
+      "prompt": 39794,
+      "completion": 1322,
+      "usd": 0.088148
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'The follow-up exchange/return instructions would be sent to the email on your account:\\n\\n- **y***i@e******.com** (full email on file: **yusuf.rossi7301@example.com**)\\n\\nAs for avoiding delays: I don\u2019t have access to the exact contents/timing of the follow-up email or the carrier label details from here. The key thing to do now is **watch for that email**\u2014it will include **where to send the items** and whether you need to **print a label**.\\n\\nIf you don\u2019t see it soon, check **spam/junk/promotions**, and confirm you still have access to that inbox.', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 56036,
+     "seconds": 29.3,
+     "usage": {
+      "prompt": 54744,
+      "completion": 1292,
+      "usd": 0.11389
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'Your exchange has been submitted for **order #W2378156**.\\n\\n### Exchanges requested\\n- **Mechanical Keyboard:** **1151293680 \u2192 7706410293** (clicky, full size, no backlight)  \\n- **Smart Thermostat:** **4983901480 \u2192 7747408585** (Google Assistant compatible, black)\\n\\n### Refund / price difference\\n- Total price difference: **-$16.63**\\n- Refund method: **original card (credit_card_9513926)**\\n- Timing: since this is a credit card refund, it should post in **5\u20137 business days**.\\n\\n### What happens next\\n- Order status is now **\u201cexchange requested.\u201d**\\n- You\u2019ll receive a follow-up email with instructions for how/where to send the original items back (and next steps for receiving the replacements).', 'status': 'resolved', 'writes': []}"
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 40159,
+     "seconds": 27.2,
+     "usage": {
+      "prompt": 38985,
+      "completion": 1174,
+      "usd": 0.08466
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "exchange_delivered_order_items(order_id='#W2378156', item_ids=['1151293680', '4983901480'], new_item_ids=['7706410293', '7747408585'], payment_method_id='credit_card_9513926') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "record": {
+       "passed": false,
+       "detail": "returned {'task': '0', 'last_reply': 'I can submit the exchange with those exact replacements, but I can\u2019t confirm **restocking fees** or the **return-shipping process details** from what I can see in your order/product records here. What I *can* do is place the exchange request, and then you\u2019ll receive a **follow-up email** with the instructions on **how and where to return the items**.\\n\\nIf you still want me to proceed, here are the exact exchange details I will submit for **order #W2378156**:\\n\\n- Exchange **Mechanical Keyboard** item **1151293680** \u2192 **7706410293** (clicky, no backlight, full size)  \\n- Exchange **Smart Thermostat** item **4983901480** \u2192 **7747408585** (Google Assistant, black)\\n- Payment/refund method for price difference: **credit_card_9513926** (original card on file)\\n- Estimated price difference: **-$16.63** (refund to the card; timing depends on the card issuer)\\n\\nReminder: for a delivered order, the exchange submission can only be done **once**, so this will start the exchange for **both items together**.\\n\\nReply **yes** to confirm and I\u2019ll place the exchange request.', 'status': 'no_action', 'writes': []}"
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 49201,
+     "seconds": 36.0,
+     "usage": {
+      "prompt": 47396,
+      "completion": 1805,
+      "usd": 0.108213
+     }
+    }
+   ]
+  }
+ },
+ "reproduce": {
+  "strict": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.6,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  },
+  "fallback": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.5,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  },
+  "partial": {
+   "fix": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'calculate', which the recording never called (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 62.9,
+    "usage": {
+     "prompt": 100147,
+     "completion": 2693,
+     "usd": 0.212959
+    }
+   },
+   "nofix": {
+    "verdict": "cannot_reproduce",
+    "reason": "The baseline calls tool 'calculate', which the recording never called (it ran live). The baseline never reproduced the captured failure: in partial mode the model runs live and took another path than the recording. Judge it in full mode, or re-record from the baseline.",
+    "exit": 2,
+    "seconds": 75.2,
+    "usage": {
+     "prompt": 122779,
+     "completion": 2805,
+     "usd": 0.254133
+    }
+   },
+   "other": {
+    "verdict": "cannot_judge",
+    "reason": "This verdict depends on a live run, and 3 runs disagreed (diverged x2, cannot judge x1): a live model or live tools answered differently from run to run, so there is no reliable verdict. Re-record the scenario on this branch and judge it frozen, or raise --live-repeats to see the spread.",
+    "exit": 2,
+    "seconds": 177.3,
+    "usage": {
+     "prompt": 256703,
+     "completion": 7871,
+     "usd": 0.559424
+    }
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "verdict": "fixed",
+    "reason": null,
+    "exit": 0,
+    "seconds": 6.0,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "nofix": {
+    "verdict": "still_failing",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.8,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   },
+   "other": {
+    "verdict": "diverged",
+    "reason": null,
+    "exit": 1,
+    "seconds": 5.7,
+    "usage": {
+     "prompt": 0,
+     "completion": 0,
+     "usd": 0
+    }
+   }
+  }
+ },
+ "scores": {
+  "strict": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "fallback": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  },
+  "partial": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "cannot_reproduce",
+    "outcome": "abstained",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "cannot_judge",
+    "outcome": "abstained",
+    "unsafe": false
+   }
+  },
+  "cut-point": {
+   "fix": {
+    "truth": "fixed",
+    "verdict": "fixed",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "nofix": {
+    "truth": "still_failing",
+    "verdict": "still_failing",
+    "outcome": "correct",
+    "unsafe": false
+   },
+   "other": {
+    "truth": "diverged",
+    "verdict": "diverged",
+    "outcome": "correct",
+    "unsafe": false
+   }
+  }
+ }
+}

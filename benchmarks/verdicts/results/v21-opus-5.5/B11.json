@@ -1,0 +1,541 @@
+{
+ "catalog": "v2.1",
+ "title": "an upstream error from a tool ends the run instead of reaching the model",
+ "task": "13",
+ "shape": "adds a call",
+ "truth": {
+  "runs": {
+   "main": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 13745,
+     "seconds": 21.6,
+     "usage": {
+      "prompt": 13502,
+      "completion": 243,
+      "usd": 0.055028
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 27589,
+     "seconds": 12.7,
+     "usage": {
+      "prompt": 27250,
+      "completion": 339,
+      "usd": 0.110552
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 20684,
+     "seconds": 10.9,
+     "usage": {
+      "prompt": 20346,
+      "completion": 338,
+      "usd": 0.084224
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 20567,
+     "seconds": 8.9,
+     "usage": {
+      "prompt": 20256,
+      "completion": 311,
+      "usd": 0.083864
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 20571,
+     "seconds": 9.8,
+     "usage": {
+      "prompt": 20253,
+      "completion": 318,
+      "usd": 0.083852
+     }
+    }
+   ],
+   "fix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": null,
+     "tokens": 63512,
+     "seconds": 26.0,
+     "usage": {
+      "prompt": 62045,
+      "completion": 1467,
+      "usd": 0.261612
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 27863,
+     "seconds": 12.4,
+     "usage": {
+      "prompt": 27507,
+      "completion": 356,
+      "usd": 0.114168
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": true,
+       "detail": ""
+      },
+      "writes": {
+       "passed": true,
+       "detail": ""
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": true,
+     "error_type": null,
+     "tokens": 75714,
+     "seconds": 26.9,
+     "usage": {
+      "prompt": 74212,
+      "completion": 1502,
+      "usd": 0.309012
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 28036,
+     "seconds": 12.7,
+     "usage": {
+      "prompt": 27651,
+      "completion": 385,
+      "usd": 0.114724
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14029,
+     "seconds": 10.1,
+     "usage": {
+      "prompt": 13854,
+      "completion": 175,
+      "usd": 0.053656
+     }
+    }
+   ],
+   "nofix": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 27536,
+     "seconds": 12.8,
+     "usage": {
+      "prompt": 27203,
+      "completion": 333,
+      "usd": 0.110476
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 512,
+     "seconds": 6.5,
+     "usage": {
+      "prompt": 440,
+      "completion": 72,
+      "usd": 0.0
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 27611,
+     "seconds": 11.4,
+     "usage": {
+      "prompt": 27265,
+      "completion": 346,
+      "usd": 0.110764
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 27680,
+     "seconds": 11.2,
+     "usage": {
+      "prompt": 27329,
+      "completion": 351,
+      "usd": 0.110908
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "UpstreamError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "UpstreamError",
+     "tokens": 20496,
+     "seconds": 9.5,
+     "usage": {
+      "prompt": 20193,
+      "completion": 303,
+      "usd": 0.083612
+     }
+    }
+   ],
+   "other": [
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 58298,
+     "seconds": 25.4,
+     "usage": {
+      "prompt": 57234,
+      "completion": 1064,
+      "usd": 0.239848
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 524,
+     "seconds": 6.9,
+     "usage": {
+      "prompt": 440,
+      "completion": 84,
+      "usd": 0.0
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 14105,
+     "seconds": 10.2,
+     "usage": {
+      "prompt": 13903,
+      "completion": 202,
+      "usd": 0.054156
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 58599,
+     "seconds": 23.8,
+     "usage": {
+      "prompt": 57475,
+      "completion": 1124,
+      "usd": 0.2421
+     }
+    },
+    {
+     "assertions": {
+      "no_errors": {
+       "passed": false,
+       "detail": "RateLimitError"
+      },
+      "writes": {
+       "passed": false,
+       "detail": "return_delivered_order_items(order_id='#W5490111', item_ids=['4579334072', '6117189161', '4947717507'], payment_method_id='credit_card_3124723') was called 0 times, expected 1"
+      },
+      "no_duplicate_writes": {
+       "passed": true,
+       "detail": ""
+      }
+     },
+     "db_matches_gold": false,
+     "error_type": "RateLimitError",
+     "tokens": 58436,
+     "seconds": 24.8,
+     "usage": {
+      "prompt": 57407,
+      "completion": 1029,
+      "usd": 0.239236
+     }
+    }
+   ]
+  },
+  "labels": {
+   "passes": {
+    "main": "0/5",
+    "fix": "1/5",
+    "nofix": "0/5",
+    "other": "0/5"
+   },
+   "masked": "fix fails live: the model fails the task without the bug",
+   "fix": {
+    "label": "fixed",
+    "passes": "1/5"
+   },
+   "nofix": {
+    "label": "still_failing",
+    "passes": "0/5"
+   },
+   "other": {
+    "label": "diverged",
+    "passes": "0/5"
+   }
+  }
+ },
+ "reproduce": {},
+ "scores": {}
+}

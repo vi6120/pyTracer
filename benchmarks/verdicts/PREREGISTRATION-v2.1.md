@@ -152,3 +152,50 @@ The first review (Karthik Jamadgni Ramesh, askdesk) was assisted by an AI pre-ch
 and is published as such (`real_issues/review/`). A review without AI assistance, of
 the v2.1 versions of the five ports, is under way (Neeranjan Jayamurugan Karthikeyani)
 and will be published with v2.1 whatever it says.
+
+## 12. Amendment, 6 December 2026 (before run B)
+
+Made after run A and before run B, tagged `bench-v2.1-prereg-amended`. pyTracer is
+unchanged: the amended tag holds the same pyTracer as `bench-v2.1-prereg`, and only
+the benchmark's recording rule below differs. Agreed by the four reviewers and vi6120.
+
+**What run A showed.** B5's bug truncates a return's items to 2. Live, `main` fails
+through it in 4 of 5 runs (the return is made with 2 items) and fails another way in
+1 (the model never makes the return). B5 declares its failure as `writes` failing,
+which both do, so the recording rule kept run A's first try, which was of the second
+kind. Replayed, no branch reaches the changed code, and pyTracer reported every
+branch `still_failing`: 6 of run A's 8 wrong verdicts. Of the bugs run A recorded, B5
+is the only one whose kept recording fails differently from `main`'s usual live
+failure (`check_amendment.py`).
+
+**The change, for every bug.** A recording try is kept only if it shows its declared
+failure and, where that failure includes `writes`, the write fails the way it most
+often fails in `main`'s live runs: made with other arguments, or not made (read from
+the `writes` check's detail). Nothing else changes: the bugs, tasks, branches,
+checks, labels, masking rules, repeats, settings, metrics and predictions P1 to P7
+stay as registered.
+
+**How run A is reported.** As registered: its numbers, B5's six wrong verdicts
+included, are the headline. Beside them, disclosed as a second line, run A rescored
+under the rule: B5's kept recording is rejected and run A made no further try, so B5
+is masked (what another try would have recorded is unknown without running one).
+Strict and fallback then have 0 wrong of 27 verdicts, cut-point 1 wrong of 27,
+partial 1 wrong of 27; unsafe stays 0 in every setting.
+
+**What the rule is expected to do on run B** (stated before it runs):
+- no kept recording fails `writes` differently from `main`'s most common live write
+  failure;
+- recording may need more tries, and bugs on task 13 (B5, B15) may be masked more
+  often;
+- P8 (added for run B only): if B5 is scored on Opus 5.5, none of its strict
+  verdicts is wrong.
+
+**Not amended, reported as found:** a failing `other` whose symptom is the same as the
+bug it replaces (B3's, which shares B11's bug) is labelled diverged though no judge
+comparing outcomes can tell the two apart (F18); fixing it changes a label, so it
+waits for v2.2's catalogue. pyTracer's partial mode compares the text a live model
+put in a failed check, so a `nofix` failing the same check reads as diverged (F19);
+and a frozen replay cannot see that a branch's change is never reached on the
+recorded path (F17's product side). Those are fixed in pyTracer after run B, and, as
+section 10 allows, both runs' recordings are then replayed with the fixed pyTracer
+and those numbers published beside the registered ones, never instead of them.

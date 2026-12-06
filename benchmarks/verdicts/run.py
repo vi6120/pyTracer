@@ -257,6 +257,7 @@ def capture(
     """
     trace = out / bug.key / "trace.jsonl"
     target = _bug_failure(main_runs)
+    write_target = _bug_write_failure(main_runs)
     tries: list[dict[str, Any]] = []
     for _ in range(CAPTURE_TRIES):
         mark = len(_ledger_entries())
@@ -286,20 +287,52 @@ def capture(
                 "usage": _usage_since(mark),
             }
         )
-        if _shows_bug(bug, tries[-1], target):
+        if _shows_bug(bug, tries[-1], target, write_target):
             return {"trace": str(trace), "tries": tries, "shows_bug": True}
     return {"trace": str(trace), "tries": tries, "shows_bug": False}
 
 
-def _shows_bug(bug: Bug, run: dict[str, Any], target: tuple[str, ...] | None) -> bool:
+def _write_failure(run: dict[str, Any]) -> str | None:
+    """How a run failed its ``writes`` check: ``"other-arguments"`` when the expected
+    write was made with other arguments, ``"not-made"`` when it was not made at all,
+    None when the check passed or is absent. Read from the check's detail, which
+    names the calls made with other arguments."""
+    check = (run.get("assertions") or {}).get("writes")
+    if not check or check["passed"]:
+        return None
+    detail = check.get("detail") or ""
+    return "other-arguments" if "with other arguments" in detail else "not-made"
+
+
+def _bug_write_failure(runs: list[dict[str, Any]]) -> str | None:
+    """How ``main``'s live runs most often fail ``writes`` (the first seen on a tie)."""
+    seen = [w for w in map(_write_failure, runs) if w is not None]
+    return collections.Counter(seen).most_common(1)[0][0] if seen else None
+
+
+def _shows_bug(
+    bug: Bug,
+    run: dict[str, Any],
+    target: tuple[str, ...] | None,
+    write_target: str | None = None,
+) -> bool:
     """Whether a recording try shows the bug: the failure the bug declares (its
     checks in ``fails`` failed, those in ``passes`` passed), else v2's rule: the most
-    common failure of ``main``'s live runs."""
+    common failure of ``main``'s live runs.
+
+    Amendment (6 December 2026, PREREGISTRATION-v2.1.md section 12): where the
+    declared failure includes ``writes``, the write must also fail the way it most
+    often fails in ``main``'s live runs, made with other arguments or not made. Both
+    fail the same check, so the check's name alone kept a recording of B5 in which
+    the model never made the write the bug is in."""
     if bug.reproduces:
         passed = {name: a["passed"] for name, a in (run.get("assertions") or {}).items()}
-        return all(passed.get(n) is False for n in bug.reproduces["fails"]) and all(
+        declared = all(passed.get(n) is False for n in bug.reproduces["fails"]) and all(
             passed.get(n) is True for n in bug.reproduces.get("passes", [])
         )
+        if declared and "writes" in bug.reproduces["fails"] and write_target is not None:
+            return _write_failure(run) == write_target
+        return declared
     return target is not None and _failure(run) == target
 
 

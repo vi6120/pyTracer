@@ -507,3 +507,47 @@ def test_a_counterfactual_verdict_says_what_was_edited_and_why() -> None:
     nofail = _run([_cf(passed=True)])
     why = explain_reproduction(nofail, cand, classify_reproduction(nofail, cand))["s"]
     assert "the baseline passed" in why
+
+
+# --- A changed model call evaluated live (--evaluate-changed-prompts) ---------------
+
+def _evaluated(detail: str, signature: str, *, live: bool = True) -> dict[str, Any]:
+    """B3 of the v2.1 benchmark: the fix changes a model call's input, which runs live;
+    the live model then makes only calls the recording has, and fails `writes`."""
+    calls = ["llm 'support-agent'"] if live else []
+    return {
+        **_scenario(passed=False, unrecorded=calls, evaluated=True),
+        "mode": "full", "live_fallbacks": calls,
+        "assertions": [{"name": "writes", "passed": False, "detail": detail, "signature": signature}],
+    }
+
+
+def test_a_verdict_from_a_model_call_evaluated_live_says_so() -> None:
+    from pytracer_runner import explain_reproduction
+
+    base = _run([_evaluated("exchange was called 0 times", "exchange called 0 of 1", live=False)])
+    cand = _run([_evaluated("exchange was called 0 times", "exchange called 0 of 1")])
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.STILL_FAILING}
+    reason = explain_reproduction(base, cand, verdicts)["s"]
+    assert "llm 'support-agent' changed, so it ran live (--evaluate-changed-prompts)" in reason
+    assert "not a frozen result" in reason
+
+
+def test_a_model_call_evaluated_live_is_compared_by_signature() -> None:
+    # The live model worded the failure its own way: the same failure all the same.
+    base = _run([_evaluated("exchange was called 0 times", "exchange called 0 of 1", live=False)])
+    cand = _run([_evaluated("exchange was called 0 times (1 with other arguments: ...)",
+                            "exchange called 0 of 1")])
+    assert classify_reproduction(base, cand) == {"s": Outcome.STILL_FAILING}
+
+
+def test_a_frozen_run_with_the_flag_on_gets_no_live_note() -> None:
+    # The flag alone changes nothing: no model call ran live, so the verdict is frozen.
+    from pytracer_runner import explain_reproduction
+
+    base = _run([_evaluated("d", "x", live=False)])
+    cand = _run([_evaluated("d", "x", live=False)])
+    verdicts = classify_reproduction(base, cand)
+    assert verdicts == {"s": Outcome.STILL_FAILING}
+    assert explain_reproduction(base, cand, verdicts) == {}

@@ -21,33 +21,114 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/nav.js" defer></script>
 <style>
-  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.09em;
-             text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
-  .prose h1 { margin-bottom: 14px; }
-  .lead-xl { font-size: 20px; line-height: 1.5; color: var(--muted); margin: 0 0 8px; }
-  .rules { list-style: none; padding: 0; margin: 18px 0; }
-  .rules li { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 10px 0; background: var(--panel); }
-  .rules b { color: var(--text); }
-  .cmp { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 15px; }
-  .cmp th, .cmp td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
-  .cmp thead th { background: var(--panel); font-weight: 700; }
+  /* Benchmarks page: a hero band, a sticky section menu, and study cards in a grid,
+     each with its key numbers as bars and the full results one click away. */
+  .bx-hero { background: linear-gradient(180deg, var(--accent-soft), var(--bg)); border-bottom: 1px solid var(--border); }
+  .bx-hero .inner { max-width: var(--maxw); margin: 0 auto; padding: 64px 24px 40px; }
+  .bx-hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.12; letter-spacing: -0.025em;
+                font-weight: 600; margin: 0 0 18px; max-width: 900px; }
+  .bx-hero h1 .soft { color: var(--muted); }
+  .bx-hero .lead { font-size: 19px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 680px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .stat b { display: block; font-size: 28px; font-weight: 650; letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums; color: var(--text); }
+  .stat span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
+
+  .bx { max-width: var(--maxw); margin: 0 auto; padding: 8px 24px 80px;
+        display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 40px; }
+  .bx-nav { position: sticky; top: 84px; align-self: start; padding-top: 44px; }
+  .bx-nav a { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em;
+              text-transform: uppercase; color: var(--muted); padding: 7px 0 7px 12px;
+              border-left: 2px solid var(--border); }
+  .bx-nav a:hover { color: var(--text); text-decoration: none; }
+  .bx-nav a.on { color: var(--accent); border-left-color: var(--accent); }
+
+  .bx section { scroll-margin-top: 80px; }
+  .bx h2 { font-size: 30px; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 8px; }
+  .bx .sub { color: var(--muted); font-size: 16.5px; margin: 0 0 22px; max-width: 640px; }
+
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; list-style: none; padding: 0; margin: 0; }
+  .rules li { border-top: 2px solid var(--border); padding: 14px 4px 0; font-size: 15px; color: var(--muted); }
+  .rules li b { display: block; color: var(--text); font-size: 15.5px; margin-bottom: 4px; }
+  .rules .n { font-family: var(--mono); font-size: 11.5px; color: var(--accent); letter-spacing: 0.06em; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cards.one { grid-template-columns: minmax(0, 1fr); }
+  .sc { background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+        padding: 22px 22px 18px; display: flex; flex-direction: column; min-width: 0; }
+  .sc .meta { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+              color: var(--muted); margin: 0 0 10px; }
+  .sc .meta .pre { color: var(--accent); }
+  .sc h3 { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 8px; }
+  .sc .q { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .sc .sum { font-size: 15px; margin: 0 0 4px; }
+  .sc .hl { margin: 14px 0 0; font-size: 15px; }
+  .sc .hl b { font-size: 22px; letter-spacing: -0.01em; margin-right: 6px; }
+
+  .m { margin: 18px 0 0; }
+  .m-h { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+         color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .r { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 7px 0 0; }
+  .r span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
+  .r em { font-style: normal; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text); }
+  .r i { grid-column: 1 / -1; display: block; height: 5px; margin-top: 6px; border-radius: 3px;
+         background: linear-gradient(90deg, var(--accent) var(--w), color-mix(in srgb, var(--border) 70%, transparent) var(--w)); }
+  .r.alt span, .r.alt em { color: var(--muted); }
+  .r.alt i { background: linear-gradient(90deg, color-mix(in srgb, var(--muted) 55%, transparent) var(--w),
+                                         color-mix(in srgb, var(--border) 70%, transparent) var(--w)); }
+  .m-f { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+
+  details.more { margin-top: auto; padding-top: 14px; }
+  details.more summary { cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--accent);
+                         padding-top: 12px; border-top: 1px solid var(--border); margin-top: 14px; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: " +"; }
+  details.more[open] summary::after { content: " \2212"; }
+  details.more > *:not(summary) { font-size: 15px; }
+  details.more p, details.more li { color: var(--text); }
+  details.more ul { padding-left: 20px; }
+
+  .cmp { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 14px; }
+  .cmp th, .cmp td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .cmp thead th { background: var(--panel-2); font-weight: 650; }
   .cmp td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .note { color: var(--muted); font-size: 13.5px; margin: 4px 0 18px; }
-  .card-b { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0;
-            background: var(--panel); }
-  .card-b h3 { margin: 0 0 6px; font-size: 17px; }
-  .card-b .q { color: var(--muted); margin: 0 0 8px; }
-  .card-b p:last-child, .card-b ul:last-child { margin-bottom: 0; }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
-         text-transform: uppercase; border-radius: 999px; padding: 3px 10px; margin: 0 0 8px; }
-  .tag.done { background: var(--accent-soft); color: var(--accent); }
-  .tag.next { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .tw { overflow-x: auto; }
+
+  .bx .note { font-size: 14px; margin: 12px 0; }
+  .bx .note strong { margin-right: 4px; }
+
+  .next-list { border-top: 1px solid var(--border); }
+  .next-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px;
+              padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .next-row .when { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+                    color: var(--muted); padding-top: 4px; }
+  .next-row h3 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .next-row p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .chips span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
+                border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: var(--bg); }
+
   .cta-band { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 16px;
-              padding: 28px 26px; margin: 34px 0 8px; text-align: center; }
-  .cta-band h2 { margin: 0 0 8px; padding: 0; border: none; }
+              padding: 28px 26px; margin: 44px 0 0; text-align: center; }
+  .cta-band h2 { margin: 0 0 8px; font-size: 26px; }
   .cta-band p { color: var(--muted); margin: 0 auto 18px; max-width: 560px; }
   .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  @media (max-width: 640px) { .cmp { font-size: 13.5px; } .cmp th, .cmp td { padding: 8px 9px; } }
+
+  @media (max-width: 960px) {
+    .bx { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .bx-nav { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .bx-hero .inner { padding: 40px 16px 28px; }
+    .bx { padding: 0 16px 64px; }
+    .cards, .rules { grid-template-columns: minmax(0, 1fr); }
+    .stat b { font-size: 24px; }
+    .next-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .bx h2 { font-size: 25px; }
+  }
 </style>
 </head>
 <body>
@@ -67,332 +148,529 @@
     </div>
   </header>
 
-  <main class="prose">
-    <h1>What we measured, and what we measure next.</h1>
-    <p class="lead-xl">Every number on this page comes with its hardware, its date, the version
-    it was measured on, and a command to rerun it. Where we have not measured something yet,
-    we say so instead of estimating.</p>
-
-    <h2>How we benchmark</h2>
-    <ul class="rules">
-      <li><b>Rerunnable.</b> The scripts live in the repository
-      (<a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks">benchmarks/</a>), so
-      you can run the same test on your own machine.</li>
-      <li><b>Hardware, date and version on every number.</b> Laptop numbers are labelled as
-      laptop numbers. Each result says which version it was measured on.</li>
-      <li><b>Written down before the run.</b> The verdict benchmark's bugs, rules and
-      predictions were fixed and tagged in git before it ran
-      (<a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/verdicts/PREREGISTRATION.md">pre-registration</a>),
-      and every prediction is reported, including the one that failed.</li>
-      <li><b>The bad cases too.</b> Abstentions, the request that failed, and the worst case
-      next to the typical one.</li>
-      <li><b>Compared with running it live, not with other vendors.</b> We do not publish
-      numbers for tools we did not run ourselves.</li>
-    </ul>
-
-    <h2>Verdict trust</h2>
-
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026 &middot; pre-registered</span>
-      <h3>When pyTracer says fixed, is it right? (seeded-bug benchmark v2)</h3>
-      <p class="q">Does a verdict hold up on a real agent, and does pyTracer say so when it cannot know?</p>
-      <p>15 bugs planted in a customer-support agent on tau2-bench retail: 5 from our first
-      benchmark, 5 whose fix leaves every call unchanged, and 5 ported from real bugs in agent
-      frameworks, drawn at random by a rule fixed beforehand. Each bug has a fix, a cosmetic
-      non-fix, and a fix that adds a different bug. Ground truth is measured live: every branch
-      run 5 times with GPT-5.2 as the agent and the simulated customer. Three bugs were masked
-      (GPT-5.2 never showed the bug, or failed even with the fix) and are not scored, as the
-      pre-registration requires, leaving 12 bugs and 36 verdicts per setting.</p>
-      <table class="cmp">
-        <thead><tr><th>Setting</th><th>Correct</th><th>Abstained</th><th>Wrong</th><th>Broken branch called fixed</th><th>Said fixed, was fixed</th></tr></thead>
-        <tbody>
-          <tr><td>strict (everything frozen)</td><td class="num">20 of 36</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b> of 23</td><td class="num">4 of 4</td></tr>
-          <tr><td>fallback</td><td class="num">20</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">4 of 4</td></tr>
-          <tr><td>partial (model live)</td><td class="num">7</td><td class="num">27</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">3 of 3</td></tr>
-          <tr><td>cut-point (experimental, reported apart)</td><td class="num">32</td><td class="num">1</td><td class="num">3</td><td class="num"><b>0</b></td><td class="num">10 of 10</td></tr>
-          <tr><td>rerun live 5 times, majority (the alternative)</td><td class="num">24</td><td class="num">0</td><td class="num">12</td><td class="num">0</td><td class="num">n/a</td></tr>
-        </tbody>
-      </table>
-      <p class="note">GPT-5.2 on Azure Foundry, 28 November 2026, on <code>main</code> after 0.1.4.
-      With 0 of 23, the 95% upper bound on the unsafe rate is 15%: a small sample, which the
-      mutation benchmark below narrows.</p>
-      <ul>
-        <li><b>Strict abstains when a fix changes the calls</b> (14 of 36), naming the call
-        it cannot judge. Cut-point replay, frozen up to the first changed call and live after
-        it, judges most of them: 32 of 36 correct.</li>
-        <li><b>Rerunning live cannot tell a new failure from the old one</b>, so most of its
-        wrong verdicts are branches that broke in a new way. On fixes and non-fixes it was close
-        to right (11 of 12 and 12 of 12). A strict replay cost 12,100 tokens per verdict against
-        231,000 for five live runs; cut-point between 12,100 and about 57,000 (its live calls
-        were not counted).</li>
-        <li><b>The wrong verdicts:</b> one bug's recording was a run where the model never made
-        the refund, so no fix could pass in it (a gap in the benchmark's recording rule, still
-        scored wrong); the others come from a single live model run inside a replay (partial,
-        or cut-point after the cut), which pyTracer's reason flags as not a frozen result.</li>
-        <li><b>Predictions:</b> five of six held. The one that failed: every broken
-        <code>other</code> branch of the bugs whose fix leaves the calls unchanged would be
-        reported diverged; one was reported still failing (the recording above).</li>
-        <li><b>Run on GPT-5.2 only.</b> The pre-registration also planned a run on Opus 5.5; it
-        was moved, before it ran, to the next version of the benchmark so both models run on the
-        improved one.</li>
-      </ul>
-      <p class="note">The five ported bugs were checked against their original issues by an
-      outside reviewer, Karthik Jamadgni Ramesh (askdesk): four faithful, one partly faithful
-      (B13: the same effect, a different cause). He used an AI assistant that had first drafted
-      its own pre-check of the ports; that pre-check and his full disclosure are
-      <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/real_issues/review">linked here</a>. Data,
-      every verdict and its reason, and how to rescore:
-      <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/results/v2-gpt-5.2">results/v2-gpt-5.2</a>.</p>
+  <div class="bx-hero">
+    <div class="inner">
+      <h1>What we measured. <span class="soft">Every number with its hardware, date and version, and a command to rerun it.</span></h1>
+      <p class="lead">Where we have not measured something yet, we say so instead of estimating.
+      The bad cases are here too: abstentions, wrong verdicts and the request that failed.</p>
+      <div class="stats">
+        <div class="stat"><b>0 of 23</b><span>broken branches reported fixed, in every setting (pre-registered, GPT-5.2)</span></div>
+        <div class="stat"><b>0 of 660</b><span>unsafe verdicts on mechanical bugs, in every setting</span></div>
+        <div class="stat"><b>0 of 360</b><span>strict replays that disagreed, against 6% of live runs</span></div>
+        <div class="stat"><b>3,600/s</b><span>spans for 30 minutes through one gateway, none lost</span></div>
+      </div>
     </div>
+  </div>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026</span>
-      <h3>660 verdicts on mechanical bugs (scripted mutation benchmark)</h3>
-      <p class="q">Does the verdict logic hold across many kinds of bug, not just 15?</p>
-      <p>Every flipped comparison, emptied string, removed statement and swapped exception in
-      the agent's glue code (70 mutants, made by rule), on six scripted conversations where the
-      model and the customer reply from a fixed script: 220 cases, each with the same fix,
-      non-fix and other-bug branches, judged in every setting. No model is called. It tests the
-      verdict logic, not how live models behave.</p>
-      <table class="cmp">
-        <thead><tr><th>Setting</th><th>Correct of 660</th><th>Abstained</th><th>Wrong</th><th>Unsafe</th><th>Said fixed, was fixed</th></tr></thead>
-        <tbody>
-          <tr><td>strict</td><td class="num">522 (79%)</td><td class="num">133</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">173 of 173</td></tr>
-          <tr><td>fallback</td><td class="num">554 (84%)</td><td class="num">101</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
-          <tr><td>partial</td><td class="num">554 (84%)</td><td class="num">99</td><td class="num">7</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
-          <tr><td>cut-point</td><td class="num">617 (93%)</td><td class="num">38</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">204 of 204</td></tr>
-        </tbody>
-      </table>
-      <p class="note">0 unsafe of 660 in every setting: a 95% upper bound of 0.6% on the unsafe
-      rate. 18 of the 70 mutants are not shown by any of the six conversations and are listed.</p>
-      <p><b>It found a bug in pyTracer.</b> Every wrong verdict above has one cause: when the agent
-      recovered from a tool error and then failed another way, the failure's fingerprint keyed
-      on the handled error, so a branch that broke differently was called still failing instead
-      of diverged. It was never unsafe, and it is fixed
-      (<a href="https://github.com/vi6120/pyTracer/pull/200">#200</a>). The numbers above are for
-      the version that ran. Rerun with the fix on 5 December, the same 220 cases:</p>
-      <table class="cmp">
-        <thead><tr><th>Setting</th><th>Correct of 660</th><th>Wrong</th><th>Unsafe</th></tr></thead>
-        <tbody>
-          <tr><td>strict</td><td class="num">527 (80%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
-          <tr><td>fallback</td><td class="num">559 (85%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
-          <tr><td>partial</td><td class="num">559 (85%)</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
-          <tr><td>cut-point</td><td class="num">622 (94%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
-        </tbody>
-      </table>
-      <p class="note">Exactly the 20 verdicts the bug affected changed, each from still failing to
-      the correct diverged; nothing else moved. The two left are partial mode on one case,
-      where the model runs live.</p>
-    </div>
+  <div class="bx">
+    <nav class="bx-nav" aria-label="On this page">
+      <a href="#method">How we benchmark</a>
+      <a href="#trust">Verdict trust</a>
+      <a href="#cost">Cost and speed</a>
+      <a href="#infra">Infrastructure</a>
+      <a href="#next">Measuring next</a>
+      <a href="#run">Run them yourself</a>
+    </nav>
 
-    <h2>Determinism, cost and overhead</h2>
+    <main>
+      <section id="method">
+        <h2>How we benchmark</h2>
+        <p class="sub">Five rules every result on this page follows.</p>
+        <ul class="rules">
+          <li><span class="n">01</span><b>Rerunnable</b>The scripts live in the repository
+          (<a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks">benchmarks/</a>), so
+          you can run the same test on your own machine.</li>
+          <li><span class="n">02</span><b>Hardware, date and version on every number</b>Laptop
+          numbers are labelled as laptop numbers. Each result says which version it was measured on.</li>
+          <li><span class="n">03</span><b>Written down before the run</b>The verdict benchmark's
+          bugs, rules and predictions were fixed and tagged in git before it ran
+          (<a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/verdicts/PREREGISTRATION.md">pre-registration</a>),
+          and every prediction is reported, including the one that failed.</li>
+          <li><span class="n">04</span><b>The bad cases too</b>Abstentions, the request that
+          failed, and the worst case next to the typical one.</li>
+          <li><span class="n">05</span><b>Compared with running it live, not with other vendors</b>We
+          do not publish numbers for tools we did not run ourselves.</li>
+        </ul>
+      </section>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026</span>
-      <h3>Flaky live runs versus frozen replay</h3>
-      <p class="q">Will replay make my agent tests stop flaking?</p>
-      <table class="cmp">
-        <thead><tr><th></th><th>Live runs</th><th>Strict replays</th></tr></thead>
-        <tbody>
-          <tr><td>Branches that gave different answers across runs</td><td class="num">14 of 60</td><td class="num"><b>0 of 36</b></td></tr>
-          <tr><td>Single runs that disagreed with their branch's majority</td><td class="num">29 of 480 (6%)</td><td class="num"><b>0 of 360</b></td></tr>
-        </tbody>
-      </table>
-      <p class="note">From the seeded-bug benchmark's own live runs (5 or 10 per branch), and 10
-      strict replays per branch, each in a fresh process with no model API key. Stable is not
-      the same as right: 14 of the 36 replayed branches are a stable abstention.</p>
-    </div>
+      <section id="trust">
+        <h2>Verdict trust</h2>
+        <p class="sub">When pyTracer says a branch is fixed, is it right, and does it say so when it cannot know?</p>
+        <div class="cards one">
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026</span>
-      <h3>Replay versus running live: time and tokens</h3>
-      <p class="q">What does one check of a branch cost each way?</p>
-      <table class="cmp">
-        <thead><tr><th>Check</th><th>Median time</th><th>Model tokens</th></tr></thead>
-        <tbody>
-          <tr><td>One live run (480 runs)</td><td class="num">32.8 s</td><td class="num">44,590</td></tr>
-          <tr><td>Strict replay</td><td class="num">5.5 s</td><td class="num">0 (no model call)</td></tr>
-          <tr><td>Fallback or cut-point replay</td><td class="num">5.8 s</td><td>live only after leaving the recording; not measured</td></tr>
-          <tr><td>Partial replay</td><td class="num">67.6 s</td><td>the model live for the baseline and the branch; not measured</td></tr>
-        </tbody>
-      </table>
-      <p class="note">GPT-5.2 agent and customer, tau2-bench retail. The run had no token ledger,
-      so cost in dollars and the tokens of the settings that call the model are not measured.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">28 Nov 2026 &middot; <span class="pre">pre-registered</span> &middot; seeded-bug benchmark v2</p>
+            <h3>When pyTracer says fixed, is it right?</h3>
+            <p class="q">Does a verdict hold up on a real agent, and does pyTracer say so when it cannot know?</p>
+            <p class="sum">15 bugs planted in a customer-support agent on tau2-bench retail, each with
+            a fix, a non-fix and a fix that adds a different bug; ground truth measured live on GPT-5.2.
+            12 bugs scored, 36 verdicts per setting.</p>
+            <p class="hl"><b>0 of 23</b>broken branches reported fixed, in every setting.</p>
+            <div class="cards">
+              <div class="m">
+                <div class="m-h">Correct, of 36 verdicts</div>
+                <div class="r"><span>Strict (everything frozen)</span><em>20</em><i style="--w:55.6%"></i></div>
+                <div class="r"><span>Fallback</span><em>20</em><i style="--w:55.6%"></i></div>
+                <div class="r"><span>Partial (model live)</span><em>7</em><i style="--w:19.4%"></i></div>
+                <div class="r"><span>Cut-point (experimental)</span><em>32</em><i style="--w:88.9%"></i></div>
+                <div class="r alt"><span>Rerun live 5 times (the alternative)</span><em>24</em><i style="--w:66.7%"></i></div>
+              </div>
+              <div class="m">
+                <div class="m-h">Wrong, of 36 verdicts</div>
+                <div class="r"><span>Strict</span><em>2</em><i style="--w:5.6%"></i></div>
+                <div class="r"><span>Fallback</span><em>2</em><i style="--w:5.6%"></i></div>
+                <div class="r"><span>Partial</span><em>2</em><i style="--w:5.6%"></i></div>
+                <div class="r"><span>Cut-point</span><em>3</em><i style="--w:8.3%"></i></div>
+                <div class="r alt"><span>Rerun live 5 times</span><em>12</em><i style="--w:33.3%"></i></div>
+                <p class="m-f">The rest abstained, naming why. Rerunning live never abstains.</p>
+              </div>
+            </div>
+            <details class="more">
+              <summary>Details, every number and the caveats</summary>
+              <p>15 bugs planted in a customer-support agent on tau2-bench retail: 5 from our first
+              benchmark, 5 whose fix leaves every call unchanged, and 5 ported from real bugs in agent
+              frameworks, drawn at random by a rule fixed beforehand. Each bug has a fix, a cosmetic
+              non-fix, and a fix that adds a different bug. Ground truth is measured live: every branch
+              run 5 times with GPT-5.2 as the agent and the simulated customer. Three bugs were masked
+              (GPT-5.2 never showed the bug, or failed even with the fix) and are not scored, as the
+              pre-registration requires, leaving 12 bugs and 36 verdicts per setting.</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Setting</th><th>Correct</th><th>Abstained</th><th>Wrong</th><th>Broken branch called fixed</th><th>Said fixed, was fixed</th></tr></thead>
+                <tbody>
+                  <tr><td>strict (everything frozen)</td><td class="num">20 of 36</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b> of 23</td><td class="num">4 of 4</td></tr>
+                  <tr><td>fallback</td><td class="num">20</td><td class="num">14</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">4 of 4</td></tr>
+                  <tr><td>partial (model live)</td><td class="num">7</td><td class="num">27</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">3 of 3</td></tr>
+                  <tr><td>cut-point (experimental, reported apart)</td><td class="num">32</td><td class="num">1</td><td class="num">3</td><td class="num"><b>0</b></td><td class="num">10 of 10</td></tr>
+                  <tr><td>rerun live 5 times, majority (the alternative)</td><td class="num">24</td><td class="num">0</td><td class="num">12</td><td class="num">0</td><td class="num">n/a</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> GPT-5.2 on Azure Foundry, 28 November 2026, on
+              <code>main</code> after 0.1.4. With 0 of 23, the 95% upper bound on the unsafe rate is
+              15%: a small sample, which the mutation benchmark below narrows.</p>
+              <ul>
+                <li><b>Strict abstains when a fix changes the calls</b> (14 of 36), naming the call
+                it cannot judge. Cut-point replay, frozen up to the first changed call and live after
+                it, judges most of them: 32 of 36 correct.</li>
+                <li><b>Rerunning live cannot tell a new failure from the old one</b>, so most of its
+                wrong verdicts are branches that broke in a new way. On fixes and non-fixes it was close
+                to right (11 of 12 and 12 of 12). A strict replay cost 12,100 tokens per verdict against
+                231,000 for five live runs; cut-point between 12,100 and about 57,000 (its live calls
+                were not counted).</li>
+                <li><b>The wrong verdicts:</b> one bug's recording was a run where the model never made
+                the refund, so no fix could pass in it (a gap in the benchmark's recording rule, still
+                scored wrong); the others come from a single live model run inside a replay (partial,
+                or cut-point after the cut), which pyTracer's reason flags as not a frozen result.</li>
+                <li><b>Predictions:</b> five of six held. The one that failed: every broken
+                <code>other</code> branch of the bugs whose fix leaves the calls unchanged would be
+                reported diverged; one was reported still failing (the recording above).</li>
+                <li><b>Run on GPT-5.2 only.</b> The pre-registration also planned a run on Opus 5.5; it
+                was moved, before it ran, to the next version of the benchmark so both models run on the
+                improved one.</li>
+              </ul>
+              <p class="note"><strong>Note:</strong> The five ported bugs were checked against their
+              original issues by an outside reviewer, Karthik Jamadgni Ramesh (askdesk): four faithful,
+              one partly faithful (B13: the same effect, a different cause). He used an AI assistant
+              that had first drafted its own pre-check of the ports; that pre-check and his full
+              disclosure are
+              <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/real_issues/review">linked here</a>.
+              Data, every verdict and its reason, and how to rescore:
+              <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/results/v2-gpt-5.2">results/v2-gpt-5.2</a>.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026 &middot; gated in CI</span>
-      <h3>SDK overhead</h3>
-      <p class="q">Will it slow my agent down?</p>
-      <p>A recorded 20-span agent run with the model and tools stubbed, 1,000 runs per
-      configuration, interleaved, on an Apple M1 Pro with Python 3.12: the SDK adds
-      <b>3.0 ms per run</b> at the median (about 156 &micro;s per span), 0.011% of the 27.6 s the
-      run waited on its model. Without redaction it adds 0.9 ms. Shipping spans over HTTP costs
-      the agent's thread nothing extra. Every pull request that touches the SDK is compared with
-      its base branch in the same job, and fails if the time added per span grows past 1.25x.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">28 Nov 2026 &middot; rerun 5 Dec 2026 &middot; scripted mutation benchmark</p>
+            <h3>660 verdicts on mechanical bugs</h3>
+            <p class="q">Does the verdict logic hold across many kinds of bug, not just 15?</p>
+            <p class="sum">70 mutants made by rule in the agent's glue code, on six scripted
+            conversations: 220 cases, each judged in every setting. No model is called, so this
+            tests the verdict logic, not how live models behave.</p>
+            <p class="hl"><b>0 of 660</b>unsafe verdicts in every setting (95% upper bound 0.6%).</p>
+            <div class="cards">
+              <div class="m">
+                <div class="m-h">Correct, of 660 (with fix #200)</div>
+                <div class="r"><span>Strict</span><em>527 &middot; 80%</em><i style="--w:79.8%"></i></div>
+                <div class="r"><span>Fallback</span><em>559 &middot; 85%</em><i style="--w:84.7%"></i></div>
+                <div class="r"><span>Partial</span><em>559 &middot; 85%</em><i style="--w:84.7%"></i></div>
+                <div class="r"><span>Cut-point</span><em>622 &middot; 94%</em><i style="--w:94.2%"></i></div>
+              </div>
+              <div class="m">
+                <div class="m-h">Said fixed, was fixed (first run)</div>
+                <div class="r"><span>Strict</span><em>173 of 173</em><i style="--w:100%"></i></div>
+                <div class="r"><span>Fallback</span><em>180 of 180</em><i style="--w:100%"></i></div>
+                <div class="r"><span>Partial</span><em>180 of 180</em><i style="--w:100%"></i></div>
+                <div class="r"><span>Cut-point</span><em>204 of 204</em><i style="--w:100%"></i></div>
+              </div>
+            </div>
+            <details class="more">
+              <summary>Details, both runs and the bug it found</summary>
+              <p>Every flipped comparison, emptied string, removed statement and swapped exception in
+              the agent's glue code (70 mutants, made by rule), on six scripted conversations where the
+              model and the customer reply from a fixed script: 220 cases, each with the same fix,
+              non-fix and other-bug branches, judged in every setting. No model is called. It tests the
+              verdict logic, not how live models behave.</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Setting</th><th>Correct of 660</th><th>Abstained</th><th>Wrong</th><th>Unsafe</th><th>Said fixed, was fixed</th></tr></thead>
+                <tbody>
+                  <tr><td>strict</td><td class="num">522 (79%)</td><td class="num">133</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">173 of 173</td></tr>
+                  <tr><td>fallback</td><td class="num">554 (84%)</td><td class="num">101</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
+                  <tr><td>partial</td><td class="num">554 (84%)</td><td class="num">99</td><td class="num">7</td><td class="num"><b>0</b></td><td class="num">180 of 180</td></tr>
+                  <tr><td>cut-point</td><td class="num">617 (93%)</td><td class="num">38</td><td class="num">5</td><td class="num"><b>0</b></td><td class="num">204 of 204</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> 0 unsafe of 660 in every setting: a 95% upper
+              bound of 0.6% on the unsafe rate. 18 of the 70 mutants are not shown by any of the six
+              conversations and are listed.</p>
+              <p><b>It found a bug in pyTracer.</b> Every wrong verdict above has one cause: when the agent
+              recovered from a tool error and then failed another way, the failure's fingerprint keyed
+              on the handled error, so a branch that broke differently was called still failing instead
+              of diverged. It was never unsafe, and it is fixed
+              (<a href="https://github.com/vi6120/pyTracer/pull/200">#200</a>). The numbers above are for
+              the version that ran. Rerun with the fix on 5 December, the same 220 cases:</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Setting</th><th>Correct of 660</th><th>Wrong</th><th>Unsafe</th></tr></thead>
+                <tbody>
+                  <tr><td>strict</td><td class="num">527 (80%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+                  <tr><td>fallback</td><td class="num">559 (85%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+                  <tr><td>partial</td><td class="num">559 (85%)</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+                  <tr><td>cut-point</td><td class="num">622 (94%)</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> Exactly the 20 verdicts the bug affected changed,
+              each from still failing to the correct diverged; nothing else moved. The two left are
+              partial mode on one case, where the model runs live.</p>
+            </details>
+          </article>
+        </div>
+      </section>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 28 Nov 2026</span>
-      <h3>Trace storage</h3>
-      <p class="q">What does a trace cost to keep?</p>
-      <p>On 9 recorded benchmark runs (174 spans): about 108 KiB per run as written, 6.8 KiB per
-      span, because every model call resends the policy and the conversation so far. zstd makes
-      traces <b>16x smaller</b> (gzip 13.5x), and pyTracer reads and writes
-      <code>.jsonl.zst</code> traces; storing each repeated value once would save only about 3x.</p>
-    </div>
+      <section id="cost">
+        <h2>Determinism, cost and overhead</h2>
+        <p class="sub">Does replay stop flaky tests, what does a check cost, and does the SDK slow the agent down?</p>
+        <div class="cards">
 
-    <h2>Infrastructure and CI</h2>
+          <article class="sc">
+            <p class="meta">28 Nov 2026</p>
+            <h3>Flaky live runs versus frozen replay</h3>
+            <p class="q">Will replay make my agent tests stop flaking?</p>
+            <div class="m">
+              <div class="m-h">Single runs that disagreed with their branch</div>
+              <div class="r alt"><span>Live runs</span><em>29 of 480 &middot; 6%</em><i style="--w:6%"></i></div>
+              <div class="r"><span>Strict replays</span><em>0 of 360</em><i style="--w:0%"></i></div>
+            </div>
+            <div class="m">
+              <div class="m-h">Branches that gave different answers</div>
+              <div class="r alt"><span>Live runs</span><em>14 of 60 &middot; 23%</em><i style="--w:23.3%"></i></div>
+              <div class="r"><span>Strict replays</span><em>0 of 36</em><i style="--w:0%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th></th><th>Live runs</th><th>Strict replays</th></tr></thead>
+                <tbody>
+                  <tr><td>Branches that gave different answers across runs</td><td class="num">14 of 60</td><td class="num"><b>0 of 36</b></td></tr>
+                  <tr><td>Single runs that disagreed with their branch's majority</td><td class="num">29 of 480 (6%)</td><td class="num"><b>0 of 360</b></td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> From the seeded-bug benchmark's own live runs (5
+              or 10 per branch), and 10 strict replays per branch, each in a fresh process with no model
+              API key. Stable is not the same as right: 14 of the 36 replayed branches are a stable
+              abstention.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 26 Oct 2026</span>
-      <h3>Gateway ingestion: throughput, latency and loss</h3>
-      <p class="q">Will the gateway ever be my bottleneck, and does it lose spans?</p>
-      <p>One gateway, Redis queue and single-node ClickHouse from the bench stack, driven by
-      k6 with batches of 20 spans, on an Apple M1 Pro laptop (Docker Desktop with 10 CPUs and
-      8 GB). Every count below is the gateway's own, not k6's.</p>
-      <table class="cmp">
-        <thead><tr><th>Run</th><th>Result</th></tr></thead>
-        <tbody>
-          <tr><td>Ramp to 200 virtual users (2 min)</td><td>The writer's ceiling on this laptop is about <b>3,600 spans/s</b>. Past it the queue fills and the gateway answers 429 (backpressure, by design) instead of dropping spans; every accepted span was written, none dead-lettered.</td></tr>
-          <tr><td>Constant 150 and 180 requests/s (1 min each)</td><td class="num">p95 4.7 ms and 4.9 ms, no errors</td></tr>
-          <tr><td><b>Soak: 3,600 spans/s for 30 minutes</b></td><td>324,001 requests and 6,480,020 spans; <b>0 failed, 0 rejected, 0 backpressured</b>. p95 5.6 ms, median 3.0 ms, worst 329 ms. Accepted equals written (7,424,180 including earlier runs), 0 dead letters, and ClickHouse holds exactly that many distinct span ids. Gateway memory went from 99 MB to 75 MB.</td></tr>
-        </tbody>
-      </table>
-      <p class="note">One laptop, small spans (a few attributes each). Real model spans carry
-      prompts and replies of several kilobytes, so expect lower throughput on real traffic;
-      that is the next ingestion run below.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">28 Nov 2026</p>
+            <h3>Replay versus running live: time and tokens</h3>
+            <p class="q">What does one check of a branch cost each way?</p>
+            <div class="m">
+              <div class="m-h">Median time per check</div>
+              <div class="r"><span>Strict replay</span><em>5.5 s</em><i style="--w:8.1%"></i></div>
+              <div class="r"><span>Fallback or cut-point</span><em>5.8 s</em><i style="--w:8.6%"></i></div>
+              <div class="r alt"><span>One live run</span><em>32.8 s</em><i style="--w:48.5%"></i></div>
+              <div class="r"><span>Partial replay (model live)</span><em>67.6 s</em><i style="--w:100%"></i></div>
+            </div>
+            <div class="m">
+              <div class="m-h">Model tokens per check</div>
+              <div class="r"><span>Strict replay</span><em>0</em><i style="--w:0%"></i></div>
+              <div class="r alt"><span>One live run</span><em>44,590</em><i style="--w:100%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Check</th><th>Median time</th><th>Model tokens</th></tr></thead>
+                <tbody>
+                  <tr><td>One live run (480 runs)</td><td class="num">32.8 s</td><td class="num">44,590</td></tr>
+                  <tr><td>Strict replay</td><td class="num">5.5 s</td><td class="num">0 (no model call)</td></tr>
+                  <tr><td>Fallback or cut-point replay</td><td class="num">5.8 s</td><td>live only after leaving the recording; not measured</td></tr>
+                  <tr><td>Partial replay</td><td class="num">67.6 s</td><td>the model live for the baseline and the branch; not measured</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> GPT-5.2 agent and customer, tau2-bench retail.
+              The run had no token ledger, so cost in dollars and the tokens of the settings that call
+              the model are not measured.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 26 Oct 2026</span>
-      <h3>Two gateways, one of them killed mid-run</h3>
-      <p class="q">If a gateway crashes, do I lose the spans it was holding?</p>
-      <p>Two gateways sharing one Redis stream behind Caddy, at a constant 2,000 spans/s for
-      4 minutes. One gateway was stopped normally and restarted; the other was killed
-      (<code>SIGKILL</code>) and restarted, mid-run.</p>
-      <ul>
-        <li><b>No loss:</b> 480,000 spans accepted, 480,000 distinct span ids stored, nothing
-        left pending.</li>
-        <li><b>p95 stayed at 4.4 ms.</b> The normal stop failed no request; the kill failed
-        one, the request in flight on the killed gateway (the SDK retries it).</li>
-        <li>Delivery is at least once: the killed gateway had written part of a batch without
-        acknowledging it, so its peer wrote that part again. Reads return each span once.</li>
-      </ul>
-    </div>
+          <article class="sc">
+            <p class="meta">28 Nov 2026 &middot; gated in CI</p>
+            <h3>SDK overhead</h3>
+            <p class="q">Will it slow my agent down?</p>
+            <p class="hl"><b>3.0 ms</b>per agent run at the median, 0.011% of the time it waited on its model.</p>
+            <div class="m">
+              <div class="m-h">Added per 20-span run, median</div>
+              <div class="r"><span>With redaction</span><em>3.0 ms</em><i style="--w:100%"></i></div>
+              <div class="r"><span>Without redaction</span><em>0.9 ms</em><i style="--w:30%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <p>A recorded 20-span agent run with the model and tools stubbed, 1,000 runs per
+              configuration, interleaved, on an Apple M1 Pro with Python 3.12: the SDK adds
+              <b>3.0 ms per run</b> at the median (about 156 &micro;s per span), 0.011% of the 27.6 s the
+              run waited on its model. Without redaction it adds 0.9 ms. Shipping spans over HTTP costs
+              the agent's thread nothing extra. Every pull request that touches the SDK is compared with
+              its base branch in the same job, and fails if the time added per span grows past 1.25x.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 26 Oct 2026</span>
-      <h3>Self-hosting on a free-tier VM, with TLS</h3>
-      <p class="q">Can I run the whole stack myself, cheaply?</p>
-      <p>The full deploy stack (gateway, Redis, ClickHouse, Postgres and Caddy) ran on a
-      Google Cloud free-tier e2-micro (1 GB of memory) with 2 GB of swap, using about 690 MB.
-      Caddy obtained a Let's Encrypt certificate on the first try and the SDK delivered spans
-      over HTTPS. A Redis restart under that setup is also how we found and fixed the bug that
-      stopped the gateway writing after an outage (fixed in 0.1.4).</p>
-      <p class="note">It fits, but tightly: for real use start at 2 to 4 GB. ClickHouse's own
-      system logs grow without traffic (about 0.5 GB a week on our hosted server); capping
-      them is on the roadmap.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">28 Nov 2026</p>
+            <h3>Trace storage</h3>
+            <p class="q">What does a trace cost to keep?</p>
+            <p class="hl"><b>16x</b>smaller with zstd, which pyTracer reads and writes.</p>
+            <div class="m">
+              <div class="m-h">Compression of recorded traces</div>
+              <div class="r"><span>zstd</span><em>16x</em><i style="--w:100%"></i></div>
+              <div class="r alt"><span>gzip</span><em>13.5x</em><i style="--w:84.4%"></i></div>
+              <div class="r alt"><span>Each repeated value stored once</span><em>about 3x</em><i style="--w:18.8%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <p>On 9 recorded benchmark runs (174 spans): about 108 KiB per run as written, 6.8 KiB per
+              span, because every model call resends the policy and the conversation so far. zstd makes
+              traces <b>16x smaller</b> (gzip 13.5x), and pyTracer reads and writes
+              <code>.jsonl.zst</code> traces; storing each repeated value once would save only about 3x.</p>
+            </details>
+          </article>
+        </div>
+      </section>
 
-    <div class="card-b">
-      <span class="tag done">Measured &middot; 26 Oct 2026</span>
-      <h3>Verdicts on real pull requests</h3>
-      <p class="q">Do the CI templates work, and is the verdict right?</p>
-      <p>We ran the shipped GitHub Action and <code>/pytracer try</code> on real pull requests
-      in a test repository with a captured failure (an agent that undercounts its sources),
-      installing pyTracer 0.1.4 from PyPI as the templates do, and the GitLab template on
-      gitlab.com:</p>
-      <table class="cmp">
-        <thead><tr><th>Pull request</th><th>Expected</th><th>The posted verdict</th></tr></thead>
-        <tbody>
-          <tr><td>The real fix</td><td>fixed</td><td><b>fixed</b></td></tr>
-          <tr><td>A README change, bug still there</td><td>still failing</td><td><b>still failing</b> (0.1.3 wrongly said diverged)</td></tr>
-          <tr><td>Changes a tool call's arguments</td><td>no verdict, with the reason</td><td><b>cannot judge</b>: "The branch calls tool 'search' with arguments the recording does not have", with the advice to re-record</td></tr>
-        </tbody>
-      </table>
-      <p>Failing pushes opened one GitHub issue and later failures updated it instead of opening
-      duplicates; the GitLab template ran in merge-request and branch pipelines with its JUnit
-      report in the merge request.</p>
-    </div>
+      <section id="infra">
+        <h2>Infrastructure and CI</h2>
+        <p class="sub">Does the gateway hold up, can you host it yourself, and do the CI templates post the right verdict?</p>
+        <div class="cards">
 
-    <div class="card-b">
-      <span class="tag done">Independent testing</span>
-      <h3>An outside study of the verdicts</h3>
-      <p class="q">Does "fixed" mean fixed, on a real agent benchmark?</p>
-      <p>A partner tested 0.1.3 on a public agent benchmark with a planted bug and three
-      candidate branches. Frozen replay was deterministic (20 of 20 identical replays, zero
-      writes), but three verdict behaviours fell short of the docs, including a broken branch
-      reported <b>fixed</b> because its calls had run live. All three are fixed in 0.1.4: a run
-      that leaves its recording gets no verdict and the reason why, and a branch that fails
-      exactly as before is reported still failing. We will link their report when it is
-      public.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">26 Oct 2026 &middot; Apple M1 Pro laptop</p>
+            <h3>Gateway ingestion: throughput, latency and loss</h3>
+            <p class="q">Will the gateway ever be my bottleneck, and does it lose spans?</p>
+            <p class="hl"><b>0 lost</b>of 6,480,020 spans in a 30-minute soak at 3,600 spans/s.</p>
+            <div class="m">
+              <div class="m-h">Latency in the soak</div>
+              <div class="r"><span>Median</span><em>3.0 ms</em><i style="--w:53.6%"></i></div>
+              <div class="r"><span>p95</span><em>5.6 ms</em><i style="--w:100%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details, all three runs</summary>
+              <p>One gateway, Redis queue and single-node ClickHouse from the bench stack, driven by
+              k6 with batches of 20 spans, on an Apple M1 Pro laptop (Docker Desktop with 10 CPUs and
+              8 GB). Every count below is the gateway's own, not k6's.</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Run</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>Ramp to 200 virtual users (2 min)</td><td>The writer's ceiling on this laptop is about <b>3,600 spans/s</b>. Past it the queue fills and the gateway answers 429 (backpressure, by design) instead of dropping spans; every accepted span was written, none dead-lettered.</td></tr>
+                  <tr><td>Constant 150 and 180 requests/s (1 min each)</td><td class="num">p95 4.7 ms and 4.9 ms, no errors</td></tr>
+                  <tr><td><b>Soak: 3,600 spans/s for 30 minutes</b></td><td>324,001 requests and 6,480,020 spans; <b>0 failed, 0 rejected, 0 backpressured</b>. p95 5.6 ms, median 3.0 ms, worst 329 ms. Accepted equals written (7,424,180 including earlier runs), 0 dead letters, and ClickHouse holds exactly that many distinct span ids. Gateway memory went from 99 MB to 75 MB.</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> One laptop, small spans (a few attributes each).
+              Real model spans carry prompts and replies of several kilobytes, so expect lower
+              throughput on real traffic; that is the next ingestion run below.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag done">In CI on every change</span>
-      <h3>Framework coverage</h3>
-      <p class="q">Does it work with my framework and version?</p>
-      <table class="cmp">
-        <thead><tr><th>Adapter</th><th>Tested at</th></tr></thead>
-        <tbody>
-          <tr><td>LangGraph</td><td>LangGraph 1.2.11 with langchain-core 1.4.7 (the minimum), and current releases</td></tr>
-          <tr><td>OpenAI Agents SDK</td><td>0.20.0 (the minimum, and the version that installs beside CrewAI) and 0.22.1</td></tr>
-          <tr><td>CrewAI</td><td>1.15.20 (the minimum) and 1.15.30</td></tr>
-          <tr><td>AutoGen</td><td>0.4.0, 0.4.9, 0.6.2, 0.7.2 and 0.7.5: each range of what AutoGen reports is tested</td></tr>
-        </tbody>
-      </table>
-      <p class="note">All four frameworks are also installed together in one environment and
-      tested, and every group fails if a test is skipped. 589 tests in all.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">26 Oct 2026</p>
+            <h3>Two gateways, one of them killed mid-run</h3>
+            <p class="q">If a gateway crashes, do I lose the spans it was holding?</p>
+            <p class="hl"><b>480,000</b>spans accepted, 480,000 distinct spans stored.</p>
+            <div class="m">
+              <div class="m-h">At a constant 2,000 spans/s for 4 minutes</div>
+              <div class="r"><span>Spans stored, of accepted</span><em>100%</em><i style="--w:100%"></i></div>
+              <div class="r"><span>Requests failed by the kill</span><em>1 (retried)</em></div>
+              <div class="r"><span>p95 latency throughout</span><em>4.4 ms</em></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <p>Two gateways sharing one Redis stream behind Caddy, at a constant 2,000 spans/s for
+              4 minutes. One gateway was stopped normally and restarted; the other was killed
+              (<code>SIGKILL</code>) and restarted, mid-run.</p>
+              <ul>
+                <li><b>No loss:</b> 480,000 spans accepted, 480,000 distinct span ids stored, nothing
+                left pending.</li>
+                <li><b>p95 stayed at 4.4 ms.</b> The normal stop failed no request; the kill failed
+                one, the request in flight on the killed gateway (the SDK retries it).</li>
+                <li>Delivery is at least once: the killed gateway had written part of a batch without
+                acknowledging it, so its peer wrote that part again. Reads return each span once.</li>
+              </ul>
+            </details>
+          </article>
 
-    <h2>Measuring next</h2>
-    <p>Not measured yet; each will be published here with its script.</p>
+          <article class="sc">
+            <p class="meta">26 Oct 2026 &middot; Google Cloud e2-micro</p>
+            <h3>Self-hosting on a free-tier VM, with TLS</h3>
+            <p class="q">Can I run the whole stack myself, cheaply?</p>
+            <p class="hl"><b>690 MB</b>for the full stack, with TLS, on a 1 GB VM plus swap.</p>
+            <div class="m">
+              <div class="m-h">Memory used, of 1 GB</div>
+              <div class="r"><span>Gateway, Redis, ClickHouse, Postgres, Caddy</span><em>690 MB</em><i style="--w:67.4%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <p>The full deploy stack (gateway, Redis, ClickHouse, Postgres and Caddy) ran on a
+              Google Cloud free-tier e2-micro (1 GB of memory) with 2 GB of swap, using about 690 MB.
+              Caddy obtained a Let's Encrypt certificate on the first try and the SDK delivered spans
+              over HTTPS. A Redis restart under that setup is also how we found and fixed the bug that
+              stopped the gateway writing after an outage (fixed in 0.1.4).</p>
+              <p class="note"><strong>Note:</strong> It fits, but tightly: for real use start at 2 to
+              4 GB. ClickHouse's own system logs grow without traffic (about 0.5 GB a week on our hosted
+              server); capping them is on the roadmap.</p>
+            </details>
+          </article>
 
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>Verdict benchmark v2.1: two models, the fixes in</h3>
-      <p class="q">Do the results hold on another model, with what v2 found fixed?</p>
-      <p>The same bugs on GPT-5.2 and Opus 5.5, pre-registered again, after the fixes v2 and
-      the mutation benchmark pointed to: a recording rule that keeps only recordings that show
-      the bug, verdicts from live parts only when repeated runs agree, cut-point replay hardened,
-      and cost measured in dollars. Then a LangGraph version of the agent.</p>
-    </div>
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>Time to the first green replayed test</h3>
-      <p class="q">How long until it works on my agent?</p>
-      <p>Minutes and lines changed from <code>pip install</code> to a green replayed test, for
-      a fresh LangGraph, CrewAI, OpenAI Agents and AutoGen example, following only the docs.</p>
-    </div>
-    <div class="card-b">
-      <span class="tag next">Next</span>
-      <h3>Ingestion at real span sizes, for a day, scaled out</h3>
-      <p class="q">What happens with real prompts, over a day, with more gateways?</p>
-      <p>The soak above with 2 to 10 KB prompts and replies, for 24 hours on a cloud VM, with
-      two and three gateways, and with a ClickHouse outage injected mid-run.</p>
-    </div>
+          <article class="sc">
+            <p class="meta">26 Oct 2026 &middot; GitHub and GitLab</p>
+            <h3>Verdicts on real pull requests</h3>
+            <p class="q">Do the CI templates work, and is the verdict right?</p>
+            <p class="hl"><b>3 of 3</b>posted verdicts as expected, on real pull requests.</p>
+            <div class="m">
+              <div class="m-h">Pull request &middot; posted verdict</div>
+              <div class="r"><span>The real fix</span><em>fixed</em></div>
+              <div class="r"><span>README change, bug still there</span><em>still failing</em></div>
+              <div class="r"><span>Changes a tool call's arguments</span><em>cannot judge</em></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <p>We ran the shipped GitHub Action and <code>/pytracer try</code> on real pull requests
+              in a test repository with a captured failure (an agent that undercounts its sources),
+              installing pyTracer 0.1.4 from PyPI as the templates do, and the GitLab template on
+              gitlab.com:</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Pull request</th><th>Expected</th><th>The posted verdict</th></tr></thead>
+                <tbody>
+                  <tr><td>The real fix</td><td>fixed</td><td><b>fixed</b></td></tr>
+                  <tr><td>A README change, bug still there</td><td>still failing</td><td><b>still failing</b> (0.1.3 wrongly said diverged)</td></tr>
+                  <tr><td>Changes a tool call's arguments</td><td>no verdict, with the reason</td><td><b>cannot judge</b>: "The branch calls tool 'search' with arguments the recording does not have", with the advice to re-record</td></tr>
+                </tbody>
+              </table></div>
+              <p>Failing pushes opened one GitHub issue and later failures updated it instead of opening
+              duplicates; the GitLab template ran in merge-request and branch pipelines with its JUnit
+              report in the merge request.</p>
+            </details>
+          </article>
 
-    <h2>Run them yourself</h2>
-    <p>From a clone of the repository, with Docker running:</p>
+          <article class="sc">
+            <p class="meta">Independent testing</p>
+            <h3>An outside study of the verdicts</h3>
+            <p class="q">Does "fixed" mean fixed, on a real agent benchmark?</p>
+            <p class="hl"><b>20 of 20</b>frozen replays identical, with zero writes.</p>
+            <p class="sum">Three verdict behaviours fell short of the docs, including a broken branch
+            reported fixed because its calls had run live. All three are fixed in 0.1.4.</p>
+            <details class="more">
+              <summary>Details</summary>
+              <p>A partner tested 0.1.3 on a public agent benchmark with a planted bug and three
+              candidate branches. Frozen replay was deterministic (20 of 20 identical replays, zero
+              writes), but three verdict behaviours fell short of the docs, including a broken branch
+              reported <b>fixed</b> because its calls had run live. All three are fixed in 0.1.4: a run
+              that leaves its recording gets no verdict and the reason why, and a branch that fails
+              exactly as before is reported still failing. We will link their report when it is
+              public.</p>
+            </details>
+          </article>
+
+          <article class="sc">
+            <p class="meta">In CI on every change</p>
+            <h3>Framework coverage</h3>
+            <p class="q">Does it work with my framework and version?</p>
+            <p class="hl"><b>589</b>tests, every group failing if a test is skipped.</p>
+            <div class="chips"><span>LangGraph</span><span>OpenAI Agents SDK</span><span>CrewAI</span><span>AutoGen</span></div>
+            <details class="more">
+              <summary>Details, versions tested</summary>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Adapter</th><th>Tested at</th></tr></thead>
+                <tbody>
+                  <tr><td>LangGraph</td><td>LangGraph 1.2.11 with langchain-core 1.4.7 (the minimum), and current releases</td></tr>
+                  <tr><td>OpenAI Agents SDK</td><td>0.20.0 (the minimum, and the version that installs beside CrewAI) and 0.22.1</td></tr>
+                  <tr><td>CrewAI</td><td>1.15.20 (the minimum) and 1.15.30</td></tr>
+                  <tr><td>AutoGen</td><td>0.4.0, 0.4.9, 0.6.2, 0.7.2 and 0.7.5: each range of what AutoGen reports is tested</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> All four frameworks are also installed together in
+              one environment and tested, and every group fails if a test is skipped. 589 tests in all.</p>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Measuring next</h2>
+        <p class="sub">Not measured yet; each will be published here with its script.</p>
+        <div class="next-list">
+          <div class="next-row">
+            <div class="when">Next</div>
+            <div>
+              <h3>Verdict benchmark v2.1: two models, the fixes in</h3>
+              <p>Do the results hold on another model, with what v2 found fixed? The same bugs on
+              GPT-5.2 and Opus 5.5, pre-registered again, after the fixes v2 and the mutation
+              benchmark pointed to: a recording rule that keeps only recordings that show the bug,
+              verdicts from live parts only when repeated runs agree, cut-point replay hardened, and
+              cost measured in dollars. Then a LangGraph version of the agent.</p>
+            </div>
+          </div>
+          <div class="next-row">
+            <div class="when">Next</div>
+            <div>
+              <h3>Time to the first green replayed test</h3>
+              <p>How long until it works on my agent? Minutes and lines changed from
+              <code>pip install</code> to a green replayed test, for a fresh LangGraph, CrewAI, OpenAI
+              Agents and AutoGen example, following only the docs.</p>
+            </div>
+          </div>
+          <div class="next-row">
+            <div class="when">Next</div>
+            <div>
+              <h3>Ingestion at real span sizes, for a day, scaled out</h3>
+              <p>What happens with real prompts, over a day, with more gateways? The soak above with
+              2 to 10 KB prompts and replies, for 24 hours on a cloud VM, with two and three gateways,
+              and with a ClickHouse outage injected mid-run.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="run">
+        <h2>Run them yourself</h2>
+        <p class="sub">From a clone of the repository, with Docker running:</p>
 <pre><code>docker compose -f benchmarks/docker-compose.bench.yml up -d --build
 docker compose -f benchmarks/docker-compose.bench.yml --profile load run --rm k6
 docker compose -f benchmarks/docker-compose.bench.yml --profile load run --rm \
   -e MODE=soak -e RATE=180 -e DURATION=30m k6
 curl localhost:8080/v1/stats   # accepted must equal written, dead_letters 0</code></pre>
-    <p>The <a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/README.md">benchmarks
-    README</a> explains every option and how to read the results.</p>
+        <p>The <a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/README.md">benchmarks
+        README</a> explains every option and how to read the results.</p>
 
-    <div class="cta-band">
-      <h2>See it on your own agent</h2>
-      <p>The numbers that matter most are the ones on your agent. Install it and replay your
-      first captured failure.</p>
-      <div class="cta-row">
-        <a class="btn primary" href="/docs">Read the docs</a>
-        <a class="btn ghost" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
-      </div>
-    </div>
-  </main>
+        <div class="cta-band">
+          <h2>See it on your own agent</h2>
+          <p>The numbers that matter most are the ones on your agent. Install it and replay your
+          first captured failure.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="/docs">Read the docs</a>
+            <a class="btn ghost" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <footer class="footer-xl">
     <div class="inner">
@@ -429,5 +707,23 @@ curl localhost:8080/v1/stats   # accepted must equal written, dead_letters 0</co
     </div>
     <div class="footer-mark" aria-hidden="true">pyTracer</div>
   </footer>
+  <script>
+    // Highlight the section in view in the side menu.
+    (function () {
+      var links = document.querySelectorAll('.bx-nav a');
+      if (!('IntersectionObserver' in window) || !links.length) return;
+      var byId = {};
+      links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          links.forEach(function (a) { a.classList.remove('on'); });
+          var a = byId[e.target.id];
+          if (a) a.classList.add('on');
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      document.querySelectorAll('.bx section[id]').forEach(function (s) { io.observe(s); });
+    })();
+  </script>
 </body>
 </html>

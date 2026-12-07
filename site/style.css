@@ -10,9 +10,9 @@
   --accent-soft: #e6f1fb;
   --code-bg: #0f1117;
   --code-text: #e6e8ee;
-  --note-bg: #fff8e6;
-  --note-border: #f2d98a;
-  --note-text: #6b5510;
+  --note-bg: #eef7fd;
+  --note-border: #bfdff5;
+  --note-text: #1d4466;
   --navy: #12345f;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -32,9 +32,9 @@
     --navy: #cfe0f2;
     --code-bg: #05060a;
     --code-text: #e6e8ee;
-    --note-bg: #1e1a10;
-    --note-border: #4a3d18;
-    --note-text: #e6cf8a;
+    --note-bg: #0f2233;
+    --note-border: #1f4a6b;
+    --note-text: #cfe6f8;
   }
 }
 * { box-sizing: border-box; }

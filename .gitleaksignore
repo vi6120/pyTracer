@@ -17,3 +17,5 @@ fddf96ea3e98d50d653e20eba54ab681a390a588:benchmarks/verdicts/results/v21-gpt-5.2
 dcfb0ed0e900321ad825bd0a401a18bc9aa7cd10:benchmarks/verdicts/results/v21-opus-5.5/B8/trace.jsonl:generic-api-key:22
 83d2d75de2f99e3828b89dd6df2b4a49561506bd:benchmarks/verdicts/results/v21-opus-5.5/B9/trace.jsonl:generic-api-key:4
 36d089903738e6d5136a6a1b20bceabdb2e64cb6:benchmarks/verdicts/results/v21-opus-5.5/B13/trace.jsonl:generic-api-key:6
+# The v2.1 smoke run recording for B7: the same pytracer.http request digest (missed by the PR scan, which saw 30 of #228's 40 commits).
+f9fa5571fe792afb34a054086eef87d97c4b8ac5:benchmarks/verdicts/results/v21-smoke-gpt-5.2/B7/trace.jsonl:generic-api-key:19

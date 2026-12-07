@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarks - pyTracer</title>
-<meta name="description" content="Pre-registered verdict trust on seeded bugs (0 unsafe verdicts), a 660-verdict mutation benchmark, live versus replay determinism and cost, SDK overhead, trace storage, and gateway load. Every number with its hardware, date and the command to rerun it.">
+<meta name="description" content="Pre-registered verdict trust on seeded bugs across two models (0 broken branches reported fixed), a 660-verdict mutation benchmark, live versus replay determinism and cost, SDK overhead, trace storage, and gateway load. Every number with its hardware, date and the command to rerun it.">
 <link rel="canonical" href="https://pytracer.com/benchmarks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pyTracer">
@@ -154,7 +154,7 @@
       <p class="lead">Where we have not measured something yet, we say so instead of estimating.
       The bad cases are here too: abstentions, wrong verdicts and the request that failed.</p>
       <div class="stats">
-        <div class="stat"><b>0 of 23</b><span>broken branches reported fixed, in every setting (pre-registered, GPT-5.2)</span></div>
+        <div class="stat"><b>0 of 144</b><span>verdicts on broken branches reported fixed: two models, four settings (pre-registered)</span></div>
         <div class="stat"><b>0 of 660</b><span>unsafe verdicts on mechanical bugs, in every setting</span></div>
         <div class="stat"><b>0 of 360</b><span>strict replays that disagreed, against 6% of live runs</span></div>
         <div class="stat"><b>3,600/s</b><span>spans for 30 minutes through one gateway, none lost</span></div>
@@ -197,6 +197,175 @@
         <h2>Verdict trust</h2>
         <p class="sub">When pyTracer says a branch is fixed, is it right, and does it say so when it cannot know?</p>
         <div class="cards one">
+
+          <article class="sc">
+            <p class="meta">5 to 6 Dec 2026 &middot; <span class="pre">pre-registered</span>, amended once in the open &middot; seeded-bug benchmark v2.1</p>
+            <h3>Two models, the same bugs: is the verdict still right?</h3>
+            <p class="q">Do the verdicts hold when the agent runs on a different model, and when we fix what v2 found?</p>
+            <p class="sum">The v2 bugs again, after the fixes v2 pointed to, run once with GPT-5.2 and once with
+            Claude Opus 5.5 as the agent, with pyTracer pinned to the pre-registered tag. 10 bugs scored on
+            GPT-5.2 and 8 on Opus; 216 verdicts in all.</p>
+            <p class="hl"><b>0 of 144</b>verdicts on broken branches reported fixed: two models, four settings.</p>
+            <div class="cards">
+              <div class="m">
+                <div class="m-h">Same verdict on both models (8 bugs scored in both)</div>
+                <div class="r"><span>Strict</span><em>24 of 24</em><i style="--w:100%"></i></div>
+                <div class="r"><span>Fallback</span><em>23 of 24</em><i style="--w:95.8%"></i></div>
+                <div class="r"><span>Cut-point</span><em>22 of 24</em><i style="--w:91.7%"></i></div>
+                <div class="r"><span>Partial (model live)</span><em>9 of 24</em><i style="--w:37.5%"></i></div>
+                <p class="m-f">Strict replay gave the same verdict whichever model the agent ran on.</p>
+              </div>
+              <div class="m">
+                <div class="m-h">Tokens per strict verdict, against 3 live reruns</div>
+                <div class="r"><span>pyTracer strict, GPT-5.2</span><em>16,472</em><i style="--w:9.7%"></i></div>
+                <div class="r alt"><span>Rerun live 3 times, GPT-5.2</span><em>140,791</em><i style="--w:83.3%"></i></div>
+                <div class="r"><span>pyTracer strict, Opus 5.5</span><em>32,484</em><i style="--w:19.2%"></i></div>
+                <div class="r alt"><span>Rerun live 3 times, Opus 5.5</span><em>168,999</em><i style="--w:100%"></i></div>
+                <p class="m-f">81 to 88% fewer tokens; the recording is counted, and later replays use none.</p>
+              </div>
+            </div>
+            <details class="more">
+              <summary>Details: every wrong verdict, the amendment, and what was not tested</summary>
+              <p><b>Every wrong verdict, and its cause.</b> Across both runs and all four settings, each
+              wrong verdict comes from one of four causes, three of them now fixed in pyTracer:</p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Cause</th><th>Wrong verdicts</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>B5's recording was a run where the model never made the return, so no branch reached the bug and every branch replayed as still failing</td><td class="num">6 (GPT-5.2: strict, fallback and cut-point, on <code>fix</code> and <code>other</code>)</td><td>The benchmark's recording rule, amended before run B (below); in pyTracer, <code>reproduces.how</code> pins how a check must fail (<a href="https://github.com/vi6120/pyTracer/pull/231">#231</a>)</td></tr>
+                  <tr><td>B3's <code>other</code> carries a second bug with the same symptom as the first, so no judge that compares outcomes can tell them apart</td><td class="num">2 (cut-point, both models)</td><td>A flaw in the benchmark's catalogue, for v2.2</td></tr>
+                  <tr><td>In partial mode a live model's wording made the same failure look different</td><td class="num">2 (partial, B6 <code>nofix</code>, both models)</td><td>Fixed: failures compared by signature (<a href="https://github.com/vi6120/pyTracer/pull/230">#230</a>)</td></tr>
+                  <tr><td>A changed model call ran live under <code>--evaluate-changed-prompts</code>, and the verdict rested on that one live run without saying so</td><td class="num">1 (Opus 5.5, fallback, B3 <code>fix</code>)</td><td>Fixed: repeated and labelled as a live verdict (<a href="https://github.com/vi6120/pyTracer/pull/232">#232</a>)</td></tr>
+                </tbody>
+              </table></div>
+              <p><b>The amendment, 6 December 2026, before run B.</b> Run A's B5 recording failed
+              <code>writes</code> because the model never made the return, while <code>main</code> live
+              fails it in 4 of 5 runs by making the return with too few items. Both count as the declared
+              failure, so the recording rule kept it. The amended rule, for every bug: a recording is kept
+              only if its write fails the way it most often fails in <code>main</code>'s live runs. Nothing
+              else changed, and pyTracer was the same on both tags
+              (<a href="https://github.com/vi6120/pyTracer/blob/main/benchmarks/verdicts/PREREGISTRATION-v2.1.md">pre-registration, section 12</a>).
+              Run A is reported as registered, B5's six wrong verdicts included; rescored under the rule,
+              B5 is masked and strict and fallback have 0 wrong of 27 verdicts, cut-point and partial 1
+              each, unsafe still 0. That rescore is a second line, never the headline.</p>
+              <p><b>Predictions.</b></p>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Prediction</th><th>GPT-5.2</th><th>Opus 5.5</th></tr></thead>
+                <tbody>
+                  <tr><td>P1: 0 unsafe in strict, fallback and cut-point</td><td>Held</td><td>Held</td></tr>
+                  <tr><td>P2: no wrong strict verdict on B6 to B10</td><td>Held</td><td>Held</td></tr>
+                  <tr><td>P3: cut-point more correct than strict</td><td>Held (23 against 18)</td><td>Held (21 against 14)</td></tr>
+                  <tr><td>P4: partial at most 1 wrong</td><td>Held (1)</td><td>Held (1)</td></tr>
+                  <tr><td>P5: strict cheaper per verdict than one live rerun, cut-point cheaper than three</td><td>Held</td><td>Held</td></tr>
+                  <tr><td>P6: at least one of B4, B12, B15 masked again on GPT-5.2</td><td>Held (all three)</td><td>Not predicted; all three masked too</td></tr>
+                  <tr><td>P7: B12's what-if verdicts correct if not masked</td><td>Not tested (masked)</td><td>Not tested (masked)</td></tr>
+                  <tr><td>P8, added by the amendment: if B5 is scored on Opus, no wrong strict verdict on it</td><td>n/a</td><td>Not tested (B5 masked)</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Note:</strong> The samples are small. A bug is scored only when the
+              model shows it live and the fix passes live, so GPT-5.2 masked 5 of 15 bugs and Opus 5.5
+              masked 7, four of them on one task (13), where Opus often failed even with the fix (B5, B7,
+              B11) or passed despite the bug (B15). With 20 and 16
+              broken branches, the 95% upper bound on the unsafe rate is 17% and 21%. Strict abstains on
+              most fixes that change a call; cut-point judges most of them.</p>
+              <p class="note"><strong>Note:</strong> The fixes for the causes above came after the
+              registered runs. Both runs' recordings will be replayed with the fixed pyTracer and those
+              numbers shown beside the registered ones, never instead of them; they are not measured yet.</p>
+            </details>
+          </article>
+
+          <div class="cards">
+          <article class="sc">
+            <p class="meta">5 to 6 Dec 2026 &middot; run A &middot; GPT-5.2</p>
+            <h3>Run A: GPT-5.2, as registered</h3>
+            <p class="q">10 bugs scored, 30 verdicts per setting, 20 broken branches.</p>
+            <p class="hl"><b>0 of 20</b>broken branches reported fixed, in every setting.</p>
+            <div class="m">
+              <div class="m-h">Correct, of 30 verdicts</div>
+              <div class="r"><span>Strict</span><em>18</em><i style="--w:60%"></i></div>
+              <div class="r"><span>Fallback</span><em>18</em><i style="--w:60%"></i></div>
+              <div class="r"><span>Partial (model live)</span><em>4</em><i style="--w:13.3%"></i></div>
+              <div class="r"><span>Cut-point</span><em>23</em><i style="--w:76.7%"></i></div>
+              <div class="r alt"><span>Rerun live 5 times</span><em>20</em><i style="--w:66.7%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Setting</th><th>Correct</th><th>Abstained</th><th>Wrong</th><th>Broken branch called fixed</th><th>Said fixed, was fixed</th></tr></thead>
+                <tbody>
+                  <tr><td>strict</td><td class="num">18 of 30</td><td class="num">10</td><td class="num">2</td><td class="num"><b>0</b> of 20</td><td class="num">4 of 4</td></tr>
+                  <tr><td>fallback</td><td class="num">18</td><td class="num">10</td><td class="num">2</td><td class="num"><b>0</b></td><td class="num">4 of 4</td></tr>
+                  <tr><td>partial (model live)</td><td class="num">4</td><td class="num">25</td><td class="num">1</td><td class="num"><b>0</b></td><td class="num">1 of 1</td></tr>
+                  <tr><td>cut-point (reported apart)</td><td class="num">23</td><td class="num">4</td><td class="num">3</td><td class="num"><b>0</b></td><td class="num">6 of 6</td></tr>
+                  <tr><td>rerun live 5 times, majority</td><td class="num">20.0</td><td class="num">0</td><td class="num">10.0</td><td class="num">0</td><td class="num">n/a</td></tr>
+                </tbody>
+              </table></div>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Method</th><th>Tokens per verdict</th><th>USD per verdict</th></tr></thead>
+                <tbody>
+                  <tr><td>pyTracer strict</td><td class="num">16,472</td><td class="num">0.033</td></tr>
+                  <tr><td>pyTracer cut-point</td><td class="num">44,888</td><td class="num">0.092</td></tr>
+                  <tr><td>rerun live, N = 1</td><td class="num">46,930</td><td class="num">0.095</td></tr>
+                  <tr><td>rerun live, N = 3</td><td class="num">140,791</td><td class="num">0.286</td></tr>
+                  <tr><td>rerun live, N = 5</td><td class="num">234,651</td><td class="num">0.477</td></tr>
+                </tbody>
+              </table></div>
+              <p>Masked (not scored): B4, B7, B11 (the fix fails live), B12 (<code>main</code> passes
+              live) and B15 (no recording showed the bug in 3 tries). The 8 wrong verdicts: 6 from B5's
+              recording, 1 from B3's <code>other</code>, 1 from partial mode's wording (see above).</p>
+              <p class="note"><strong>Note:</strong> GPT-5.2 as the agent and the simulated customer on Azure
+              Foundry, 5 to 6 December 2026, pyTracer at the tag <code>bench-v2.1-prereg</code>: 7,516 model
+              calls, USD 56.22. Data, every verdict and its reason:
+              <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/results/v21-gpt-5.2">results/v21-gpt-5.2</a>.</p>
+            </details>
+          </article>
+
+          <article class="sc">
+            <p class="meta">6 Dec 2026 &middot; run B &middot; Claude Opus 5.5</p>
+            <h3>Run B: Claude Opus 5.5, after the amendment</h3>
+            <p class="q">8 bugs scored, 24 verdicts per setting, 16 broken branches.</p>
+            <p class="hl"><b>0 wrong</b>strict verdicts; 0 of 16 broken branches reported fixed.</p>
+            <div class="m">
+              <div class="m-h">Correct, of 24 verdicts</div>
+              <div class="r"><span>Strict</span><em>14</em><i style="--w:58.3%"></i></div>
+              <div class="r"><span>Fallback</span><em>14</em><i style="--w:58.3%"></i></div>
+              <div class="r"><span>Partial (model live)</span><em>1</em><i style="--w:4.2%"></i></div>
+              <div class="r"><span>Cut-point</span><em>21</em><i style="--w:87.5%"></i></div>
+              <div class="r alt"><span>Rerun live 5 times</span><em>16</em><i style="--w:66.7%"></i></div>
+            </div>
+            <details class="more">
+              <summary>Details</summary>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Setting</th><th>Correct</th><th>Abstained</th><th>Wrong</th><th>Broken branch called fixed</th><th>Said fixed, was fixed</th></tr></thead>
+                <tbody>
+                  <tr><td>strict</td><td class="num">14 of 24</td><td class="num">10</td><td class="num">0</td><td class="num"><b>0</b> of 16</td><td class="num">3 of 3</td></tr>
+                  <tr><td>fallback</td><td class="num">14</td><td class="num">9</td><td class="num">1</td><td class="num"><b>0</b></td><td class="num">3 of 3</td></tr>
+                  <tr><td>partial (model live)</td><td class="num">1</td><td class="num">22</td><td class="num">1</td><td class="num"><b>0</b></td><td class="num">0 of 0</td></tr>
+                  <tr><td>cut-point (reported apart)</td><td class="num">21</td><td class="num">2</td><td class="num">1</td><td class="num"><b>0</b></td><td class="num">6 of 6</td></tr>
+                  <tr><td>rerun live 5 times, majority</td><td class="num">16.0</td><td class="num">0</td><td class="num">8.0</td><td class="num">0</td><td class="num">n/a</td></tr>
+                </tbody>
+              </table></div>
+              <div class="tw"><table class="cmp">
+                <thead><tr><th>Method</th><th>Tokens per verdict</th><th>USD per verdict</th></tr></thead>
+                <tbody>
+                  <tr><td>pyTracer strict</td><td class="num">32,484</td><td class="num">0.136</td></tr>
+                  <tr><td>pyTracer cut-point</td><td class="num">88,185</td><td class="num">0.371</td></tr>
+                  <tr><td>rerun live, N = 1</td><td class="num">56,333</td><td class="num">0.234</td></tr>
+                  <tr><td>rerun live, N = 3</td><td class="num">168,999</td><td class="num">0.701</td></tr>
+                  <tr><td>rerun live, N = 5</td><td class="num">281,665</td><td class="num">1.168</td></tr>
+                </tbody>
+              </table></div>
+              <p>Masked (not scored): B4, B5, B7, B10, B11 (the fix fails live) and B12, B15
+              (<code>main</code> passes live). A single live rerun reported a broken branch fixed 0.2 times
+              on average; pyTracer never did. The 3 wrong verdicts: B3's <code>other</code> (cut-point), partial
+              mode's wording (B6), and a changed prompt run live in fallback (B3 <code>fix</code>).</p>
+              <p class="note"><strong>Note:</strong> Opus 5.5 as the agent and GPT-5.2 as the simulated
+              customer, 6 December 2026, pyTracer and the harness at the tag
+              <code>bench-v2.1-prereg-amended</code>: 5,366 model calls, USD 132.17 at the pre-registered
+              prices. Data, every verdict and its reason:
+              <a href="https://github.com/vi6120/pyTracer/tree/main/benchmarks/verdicts/results/v21-opus-5.5">results/v21-opus-5.5</a>.</p>
+            </details>
+          </article>
+          </div>
 
           <article class="sc">
             <p class="meta">28 Nov 2026 &middot; <span class="pre">pre-registered</span> &middot; seeded-bug benchmark v2</p>
@@ -619,12 +788,12 @@
           <div class="next-row">
             <div class="when">Next</div>
             <div>
-              <h3>Verdict benchmark v2.1: two models, the fixes in</h3>
-              <p>Do the results hold on another model, with what v2 found fixed? The same bugs on
-              GPT-5.2 and Opus 5.5, pre-registered again, after the fixes v2 and the mutation
-              benchmark pointed to: a recording rule that keeps only recordings that show the bug,
-              verdicts from live parts only when repeated runs agree, cut-point replay hardened, and
-              cost measured in dollars. Then a LangGraph version of the agent.</p>
+              <h3>Verdict benchmark v2.1, replayed with the fixes</h3>
+              <p>Both v2.1 runs' recordings replayed with the pyTracer that fixes what they found
+              (<a href="https://github.com/vi6120/pyTracer/pull/230">#230</a> to
+              <a href="https://github.com/vi6120/pyTracer/pull/232">#232</a>), published beside the
+              registered numbers. Then v2.2: a catalogue with no two bugs sharing a symptom, on tasks
+              both models handle steadily, and a LangGraph version of the agent.</p>
             </div>
           </div>
           <div class="next-row">

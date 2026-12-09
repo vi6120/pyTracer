@@ -49,7 +49,7 @@
   .hero-logo { width: clamp(150px, 18vw, 200px); height: auto; display: block; margin: 0 0 24px; }
   .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
            color: var(--accent); border: 1px solid var(--border); border-radius: 999px; padding: 5px 13px; margin-bottom: 22px; }
-  h1.display { font-size: clamp(42px, 6.2vw, 74px); line-height: 1.02; margin: 0 0 22px; }
+  h1.display { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.08; margin: 0 0 22px; }
   h1.display .accent { color: var(--accent); }
   .hero .lede { font-size: clamp(17px, 2.2vw, 21px); color: var(--muted); max-width: 520px; line-height: 1.55; margin: 0 0 30px; }
   .hero .cta { display: inline-flex; gap: 14px; flex-wrap: wrap; }
@@ -126,7 +126,8 @@
   @media (prefers-color-scheme: dark) { .f-media .mock .add { color: #46c788; } .f-media .mock .del { color: #f0756b; } }
 
   /* ---- stats (on dark) ---- */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; text-align: center; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; text-align: center; }
+  .stat a { color: #9fd0f5; font-size: 14px; }
   .stat .big { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #fff; }
   .stat .lbl { color: #8a92a0; font-size: 14px; margin-top: 10px; }
 
@@ -250,10 +251,10 @@
             <source srcset="/assets/logo-trans-dark.png" media="(prefers-color-scheme: dark)">
             <img class="hero-logo" src="/assets/logo-trans-light.png" width="440" height="401" alt="pyTracer">
           </picture>
-          <h1 class="display">Know if your change <span class="accent">actually fixed</span> the agent.</h1>
-          <p class="lede">pyTracer captures what an agent does and replays a past run deterministically,
-          with the model and tool responses held frozen. Re-run a captured failure on any branch and
-          get a verdict you can trust.</p>
+          <h1 class="display">Evals tell you how good your agent is. pyTracer proves whether your fix worked.</h1>
+          <p class="lede">Fix verification for AI agents. pyTracer replays the real failing run on your
+          new code, with every model and tool answer frozen, and tells you before you merge whether it
+          is fixed, still failing, or failing a new way. When it cannot tell, it says so and why.</p>
           <div class="cta">
             <a class="btn primary lg" href="/docs">Read the docs</a>
             <a class="btn ghost lg" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
@@ -385,12 +386,11 @@
     <section class="band-dark section">
       <div class="wrap">
         <div class="stats">
-          <div class="stat"><div class="big">12</div><div class="lbl">PyPI packages</div></div>
-          <div class="stat"><div class="big">4</div><div class="lbl">framework adapters</div></div>
-          <div class="stat"><div class="big">3</div><div class="lbl">replay modes</div></div>
-          <div class="stat"><div class="big">589</div><div class="lbl">tests, ruff + mypy clean</div></div>
+          <div class="stat"><div class="big">0 of 144</div><div class="lbl">Proof, not scores: verdicts on broken branches reported fixed, across two models.</div><a href="/benchmarks#trust">How it was measured</a></div>
+          <div class="stat"><div class="big">81 to 88%</div><div class="lbl">Safe and nearly free: fewer tokens than rerunning live 3 times, and strict replay makes no model calls.</div><a href="/benchmarks#trust">How it was measured</a></div>
+          <div class="stat"><div class="big">0 wrong</div><div class="lbl">Honest: strict verdicts on Claude Opus 5.5. Where it could not tell, it said cannot judge and named why.</div><a href="/benchmarks#trust">How it was measured</a></div>
         </div>
-        <p class="fw-sub" style="margin-top:28px">Open source today: Apache-2.0 client toolchain, AGPL-3.0 server. Every number is on the <a href="/benchmarks" style="color:#c3c9d4;text-decoration:underline">benchmarks page</a> with its method.</p>
+        <p class="fw-sub" style="margin-top:28px">Keep the tracing and eval platform you use: it finds the problem and scores quality, and pyTracer proves the fix. Open source today: Apache-2.0 client toolchain, AGPL-3.0 server. Every number is on the <a href="/benchmarks" style="color:#c3c9d4;text-decoration:underline">benchmarks page</a> with its method.</p>
       </div>
     </section>
 

@@ -37,13 +37,20 @@
     </div>
   </header>
 
-  <main class="prose">
+  <main class="page">
+    <details class="page-nav" open><summary>On this page</summary><ul>
+        <li><a href="#which-package-is-under-which-license">Which package is under which license</a></li>
+        <li><a href="#what-this-means-in-practice">What this means in practice</a></li>
+        <li><a href="#full-texts-and-details">Full texts and details</a></li>
+        <li><a href="#trademark">Trademark</a></li>
+      </ul></details>
+    <article class="page-main">
     <h1>License</h1>
     <p class="lead">pyTracer is split-licensed by component. Most of it is permissive
     so you can embed and run it freely; the hosted-server components are copyleft so
     a competing hosted service has to share its changes.</p>
 
-    <h2>Which package is under which license</h2>
+    <h2 id="which-package-is-under-which-license">Which package is under which license</h2>
     <table>
       <thead><tr><th>Package</th><th>License</th><th>Why</th></tr></thead>
       <tbody>
@@ -59,7 +66,7 @@
       </tbody>
     </table>
 
-    <h2>What this means in practice</h2>
+    <h2 id="what-this-means-in-practice">What this means in practice</h2>
     <ul>
       <li><strong>Embedding the SDK or an adapter</strong> in your own agent, even a
       closed-source or commercial one: Apache-2.0, no source obligations.</li>
@@ -74,19 +81,32 @@
       public-source obligation.</li>
     </ul>
 
-    <h2>Full texts and details</h2>
+    <h2 id="full-texts-and-details">Full texts and details</h2>
     <ul>
       <li><a href="https://github.com/vi6120/pyTracer/blob/main/LICENSE">Apache-2.0</a> (the default)</li>
       <li><a href="https://github.com/vi6120/pyTracer/blob/main/packages/gateway/LICENSE">AGPL-3.0</a> (gateway and registry)</li>
       <li><a href="https://github.com/vi6120/pyTracer/blob/main/LICENSING.md">LICENSING.md</a> - the authoritative per-package breakdown</li>
     </ul>
 
-    <h2>Trademark</h2>
+    <h2 id="trademark">Trademark</h2>
     <p>The license covers the code. The <strong>pyTracer</strong> name and logo are
     trademarks: you can say "works with pyTracer," but you cannot name a fork or
     product "pyTracer." See the
     <a href="https://github.com/vi6120/pyTracer/blob/main/TRADEMARK.md">trademark policy</a>.
     Trademark questions: <a href="mailto:trademark@pytracer.com">trademark@pytracer.com</a>.</p>
+  </article>
+    <aside class="page-rail">
+      <div class="panel">
+        <h2>In short</h2>
+        <p><span class="fig">Apache-2.0</span>SDK, adapters, CLI, replay and runner</p>
+        <p><span class="fig">AGPL-3.0</span>gateway and registry</p>
+      </div>
+      <ul>
+        <li><a href="https://github.com/vi6120/pyTracer/blob/main/LICENSING.md">LICENSING.md</a></li>
+        <li><a href="https://github.com/vi6120/pyTracer/blob/main/TRADEMARK.md">Trademark policy</a></li>
+        <li><a href="mailto:trademark@pytracer.com">trademark@pytracer.com</a></li>
+      </ul>
+    </aside>
   </main>
 
   <footer class="footer-xl">

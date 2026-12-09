@@ -4,4 +4,10 @@
   .page-nav { grid-column: 1 / span 2; }
   .page-main { grid-column: 3 / span 8; }
   .page-rail { grid-column: 11 / span 2; }
+
+  /* The adapter table: a fixed first column, so code in the other cells breaks only
+     at the marked points after a dot or an opening bracket. */
+  #adapter-capabilities + .tw table { table-layout: fixed; }
+  #adapter-capabilities + .tw th:first-child { width: 24%; }
+  #adapter-capabilities + .tw td code { overflow-wrap: normal; }
 }

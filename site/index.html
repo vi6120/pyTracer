@@ -92,19 +92,18 @@
           </div>
         </div>
         <div class="hero-media">
-          <div class="panel">
-            <div class="panel-bar"><span class="avatar"></span><b>pytracer</b>&nbsp;reproduced the captured failure on three branches</div>
-            <div class="panel-body">
-              <div class="muted">$ pytracer reproduce --baseline main</div>
-              <table class="vtable">
-                <tr><td>fix</td><td class="v ok">fixed</td></tr>
-                <tr><td>still</td><td class="v fail">still_failing</td></tr>
-                <tr><td>diverged</td><td class="v fail">diverged</td></tr>
-                <tr><td>renamed-only</td><td class="v warn">cannot_judge</td></tr>
+          <figure class="capture">
+            <div class="capture-body">
+              <p class="capture-title">pyTracer: try on this branch</p>
+              <p>Reproduced the captured failure on <code>pytracer-head</code> (baseline <code>pytracer-base</code>), with the recorded model and tool responses held frozen so only the code differs.</p>
+              <table>
+                <thead><tr><th>Scenario</th><th>Outcome</th></tr></thead>
+                <tbody><tr><td><code>cites-every-source</code></td><td>fixed</td></tr></tbody>
               </table>
+              <p><strong>All 1 scenario(s) fixed on this branch.</strong></p>
             </div>
-            <div class="panel-foot">The model and tool responses were <b>frozen</b> from the recorded run. No live calls.</div>
-          </div>
+            <figcaption>The comment the pyTracer GitHub Action posted after <code>/pytracer try</code> on a test pull request, 26 Oct 2026, quoted word for word.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -112,20 +111,13 @@
     <!-- frameworks: full-bleed dark band -->
     <section class="band-dark section-tight">
       <div class="wrap">
-        <div class="fw-slider" aria-label="Supported frameworks">
-          <div class="fw-track">
-            <span class="fw-item">LangGraph</span>
-            <span class="fw-item">CrewAI</span>
-            <span class="fw-item">AutoGen</span>
-            <span class="fw-item">OpenAI Agents SDK</span>
-            <span class="fw-item dup" aria-hidden="true">LangGraph</span>
-            <span class="fw-item dup" aria-hidden="true">CrewAI</span>
-            <span class="fw-item dup" aria-hidden="true">AutoGen</span>
-            <span class="fw-item dup" aria-hidden="true">OpenAI Agents SDK</span>
-          </div>
-        </div>
-        <div class="pypi"><a class="badge-dark" href="https://pypi.org/project/pytracer-all/">Live on PyPI &middot; v0.1.4</a></div>
-        <p class="fw-sub">Dedicated adapters for all four, or any Python agent you instrument by hand.</p>
+        <ul class="fw-row" aria-label="Supported frameworks">
+          <li>LangGraph</li>
+          <li>CrewAI</li>
+          <li>AutoGen</li>
+          <li>OpenAI Agents SDK</li>
+        </ul>
+        <p class="fw-sub">Dedicated adapters for all four, or any Python agent you instrument by hand. Version 0.1.4 is on <a href="https://pypi.org/project/pytracer-all/">PyPI</a>.</p>
       </div>
     </section>
 
@@ -141,12 +133,11 @@
           failure reproduces on demand instead of by luck.</p>
         </div>
         <div class="f-media">
-          <div class="mock">
-            <div class="mut"># the one-line bug, main vs fix</div>
-            <div><span class="del">- return f"Reviewed {n_sources - 1} sources. {summary}"</span></div>
-            <div><span class="add">+ return f"Reviewed {n_sources} sources. {summary}"</span></div>
-            <div class="mut mock-note">glue code between the model and its tools, not the model</div>
-          </div>
+          <figure class="term">
+<pre><code><span class="del">-    return f"Reviewed {n_sources - 1} sources. {summary}"</span>
+<span class="add">+    return f"Reviewed {n_sources} sources. {summary}"</span></code></pre>
+            <figcaption>The line that changed between the <code>main</code> and <code>fix</code> branches of <a href="https://github.com/vi6120/pyTracer/tree/main/examples/reproduce-demo">examples/reproduce-demo</a>: glue code between the model and its tools, not the model.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -159,33 +150,44 @@
         <div class="row3 flow">
           <div>
             <h3>Record</h3>
-            <p>Capture the run, down to each model call and tool result, stamped with branch and commit. The clock, timestamps, UUIDs and random numbers are pinned too.</p>
-            <div class="mock">
-<div class="mut">run captured  ·  branch=main  commit=8a3f1c</div>
-            <div><span class="k">agent</span> researcher</div>
-            <div>&nbsp;&nbsp;<span class="k">llm</span> gpt-4o  <span class="mut">1,204 tok</span></div>
-            <div>&nbsp;&nbsp;<span class="k">tool</span> search(query)  <span class="mut">3 results</span></div>
-            <div>&nbsp;&nbsp;<span class="k">tool</span> summarize(docs)</div>
-            </div>
+            <p>The SDK captures the run, down to each model call and tool result, stamped with branch and commit. <code>pytracer record</code> turns it into a test.</p>
+            <figure class="term">
+<pre><code>$ pytracer record \
+    96586dc9022830c3844d1fc63a23a95f \
+    --from-file traces/run.jsonl \
+    --agent demo_agent:run \
+    --entry task="climate change" \
+    --name cites-every-source --out tests
+wrote tests/traces/96586dc9022830c3.jsonl
+wrote tests/collection.yaml
+run it with: pytracer run tests/collection.yaml</code></pre>
+              <figcaption>From <a href="https://github.com/vi6120/pyTracer/tree/main/examples/reproduce-demo">examples/reproduce-demo</a>.</figcaption>
+            </figure>
           </div>
           <div>
             <h3>Replay on your branch</h3>
-            <p>Re-run it on any branch with every recorded answer frozen, in full, partial or live mode, or freeze all but the step you changed.</p>
-            <div class="mock">
-<div class="mut">$ pytracer reproduce --branch fix</div>
-            <div>replaying on <span class="k">fix</span>, mocks frozen&hellip;</div>
-            <div>route  researcher &rarr; search &rarr; summarize  <span class="v ok">match</span></div>
-            </div>
+            <p>Re-run it on any branch with every recorded answer frozen, and the clock, timestamps, UUIDs and random numbers pinned.</p>
+            <figure class="term">
+<pre><code>$ pytracer reproduce --baseline main \
+    --branch fix --isolation local \
+    --freeze-trace traces/run.jsonl
+SCENARIO                     OUTCOME
+cites-every-source           fixed</code></pre>
+              <figcaption>From <a href="https://github.com/vi6120/pyTracer/tree/main/examples/reproduce-demo">examples/reproduce-demo</a>; options trimmed.</figcaption>
+            </figure>
           </div>
           <div>
             <h3>Get a verdict</h3>
             <p>Fixed, still failing or diverged, or no verdict, with the reason why.</p>
-            <div class="mock">
-<div class="mut">SCENARIO              OUTCOME</div>
-            <div>cites-every-source    <span class="v ok">fixed</span></div>
-            <div>stale-id-passthrough  <span class="v fail">still_failing</span></div>
-            <div>exchange-call-moved   <span class="v warn">cannot_judge</span></div>
-            </div>
+            <figure class="term">
+<pre><code>$ pytracer reproduce --branch still ...
+SCENARIO                     OUTCOME
+analyst-answers              still_failing
+$ pytracer reproduce --branch diverged ...
+SCENARIO                     OUTCOME
+analyst-answers              diverged</code></pre>
+              <figcaption>From <a href="https://github.com/vi6120/pyTracer/tree/main/examples/verdicts-demo">examples/verdicts-demo</a>; options trimmed.</figcaption>
+            </figure>
           </div>
         </div>
       </div>
@@ -204,12 +206,20 @@
           something?</p>
         </div>
         <div class="f-media">
-          <div class="mock">
-            <div class="mut">BRANCH     VERDICT         MEANING</div>
-            <div>fix        <span class="add">fixed</span>           the branch actually fixed it</div>
-            <div>still      <span class="del">still_failing</span>   the change was a no-op</div>
-            <div>diverged   <span class="del">diverged</span>        fails a new, different way</div>
-          </div>
+          <figure class="capture">
+            <div class="capture-body">
+              <p class="capture-title">pyTracer: try on this branch</p>
+              <p>Reproduced the captured failure on <code>pytracer-head</code> (baseline <code>pytracer-base</code>) with the recorded responses frozen; where a run left its recording, there is no verdict and the reason is given below.</p>
+              <table>
+                <thead><tr><th>Scenario</th><th>Outcome</th></tr></thead>
+                <tbody><tr><td><code>cites-every-source</code></td><td>cannot judge (the branch left the recording)</td></tr></tbody>
+              </table>
+              <p><strong>1 cannot judge, 0 fixed on this branch.</strong></p>
+              <p><strong>Why there is no verdict:</strong></p>
+              <ul><li><code>cites-every-source</code>: The branch calls tool 'search' with arguments the recording does not have. A frozen replay cannot judge a change to the calls themselves; re-record the scenario on this branch to judge it.</li></ul>
+            </div>
+            <figcaption>The Action's comment on a test pull request that changed the search call, 26 Oct 2026, quoted word for word.</figcaption>
+          </figure>
         </div>
       </div>
     </section>

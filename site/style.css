@@ -176,6 +176,11 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .page-main th, .page-main td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
 .page-main th { background: var(--panel); font-weight: 600; }
 .page-main td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Tables stay inside the content column: code in a cell may break anywhere, so the
+   table can shrink to the column, and a table in .tw scrolls if it still cannot fit. */
+.page-main td code, .page-main th code { overflow-wrap: anywhere; }
+.page-main .tw > table { margin: 0; }
+.page-main .tw { margin: 16px 0; }
 .page-main .cta-band { background: var(--accent-soft); border-radius: var(--r-md); padding: 28px 26px;
   margin: 48px 0 0; text-align: center; }
 .page-main .cta-band h2 { margin: 0 0 8px; }

@@ -37,13 +37,8 @@
     </div>
   </header>
 
-  <main class="prose">
-    <h1>pyTracer documentation</h1>
-    <p class="lead">Everything from installation to running pyTracer in your own use cases.</p>
-
-    <div class="toc">
-      <strong>On this page</strong>
-      <ul>
+  <main class="page">
+    <details class="page-nav" open><summary>On this page</summary><ul>
         <li><a href="#what">What pyTracer is</a></li>
         <li><a href="#requirements">Requirements</a></li>
         <li><a href="#install">Installation</a></li>
@@ -61,8 +56,11 @@
         <li><a href="#otel">Import traces from other tools</a></li>
         <li><a href="#selfhost">Self-hosting the gateway</a></li>
         <li><a href="#usecases">Use cases</a></li>
-      </ul>
-    </div>
+      </ul></details>
+    <article class="page-main">
+    <h1>pyTracer documentation</h1>
+    <p class="lead">Everything from installation to running pyTracer in your own use cases.</p>
+
 
     <h2 id="what">What pyTracer is</h2>
     <p>pyTracer is an agent test and replay platform. It captures what an AI agent
@@ -755,6 +753,20 @@ pytracer reproduce --branch fix/rain --otlp-export</code></pre>
     <a href="https://github.com/vi6120/pyTracer/issues">GitHub</a> or email
     <a href="mailto:services@pytracer.com">services@pytracer.com</a>. For help getting
     started, contact <a href="mailto:customerservice@pytracer.com">customerservice@pytracer.com</a>.</p>
+  </article>
+    <aside class="page-rail">
+      <div class="panel">
+        <h2>Install</h2>
+        <p><code>pip install pytracer-all</code></p>
+        <p>Version 0.1.4 on <a href="https://pypi.org/project/pytracer-all/">PyPI</a>, Python 3.10 and later.</p>
+      </div>
+      <ul>
+        <li><a href="https://github.com/vi6120/pyTracer/tree/main/examples/quickstart">Quickstart example</a></li>
+        <li><a href="https://github.com/vi6120/pyTracer/tree/main/examples/reproduce-demo">Reproduce demo</a></li>
+        <li><a href="/benchmarks">Benchmarks</a></li>
+        <li><a href="https://github.com/vi6120/pyTracer/issues">Report an issue</a></li>
+      </ul>
+    </aside>
   </main>
 
   <footer class="footer-xl">

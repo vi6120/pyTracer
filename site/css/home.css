@@ -50,8 +50,13 @@ figcaption { font-size: var(--fs-small); color: var(--muted); margin-top: 10px; 
 .feature p { color: var(--muted); margin: 0 0 14px; }
 .feature p strong { color: var(--text); }
 
-/* How it works: three steps on the shared row of three. */
-.flow .term { margin-top: 14px; }
+/* How it works: three steps, each a row: text in 4 columns, its real output in 8. */
+.flow > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+              padding: 28px 0; border-top: 1px solid var(--border); }
+.flow > div > h3, .flow > div > p { grid-column: 1 / span 4; }
+.flow > div > h3 { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 8px; }
+.flow > div > p { margin: 0; color: var(--muted); }
+.flow .term { grid-column: 5 / span 8; grid-row: 1 / span 2; }
 
 /* Roadmap: three columns. */
 .road > .shipped { background: var(--accent-soft); }
@@ -88,6 +93,8 @@ details.q .body { padding: 0 2px 20px; color: var(--muted); }
   .hero-text, .hero-media { grid-column: 1 / -1; }
   .hero-media { margin-top: 36px; }
   .feature, .faq, .stats { grid-template-columns: minmax(0, 1fr); }
+  .flow > div > h3, .flow > div > p, .flow .term { grid-column: 1 / -1; grid-row: auto; }
+  .flow .term { margin-top: 14px; }
   .feature.flip .f-media { order: 0; }
   details.q:nth-child(2) { border-top: none; }
   .section { padding: 64px 0; }

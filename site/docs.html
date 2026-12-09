@@ -19,6 +19,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/css/docs.css">
 <script src="/nav.js" defer></script>
 </head>
 <body>
@@ -101,7 +102,7 @@ uv pip install pytracer-all        # or into the active environment</code></pre>
     <p>All twelve packages are published on PyPI at version 0.1.4 (each with a wheel
     and a source distribution). Install only what you need; every name below links
     to its page on PyPI.</p>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th>Package</th><th>What it is</th><th>License</th></tr></thead>
       <tbody>
         <tr><td><a href="https://pypi.org/project/pytracer-all/"><code>pytracer-all</code></a></td><td>Meta package - installs the whole platform</td><td>Apache-2.0</td></tr>
@@ -118,7 +119,7 @@ uv pip install pytracer-all        # or into the active environment</code></pre>
         <tr><td><a href="https://pypi.org/project/pytracer-gateway/"><code>pytracer-gateway</code></a></td><td>Ingestion server (self-host or hosted)</td><td>AGPL-3.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-registry/"><code>pytracer-registry</code></a></td><td>Collaboration registry engine</td><td>AGPL-3.0</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>Why two licenses? The split is explained on the
     <a href="/license">license page</a>.</p>
 
@@ -516,19 +517,20 @@ pytest -v
     <pre><code>pip install pytracer-langgraph        # LangGraph / LangChain
 pip install pytracer-openai-agents    # OpenAI Agents SDK
 pip install pytracer-crewai           # CrewAI
-pip install pytracer-autogen          # AutoGen (deprecated: AutoGen is archived)</code></pre>
+pip install pytracer-autogen          # AutoGen (deprecated, archived)</code></pre>
     <p id="adapter-capabilities">What each adapter captures and replays:</p>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th></th><th>LangGraph</th><th>OpenAI Agents</th><th>CrewAI</th><th>AutoGen</th></tr></thead>
       <tbody>
         <tr><td>Agent spans</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-        <tr><td>Model calls (model, tokens, output)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes, from the model client's call events (the <code>autogen_ext</code> clients log them); a client that logs none has its calls rebuilt from AutoGen's replies. Before AutoGen 0.7.2 the calls are recorded through pyTracer's routing, the one <code>install(replayable=True)</code> uses, so every release from 0.4.0 is captured in full</td></tr>
+        <tr><td>Model calls (model, tokens, output)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes, from 0.4.0 (see the note below)</td></tr>
         <tr><td>Tool calls with their output</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         <tr><td>One trace per framework run</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         <tr><td>Nests under an enclosing <code>pytracer.start_span(...)</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         <tr><td>Replay through the adapter, no <code>@op</code></td><td>Yes, <code>install_seams()</code></td><td>Yes, <code>install(replayable=True)</code></td><td>Yes, <code>install_seams(listener)</code></td><td>Yes, <code>install(replayable=True)</code></td></tr>
       </tbody>
-    </table>
+    </table></div>
+    <p class="note"><strong>Note:</strong> AutoGen model calls come from the model client's call events (the <code>autogen_ext</code> clients log them); a client that logs none has its calls rebuilt from AutoGen's replies. Before AutoGen 0.7.2 the calls are recorded through pyTracer's routing, the one <code>install(replayable=True)</code> uses, so every release from 0.4.0 is captured in full.</p>
     <p id="adapter-replay"><strong>Replaying an adapter-captured run.</strong> Switch replay on
     and the adapter routes the framework's own model and tool calls through pyTracer:
     LangChain chat models and tools, OpenAI Agents models and function tools, CrewAI
@@ -575,7 +577,7 @@ app.invoke(inputs, config={"callbacks": [PyTracerCallbackHandler()]})</code></pr
     framework version CI tests (CrewAI 1.15.20, OpenAI Agents 0.20.0, langchain-core
     1.4.7), and CI runs the adapters at those minimums as well as at current releases.
     Two constraints come from the frameworks' own dependencies, not from pyTracer:</p>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th>Combination</th><th>What happens</th><th>What to do</th></tr></thead>
       <tbody>
         <tr><td>CrewAI with the OpenAI Agents SDK</td>
@@ -606,7 +608,7 @@ app.invoke(inputs, config={"callbacks": [PyTracerCallbackHandler()]})</code></pr
           environment with <code>pip install "googleapis-common-protos&lt;1.75.1"</code>.
           AutoGen is in maintenance mode, so the pin is unlikely to change soon.</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>When a combination cannot share an environment, run each framework in its own
     environment (or service), each with its adapter pointed at the same gateway and
     project. Each service records its own traces under that project.</p>
@@ -629,7 +631,7 @@ pytracer import trace.json              # writes trace.recording.jsonl, lists wh
     <p>Observability tools record message content only when asked to. A trace without it
     imports, but every call it lacks is listed and never served, so its verdicts
     abstain. Tested settings, with the framework versions they were tested on:</p>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th>Framework</th><th>What to set where the trace is captured</th></tr></thead>
       <tbody>
         <tr><td>Pydantic AI 2.79</td><td><code>Agent.instrument_all(InstrumentationSettings(...))</code>; content is included by default</td></tr>
@@ -644,7 +646,7 @@ pytracer import trace.json              # writes trace.recording.jsonl, lists wh
           (or their own content switch); content stored outside the trace
           (<code>*_ref</code> attributes) is not fetched</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <h3 id="otel-replay">What replays</h3>
     <p><code>pytracer run</code> replays an imported recording through two kinds of hook,

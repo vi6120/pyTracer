@@ -8,11 +8,11 @@
 .btn.lg { padding: 13px 24px; font-size: 16px; }
 .btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); opacity: 1; }
 
-/* Hero: text in 7 columns, the PR check in 4, one column apart. */
+/* Hero: text in 7 columns, the PR check in 5. */
 .hero { padding: 48px 0 80px; }
 .hero-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
 .hero-text { grid-column: 1 / span 7; }
-.hero-media { grid-column: 9 / span 4; }
+.hero-media { grid-column: 8 / span 5; }
 .hero-logo { width: clamp(140px, 16vw, 184px); height: auto; display: block; margin: 0 0 24px; }
 h1.display { margin: 0 0 20px; }
 .hero .lede { font-size: var(--fs-lead); color: var(--muted); max-width: 560px; line-height: 1.55; margin: 0 0 28px; }

@@ -20,33 +20,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/nav.js" defer></script>
-<style>
-  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.09em;
-             text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
-  .prose h1 { margin-bottom: 14px; }
-  .lead-xl { font-size: 20px; line-height: 1.5; color: var(--muted); margin: 0 0 8px; }
-  .pain { list-style: none; padding: 0; margin: 18px 0; }
-  .pain li { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin: 12px 0; background: var(--panel); }
-  .pain b { color: var(--text); }
-  .cmp { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
-  .cmp th, .cmp td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
-  .cmp thead th { background: var(--panel); font-weight: 700; }
-  .cmp th.us, .cmp td.us { background: var(--accent-soft); }
-  .cmp .yes { color: var(--accent); font-weight: 700; }
-  .cmp .no { color: var(--muted); }
-  .disclaimer { color: var(--muted); font-size: 13.5px; }
-  .cta-band { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 16px;
-              padding: 28px 26px; margin: 34px 0 8px; text-align: center; }
-  .cta-band h2 { margin: 0 0 8px; padding: 0; border: none; }
-  .cta-band p { color: var(--muted); margin: 0 auto 18px; max-width: 520px; }
-  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .land { display: grid; gap: 12px; margin: 18px 0; }
-  .land-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
-  .land-item h3 { margin: 0 0 4px; font-size: 15px; }
-  .land-item p:last-child { margin: 0; font-size: 14.5px; }
-  .land-us { background: var(--accent-soft); }
-  @media (max-width: 640px) { .cmp { font-size: 13.5px; } .cmp th, .cmp td { padding: 8px 9px; } }
-</style>
+<link rel="stylesheet" href="/css/why.css">
 </head>
 <body>
   <header class="site-header">
@@ -64,9 +38,16 @@
     </div>
   </header>
 
-  <main class="prose">
+  <main class="page">
+    <details class="page-nav" open><summary>On this page</summary><ul>
+        <li><a href="#the-real-problems-we-address">The real problems we address</a></li>
+        <li><a href="#how-pytracer-compares">How pyTracer compares</a></li>
+        <li><a href="#why-teams-choose-pytracer">Why teams choose pyTracer</a></li>
+        <li><a href="#where-we-sit-in-the-wider-landscape">Where we sit in the wider landscape</a></li>
+      </ul></details>
+    <article class="page-main">
     <h1>Evals tell you how good your agent is. pyTracer proves whether your fix worked.</h1>
-    <p class="lead-xl">pyTracer is fix verification for AI agents. Tracing and eval platforms
+    <p class="lead">pyTracer is fix verification for AI agents. Tracing and eval platforms
     find the problem and score quality. pyTracer replays the real failing run on your new code,
     with every model and tool answer frozen, and tells you before you merge whether the failure
     is fixed, still failing or replaced by a new one, or that it cannot tell, and why. Keep the
@@ -81,7 +62,7 @@
       strict verdicts on Claude Opus 5.5 (<a href="/benchmarks#trust">benchmark</a>).</li>
     </ul>
 
-    <h2>The real problems we address</h2>
+    <h2 id="the-real-problems-we-address">The real problems we address</h2>
     <p>These are the pains teams building agents actually hit (several confirmed directly in
     customer interviews):</p>
     <ul class="pain">
@@ -106,13 +87,13 @@
       wasted spend) is on our roadmap.</li>
     </ul>
 
-    <h2>How pyTracer compares</h2>
+    <h2 id="how-pytracer-compares">How pyTracer compares</h2>
     <p class="disclaimer">Based on each vendor's public documentation as of October 2026; the replay
     rows re-verified 2026-10-21. "Not documented" means we did not find the capability in the docs
     we checked, not that it is impossible - check the latest docs before relying on any single row.
     These are the tracing and eval platforms teams already run; the newer class of dedicated
     record-and-replay tools is covered in the landscape below.</p>
-    <table class="cmp">
+    <div class="tw"><table class="cmp">
       <thead>
         <tr>
           <th>Capability</th>
@@ -156,9 +137,9 @@
           <td class="us yes">Yes (Apache-2.0 + AGPL)</td><td>Enterprise self-host</td><td>Open source</td><td>Hybrid / enterprise</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
 
-    <h2>Why teams choose pyTracer</h2>
+    <h2 id="why-teams-choose-pytracer">Why teams choose pyTracer</h2>
     <ul>
       <li><strong>Executable, deterministic replay with frozen tool responses</strong> - the
       one thing the tracing and eval tools above do not document. Your captured run becomes a
@@ -178,7 +159,7 @@
       tests live beside your unit tests.</li>
     </ul>
 
-    <h2>Where we sit in the wider landscape</h2>
+    <h2 id="where-we-sit-in-the-wider-landscape">Where we sit in the wider landscape</h2>
     <p>The agent-tooling market clusters into four jobs. We track the whole field; here is its
     shape and where deterministic replay fits.</p>
     <div class="land">
@@ -206,13 +187,23 @@
     </div>
 
     <div class="cta-band">
-      <h2>See it on your own agent</h2>
+      <h2 id="see-it-on-your-own-agent">See it on your own agent</h2>
       <p>Install the whole platform, or just the SDK, and replay your first captured failure.</p>
       <div class="cta-row">
         <a class="btn primary" href="/docs">Read the docs</a>
         <a class="btn ghost" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
       </div>
     </div>
+  </article>
+    <aside class="page-rail">
+      <div class="panel">
+        <h2>Try it on your agent</h2>
+        <p>Replay your first captured failure in a few minutes, with no services.</p>
+        <a class="btn primary" href="/docs#quickstart">Quickstart</a>
+        <a class="btn ghost" href="/benchmarks">See the benchmarks</a>
+      </div>
+      <p>The comparison uses each vendor's public documentation as of October 2026.</p>
+    </aside>
   </main>
 
   <footer class="footer-xl">

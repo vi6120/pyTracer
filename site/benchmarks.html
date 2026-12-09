@@ -20,116 +20,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/nav.js" defer></script>
-<style>
-  /* Benchmarks page: a hero band, a sticky section menu, and study cards in a grid,
-     each with its key numbers as bars and the full results one click away. */
-  .bx-hero { background: linear-gradient(180deg, var(--accent-soft), var(--bg)); border-bottom: 1px solid var(--border); }
-  .bx-hero .inner { max-width: var(--maxw); margin: 0 auto; padding: 64px 24px 40px; }
-  .bx-hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.12; letter-spacing: -0.025em;
-                font-weight: 600; margin: 0 0 18px; max-width: 900px; }
-  .bx-hero h1 .soft { color: var(--muted); }
-  .bx-hero .lead { font-size: 19px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 680px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
-  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
-  .stat b { display: block; font-size: 28px; font-weight: 650; letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums; color: var(--text); }
-  .stat span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
-
-  .bx { max-width: var(--maxw); margin: 0 auto; padding: 8px 24px 80px;
-        display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 40px; }
-  .bx-nav { position: sticky; top: 84px; align-self: start; padding-top: 44px; }
-  .bx-nav a { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em;
-              text-transform: uppercase; color: var(--muted); padding: 7px 0 7px 12px;
-              border-left: 2px solid var(--border); }
-  .bx-nav a:hover { color: var(--text); text-decoration: none; }
-  .bx-nav a.on { color: var(--accent); border-left-color: var(--accent); }
-
-  .bx section { scroll-margin-top: 80px; }
-  .bx h2 { font-size: 30px; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 8px; }
-  .bx .sub { color: var(--muted); font-size: 16.5px; margin: 0 0 22px; max-width: 640px; }
-
-  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; list-style: none; padding: 0; margin: 0; }
-  .rules li { border-top: 2px solid var(--border); padding: 14px 4px 0; font-size: 15px; color: var(--muted); }
-  .rules li b { display: block; color: var(--text); font-size: 15.5px; margin-bottom: 4px; }
-  .rules .n { font-family: var(--mono); font-size: 11.5px; color: var(--accent); letter-spacing: 0.06em; }
-
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .cards.one { grid-template-columns: minmax(0, 1fr); }
-  .sc { background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-        padding: 22px 22px 18px; display: flex; flex-direction: column; min-width: 0; }
-  .sc .meta { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
-              color: var(--muted); margin: 0 0 10px; }
-  .sc .meta .pre { color: var(--accent); }
-  .sc h3 { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 8px; }
-  .sc .q { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
-  .sc .sum { font-size: 15px; margin: 0 0 4px; }
-  .sc .hl { margin: 14px 0 0; font-size: 15px; }
-  .sc .hl b { font-size: 22px; letter-spacing: -0.01em; margin-right: 6px; }
-
-  .m { margin: 18px 0 0; }
-  .m-h { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-         color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
-  .r { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 7px 0 0; }
-  .r span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
-  .r em { font-style: normal; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text); }
-  .r i { grid-column: 1 / -1; display: block; height: 5px; margin-top: 6px; border-radius: 3px;
-         background: linear-gradient(90deg, var(--accent) var(--w), color-mix(in srgb, var(--border) 70%, transparent) var(--w)); }
-  .r.alt span, .r.alt em { color: var(--muted); }
-  .r.alt i { background: linear-gradient(90deg, color-mix(in srgb, var(--muted) 55%, transparent) var(--w),
-                                         color-mix(in srgb, var(--border) 70%, transparent) var(--w)); }
-  .m-f { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
-
-  details.more { margin-top: auto; padding-top: 14px; }
-  details.more summary { cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--accent);
-                         padding-top: 12px; border-top: 1px solid var(--border); margin-top: 14px; }
-  details.more summary::-webkit-details-marker { display: none; }
-  details.more summary::after { content: " +"; }
-  details.more[open] summary::after { content: " \2212"; }
-  details.more > *:not(summary) { font-size: 15px; }
-  details.more p, details.more li { color: var(--text); }
-  details.more ul { padding-left: 20px; }
-
-  .cmp { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 14px; }
-  .cmp th, .cmp td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
-  .cmp thead th { background: var(--panel-2); font-weight: 650; }
-  .cmp td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .tw { overflow-x: auto; }
-
-  .bx .note { font-size: 14px; margin: 12px 0; }
-  .bx .note strong { margin-right: 4px; }
-
-  .next-list { border-top: 1px solid var(--border); }
-  .next-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px;
-              padding: 16px 0; border-bottom: 1px solid var(--border); }
-  .next-row .when { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
-                    color: var(--muted); padding-top: 4px; }
-  .next-row h3 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
-  .next-row p { margin: 0; color: var(--muted); font-size: 15px; }
-
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-  .chips span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
-                border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: var(--bg); }
-
-  .cta-band { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 16px;
-              padding: 28px 26px; margin: 44px 0 0; text-align: center; }
-  .cta-band h2 { margin: 0 0 8px; font-size: 26px; }
-  .cta-band p { color: var(--muted); margin: 0 auto 18px; max-width: 560px; }
-  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-
-  @media (max-width: 960px) {
-    .bx { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .bx-nav { display: none; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 720px) {
-    .bx-hero .inner { padding: 40px 16px 28px; }
-    .bx { padding: 0 16px 64px; }
-    .cards, .rules { grid-template-columns: minmax(0, 1fr); }
-    .stat b { font-size: 24px; }
-    .next-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .bx h2 { font-size: 25px; }
-  }
-</style>
+<link rel="stylesheet" href="/css/benchmarks.css">
 </head>
 <body>
   <header class="site-header">
@@ -147,31 +38,21 @@
     </div>
   </header>
 
-  <div class="bx-hero">
-    <div class="inner">
-      <h1>What we measured. <span class="soft">Every number with its hardware, date and version, and a command to rerun it.</span></h1>
-      <p class="lead">Where we have not measured something yet, we say so instead of estimating.
-      The bad cases are here too: abstentions, wrong verdicts and the request that failed.</p>
-      <div class="stats">
-        <div class="stat"><b>0 of 144</b><span>verdicts on broken branches reported fixed: two models, four settings (pre-registered)</span></div>
-        <div class="stat"><b>0 of 660</b><span>unsafe verdicts on mechanical bugs, in every setting</span></div>
-        <div class="stat"><b>0 of 360</b><span>strict replays that disagreed, against 6% of live runs</span></div>
-        <div class="stat"><b>3,600/s</b><span>spans for 30 minutes through one gateway, none lost</span></div>
-      </div>
-    </div>
-  </div>
+  <main class="page">
+    <details class="page-nav" open><summary>On this page</summary><ul>
+        <li><a href="#method">How we benchmark</a></li>
+        <li><a href="#trust">Verdict trust</a></li>
+        <li><a href="#cost">Cost and speed</a></li>
+        <li><a href="#infra">Infrastructure</a></li>
+        <li><a href="#next">Measuring next</a></li>
+        <li><a href="#run">Run them yourself</a></li>
+      </ul></details>
+    <article class="page-main">
+      <h1>What we measured</h1>
+      <p class="lead">Every number with its hardware, date and version, and a command to rerun
+      it. Where we have not measured something yet, we say so instead of estimating. The bad
+      cases are here too: abstentions, wrong verdicts and the request that failed.</p>
 
-  <div class="bx">
-    <nav class="bx-nav" aria-label="On this page">
-      <a href="#method">How we benchmark</a>
-      <a href="#trust">Verdict trust</a>
-      <a href="#cost">Cost and speed</a>
-      <a href="#infra">Infrastructure</a>
-      <a href="#next">Measuring next</a>
-      <a href="#run">Run them yourself</a>
-    </nav>
-
-    <main>
       <section id="method">
         <h2>How we benchmark</h2>
         <p class="sub">Five rules every result on this page follows.</p>
@@ -837,8 +718,18 @@ curl localhost:8080/v1/stats   # accepted must equal written, dead_letters 0</co
           </div>
         </div>
       </section>
-    </main>
-  </div>
+    </article>
+    <aside class="page-rail">
+      <div class="panel">
+        <h2>Headline results</h2>
+        <p><span class="fig">0 of 144</span>verdicts on broken branches reported fixed: two models, four settings, pre-registered. <a href="#trust">Verdict trust</a></p>
+        <p><span class="fig">0 of 660</span>unsafe verdicts on mechanical bugs, in every setting. <a href="#trust">Verdict trust</a></p>
+        <p><span class="fig">0 of 360</span>strict replays that disagreed, against 6% of live runs. <a href="#cost">Cost and speed</a></p>
+        <p><span class="fig">3,600/s</span>spans for 30 minutes through one gateway, none lost. <a href="#infra">Infrastructure</a></p>
+      </div>
+      <a class="btn primary" href="https://github.com/vi6120/pyTracer/tree/main/benchmarks">Benchmark scripts</a>
+    </aside>
+  </main>
 
   <footer class="footer-xl">
     <div class="inner">
@@ -876,23 +767,5 @@ curl localhost:8080/v1/stats   # accepted must equal written, dead_letters 0</co
     </div>
     <div class="footer-mark" aria-hidden="true">pyTracer</div>
   </footer>
-  <script>
-    // Highlight the section in view in the side menu.
-    (function () {
-      var links = document.querySelectorAll('.bx-nav a');
-      if (!('IntersectionObserver' in window) || !links.length) return;
-      var byId = {};
-      links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          links.forEach(function (a) { a.classList.remove('on'); });
-          var a = byId[e.target.id];
-          if (a) a.classList.add('on');
-        });
-      }, { rootMargin: '-30% 0px -60% 0px' });
-      document.querySelectorAll('.bx section[id]').forEach(function (s) { io.observe(s); });
-    })();
-  </script>
 </body>
 </html>

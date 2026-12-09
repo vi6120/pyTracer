@@ -28,15 +28,23 @@
   window.addEventListener('resize', function () { if (window.innerWidth > 760) setOpen(false); });
 })();
 
-// Section menu for three-column pages: fills .page-nav from the content's H2s that
-// carry an id, and marks the section in view. A no-op on pages without .page-nav.
+// Section menu for three-column pages: uses the links already in .page-nav, or builds
+// them from the content's H2s that carry an id, and marks the section in view. A no-op on pages without .page-nav.
 (function () {
   var menu = document.querySelector('.page-nav ul');
   var main = document.querySelector('.page-main');
   if (!menu || !main) return;
   var heads = Array.prototype.slice.call(main.querySelectorAll('h2[id]'));
   if (!heads.length) return;
-  var links = heads.map(function (h) {
+  var given = menu.querySelectorAll('a');
+  var links = given.length ? Array.prototype.slice.call(given).map(function (a) {
+    var h = document.getElementById(a.getAttribute('href').slice(1));
+    return { a: a, h: h };
+  }).filter(function (x) { return x.h; }) : null;
+  if (links) {
+    heads = links.map(function (x) { return x.h; });
+    links = links.map(function (x) { return x.a; });
+  } else links = heads.map(function (h) {
     var li = document.createElement('li');
     var a = document.createElement('a');
     a.href = '#' + h.id;

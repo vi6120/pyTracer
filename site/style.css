@@ -247,7 +247,7 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .footer-brand .fb-logo { font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: #fff; }
 .footer-brand .fb-logo .py { color: #5cb0ef; }
 .footer-brand p { margin: 12px 0 0; font-size: 15px; max-width: 280px; line-height: 1.55; }
-.footer-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #e6e8ee; margin: 0 0 14px; }
+.footer-col h4 { font-size: var(--fs-small); font-weight: 600; color: #e6e8ee; margin: 0 0 14px; }
 .footer-col a { display: block; font-size: 15px; margin: 9px 0; }
 .footer-bottom { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center;
                  flex-wrap: wrap; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid #1b1f28; font-size: 13.5px; }

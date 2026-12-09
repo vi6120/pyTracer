@@ -52,7 +52,7 @@ figcaption { font-size: var(--fs-small); color: var(--muted); margin-top: 10px; 
 
 /* How it works: three steps, each a row: text in 4 columns, its real output in 8. */
 .flow > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
-              padding: 28px 0; border-top: 1px solid var(--border); }
+              grid-template-rows: auto 1fr; padding: 28px 0; border-top: 1px solid var(--border); }
 .flow > div > h3, .flow > div > p { grid-column: 1 / span 4; }
 .flow > div > h3 { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 8px; }
 .flow > div > p { margin: 0; color: var(--muted); }

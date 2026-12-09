@@ -1,0 +1,14 @@
+/* Why page: the pain list, the comparison table's pyTracer column and the landscape. */
+.pain { list-style: none; padding: 0; margin: 18px 0; }
+.page-main .pain li { background: var(--panel); border-radius: var(--r-md); padding: 16px 18px; margin: 12px 0; }
+.cmp th.us, .cmp td.us { background: var(--accent-soft); }
+.cmp .yes { color: var(--accent); font-weight: 600; }
+.cmp .no { color: var(--muted); }
+.disclaimer { color: var(--muted); font-size: var(--fs-small); }
+.land { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.land-item { background: var(--panel); border-radius: var(--r-md); padding: 16px 18px; }
+.land-item h3 { margin: 0 0 4px; }
+.land-item p { margin: 0 0 8px; font-size: 15px; }
+.land-item p:last-child { margin: 0; }
+.land-us { grid-column: 1 / -1; background: var(--accent-soft); }
+@media (max-width: 720px) { .land { grid-template-columns: minmax(0, 1fr); } }

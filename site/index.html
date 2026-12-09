@@ -28,12 +28,6 @@
   .section { padding: 96px 0; }
   .section-tight { padding: 64px 0; }
 
-  /* floating pill nav, scoped to the landing */
-  .site-header { position: sticky; top: 14px; z-index: 30; background: transparent; border: none; }
-  .site-header .inner { max-width: 1160px; margin: 0 auto; padding: 10px 14px 10px 18px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(150%) blur(10px);
-    border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 10px 30px -20px rgba(0,0,0,.4); }
-
   /* pill buttons with motion */
   .btn { border-radius: 999px; transition: transform .16s ease, background-color .16s ease, border-color .16s ease; }
   .btn.primary:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 88%, #000); }
@@ -229,11 +223,10 @@
     <div class="inner">
       <a class="brand" href="/"><span class="py">py</span>Tracer</a>
       <nav class="nav" id="site-nav">
-        <a href="#problem">Problem</a>
-        <a href="#how">How it works</a>
+        <a href="/#how">How it works</a>
         <a href="/compare">Why</a>
         <a href="/benchmarks">Benchmarks</a>
-        <a href="#roadmap">Roadmap</a>
+        <a href="/#roadmap">Roadmap</a>
         <a href="/docs">Docs</a>
       </nav>
       <a class="nav-cta" href="https://github.com/vi6120/pyTracer">GitHub</a>
@@ -489,6 +482,7 @@
           <a href="/benchmarks">Benchmarks</a>
           <a href="https://pypi.org/project/pytracer-all/">PyPI</a>
           <a href="https://github.com/vi6120/pyTracer">GitHub</a>
+          <a href="/docs#packages">Packages</a>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>

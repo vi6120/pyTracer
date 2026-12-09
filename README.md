@@ -19,13 +19,19 @@
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License">
 </p>
 
-pyTracer is an **agent test and replay platform**. It captures what an AI agent
-does (its LLM calls, tool calls, reasoning steps, and handoffs), replays a past
-run deterministically by injecting the recorded responses instead of calling
-live services, and regression-tests agents in CI. Its headline capability is
-**cross-branch reproduction**: take a captured failing run and re-run it against
-a different branch with the model version and recorded tool responses held
-frozen, so you learn whether a branch actually fixed the bug.
+**Evals tell you how good your agent is. pyTracer proves whether your fix worked.**
+
+pyTracer is **fix verification for AI agents**. It captures what an agent does (its
+LLM calls, tool calls, reasoning steps, and handoffs) and replays the real failing run
+on your new code, with every model and tool answer frozen. Before you merge, it tells
+you whether the failure is **fixed**, **still failing**, or replaced by a new one
+(**diverged**), or that it **cannot judge**, and why. Strict replay makes no model
+calls and touches no live system. Keep the tracing and eval platform you use: it finds
+the problem and scores quality, and pyTracer proves the fix.
+
+On the pre-registered [benchmark](https://pytracer.com/benchmarks#trust), 0 of 144
+verdicts on broken branches said fixed, across two models, and strict replay used 81 to
+88% fewer tokens than rerunning live 3 times.
 
 It works with agents built on LangGraph, CrewAI, AutoGen, and the OpenAI Agents
 SDK, or any Python agent you instrument by hand.

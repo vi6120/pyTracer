@@ -1,0 +1,7 @@
+/* Docs: reference pages carry code and wide tables, so the content takes 8 of the 12
+   columns, with the section menu and the rail at 2 each. */
+@media (min-width: 1024px) {
+  .page-nav { grid-column: 1 / span 2; }
+  .page-main { grid-column: 3 / span 8; }
+  .page-rail { grid-column: 11 / span 2; }
+}

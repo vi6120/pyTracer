@@ -526,8 +526,8 @@ pip install pytracer-autogen          # AutoGen (deprecated, archived)</code></p
         <tr><td>Model calls (model, tokens, output)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes, from 0.4.0 (see the note below)</td></tr>
         <tr><td>Tool calls with their output</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         <tr><td>One trace per framework run</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-        <tr><td>Nests under an enclosing <code>pytracer.start_span(...)</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-        <tr><td>Replay through the adapter, no <code>@op</code></td><td>Yes, <code>install_seams()</code></td><td>Yes, <code>install(replayable=True)</code></td><td>Yes, <code>install_seams(listener)</code></td><td>Yes, <code>install(replayable=True)</code></td></tr>
+        <tr><td>Nests under an enclosing <code>pytracer.<wbr>start_span(...)</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Replay through the adapter, no <code>@op</code></td><td>Yes, <code>install_seams(<wbr>)</code></td><td>Yes, <code>install(<wbr>replayable=True)</code></td><td>Yes, <code>install_seams(<wbr>listener)</code></td><td>Yes, <code>install(<wbr>replayable=True)</code></td></tr>
       </tbody>
     </table></div>
     <p class="note"><strong>Note:</strong> AutoGen model calls come from the model client's call events (the <code>autogen_ext</code> clients log them); a client that logs none has its calls rebuilt from AutoGen's replies. Before AutoGen 0.7.2 the calls are recorded through pyTracer's routing, the one <code>install(replayable=True)</code> uses, so every release from 0.4.0 is captured in full.</p>

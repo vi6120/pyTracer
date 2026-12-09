@@ -35,7 +35,6 @@
   var main = document.querySelector('.page-main');
   if (!menu || !main) return;
   var heads = Array.prototype.slice.call(main.querySelectorAll('h2[id]'));
-  if (!heads.length) return;
   var given = menu.querySelectorAll('a');
   var links = given.length ? Array.prototype.slice.call(given).map(function (a) {
     var h = document.getElementById(a.getAttribute('href').slice(1));
@@ -53,6 +52,7 @@
     menu.appendChild(li);
     return a;
   });
+  if (!heads.length) return;
   function mark() {
     var current = 0;
     heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 120) current = i; });

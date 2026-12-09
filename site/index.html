@@ -20,169 +20,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/nav.js" defer></script>
-<style>
-  :root { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
-
-  /* wider canvas than the shared .container, used edge to edge */
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
-  .section { padding: 96px 0; }
-  .section-tight { padding: 64px 0; }
-
-  /* pill buttons with motion */
-  .btn { border-radius: 999px; transition: transform .16s ease, background-color .16s ease, border-color .16s ease; }
-  .btn.primary:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 88%, #000); }
-  .btn.ghost:hover { transform: translateY(-2px); }
-  .btn.lg { padding: 14px 26px; font-size: 16px; }
-
-  /* serif editorial display */
-  h1.display, .section h2.display { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; }
-
-  /* ---- hero: full width, asymmetric ---- */
-  .hero { padding: 40px 0 72px; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
-  .hero-logo { width: clamp(150px, 18vw, 200px); height: auto; display: block; margin: 0 0 24px; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
-           color: var(--accent); border: 1px solid var(--border); border-radius: 999px; padding: 5px 13px; margin-bottom: 22px; }
-  h1.display { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.08; margin: 0 0 22px; }
-  h1.display .accent { color: var(--accent); }
-  .hero .lede { font-size: clamp(17px, 2.2vw, 21px); color: var(--muted); max-width: 520px; line-height: 1.55; margin: 0 0 30px; }
-  .hero .cta { display: inline-flex; gap: 14px; flex-wrap: wrap; }
-
-  /* product panel: a real pytracer result, styled like the PR check it posts */
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
-           box-shadow: 0 40px 80px -50px rgba(0,0,0,.5); }
-  .panel-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-  .panel-bar .avatar { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); flex: none; }
-  .panel-bar b { color: var(--text); font-weight: 650; }
-  .panel-body { padding: 18px 20px; font-family: var(--mono); font-size: 13.5px; line-height: 1.9; }
-  .panel-body .muted { color: var(--muted); }
-  .vtable { width: 100%; border-collapse: collapse; margin-top: 6px; }
-  .vtable td { padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
-  .vtable td:first-child { color: var(--text); }
-  .vtable td.v { text-align: right; font-weight: 700; }
-  .v.ok { color: #1f9d57; } .v.fail { color: #c23b3b; } .v.warn { color: #b7791f; }
-  @media (prefers-color-scheme: dark) { .v.ok { color: #46c788; } .v.warn { color: #e0b150; } .v.fail { color: #f0756b; } }
-  .panel-foot { padding: 12px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-  .panel-foot b { color: var(--text); }
-
-  /* ---- full-bleed dark band ---- */
-  .band-dark { background: #0b0d12; color: #c3c9d4; }
-  .band-dark .eq { color: #e9edf3; }
-  .fw-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #1b1f28;
-             border: 1px solid #1b1f28; border-radius: 16px; overflow: hidden; }
-  .fw-cell { background: #0b0d12; padding: 26px 20px; text-align: center; font-weight: 650; font-size: 17px; color: #e9edf3; }
-  .fw-sub { color: #8a92a0; font-size: 14px; margin: 14px 0 0; }
-  .section-tight .wrap > p.fw-sub { text-align: center; }
-  /* framework slider (continuous, pauses on hover) */
-  .fw-slider { position: relative; overflow: hidden; max-width: 920px; margin: 0 auto;
-               -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-               mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .fw-track { display: flex; width: max-content; animation: fwslide 20s linear infinite; }
-  .fw-slider:hover .fw-track { animation-play-state: paused; }
-  @keyframes fwslide { to { transform: translateX(-50%); } }
-  .fw-item { display: inline-flex; align-items: center; padding: 18px 46px; font-weight: 650; font-size: 21px; color: #e9edf3; white-space: nowrap; }
-  .badge-dark { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
-                color: #9fd0f5; border: 1px solid #2a3240; border-radius: 999px; padding: 6px 14px; margin-top: 18px; transition: border-color .16s ease; }
-  .badge-dark:hover { text-decoration: none; border-color: #5cb0ef; }
-  @media (prefers-reduced-motion: reduce) {
-    .fw-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
-    .fw-track .dup { display: none; }
-    .fw-slider { -webkit-mask-image: none; mask-image: none; }
-  }
-
-  /* ---- sticky showcase (the signature motion) ---- */
-  .showcase { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
-  .sc-steps { position: sticky; top: 120px; align-self: start; }
-  .sc-title { grid-column: 1 / -1; margin: 0 0 -24px; }
-  .sc-step { padding: 16px 0 16px 20px; border-left: 2px solid var(--border); cursor: default; transition: border-color .2s ease; }
-  .sc-step.active { border-color: var(--accent); }
-  .sc-step b { display: block; font-size: 19px; margin-bottom: 4px; color: var(--muted); transition: color .2s ease; }
-  .sc-step.active b { color: var(--text); }
-  .sc-step p { margin: 0; font-size: 15px; color: var(--muted); max-height: 0; opacity: 0; overflow: hidden;
-               transition: max-height .3s ease, opacity .3s ease, margin .3s ease; }
-  .sc-step.active p { max-height: 100px; opacity: 1; margin-top: 6px; }
-  .sc-stages { display: flex; flex-direction: column; gap: 56vh; padding: 20vh 0 30vh; }
-  .stage { min-height: 1px; }
-  .stage .mock { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
-                 font-family: var(--mono); font-size: 13.5px; line-height: 1.85; box-shadow: 0 30px 70px -50px rgba(0,0,0,.5); }
-  .stage .mock .k { color: var(--accent); } .stage .mock .mut { color: var(--muted); }
-  .stage .cap { margin-top: 14px; font-size: 14px; color: var(--muted); }
-
-  /* ---- alternating feature rows ---- */
-  .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-  .feature.flip .f-media { order: -1; }
-  .feature h2 { margin: 0 0 16px; }
-  .feature p { color: var(--muted); font-size: 17px; line-height: 1.65; margin: 0 0 14px; }
-  .feature p strong { color: var(--text); }
-  .f-media .mock { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
-                   font-family: var(--mono); font-size: 13.5px; line-height: 1.85; box-shadow: 0 30px 70px -50px rgba(0,0,0,.5); }
-  .f-media .mock .add { color: #1f9d57; } .f-media .mock .del { color: #c23b3b; } .f-media .mock .mut { color: var(--muted); }
-  @media (prefers-color-scheme: dark) { .f-media .mock .add { color: #46c788; } .f-media .mock .del { color: #f0756b; } }
-
-  /* ---- stats (on dark) ---- */
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; text-align: center; }
-  .stat a { color: #9fd0f5; font-size: 14px; }
-  .stat .big { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #fff; }
-  .stat .lbl { color: #8a92a0; font-size: 14px; margin-top: 10px; }
-
-  /* ---- roadmap ---- */
-  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .road-col { border: 1px solid var(--border); border-radius: 16px; padding: 24px 22px; }
-  .road-col.shipped { background: var(--accent-soft); }
-  .road-col h3 { margin: 0 0 4px; font-size: 16px; }
-  .road-tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 12px; }
-  .road-col.shipped .road-tag { color: var(--accent); }
-  .road-col ul { list-style: none; margin: 0; padding: 0; }
-  .road-col li { position: relative; padding-left: 20px; margin: 10px 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
-  .road-col li b { color: var(--text); font-weight: 650; }
-  .road-col.shipped li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-  .road-col.plan li::before { content: "\2192"; position: absolute; left: 0; color: var(--muted); }
-
-  /* ---- faq + install ---- */
-  .faq { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 56px; align-items: start; }
-  details.q { border-bottom: 1px solid var(--border); }
-  details.q:nth-child(-n+2) { border-top: 1px solid var(--border); }
-  details.q > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; padding: 18px 2px; font-size: 18px; font-weight: 600; }
-  details.q > summary::-webkit-details-marker { display: none; }
-  details.q > summary::after { content: "+"; font-size: 22px; font-weight: 300; color: var(--muted); }
-  details.q[open] > summary::after { content: "\2013"; color: var(--accent); }
-  details.q .body { padding: 0 2px 20px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
-  .install .row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-                  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 18px; margin: 10px 0;
-                  font-family: var(--mono); font-size: 15px; max-width: 560px; }
-  .get-started .wrap { text-align: center; }
-  .section-tight.get-started .wrap > p { text-align: center; }
-  .get-started .install .row { margin-left: auto; margin-right: auto; text-align: left; }
-  .get-started .cta { justify-content: center; }
-  .copy { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--muted); background: var(--panel-2); border: none; border-radius: 7px; padding: 5px 11px; cursor: pointer; }
-  .copy:hover { color: var(--text); } .copy.ok { color: var(--accent); }
-
-  /* justified body copy, uniform left and right edges */
-  .hero .lede, .feature p, #roadmap .wrap > p, #faq .body,
-  .section-tight .wrap > p { text-align: justify; text-justify: inter-word; hyphens: auto; }
-
-  /* purposeful in-view fade, for media panels only (not every block) */
-  .rise { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
-  .rise.in { opacity: 1; transform: none; }
-
-  @media (max-width: 920px) {
-    .hero-grid, .showcase, .feature { grid-template-columns: 1fr; gap: 32px; }
-    .feature.flip .f-media { order: 0; }
-    .sc-steps { position: static; }
-    .sc-stages { gap: 28px; padding: 24px 0; }
-    .sc-step p { max-height: 100px; opacity: 1; margin-top: 6px; }
-    .fw-grid { grid-template-columns: repeat(2, 1fr); }
-    .stats { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .road { grid-template-columns: 1fr; }
-    .faq { grid-template-columns: 1fr; }
-    details.q:nth-child(2) { border-top: none; }
-    .section { padding: 64px 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .rise { opacity: 1; transform: none; transition: none; }
-    .btn.primary:hover, .btn.ghost:hover { transform: none; }
-  }
-</style>
+<link rel="stylesheet" href="/css/home.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -253,7 +91,7 @@
             <a class="btn ghost lg" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
           </div>
         </div>
-        <div class="hero-media rise">
+        <div class="hero-media">
           <div class="panel">
             <div class="panel-bar"><span class="avatar"></span><b>pytracer</b>&nbsp;reproduced the captured failure on three branches</div>
             <div class="panel-body">
@@ -286,7 +124,7 @@
             <span class="fw-item dup" aria-hidden="true">OpenAI Agents SDK</span>
           </div>
         </div>
-        <div style="text-align:center;margin-top:18px"><a class="badge-dark" href="https://pypi.org/project/pytracer-all/">Live on PyPI &middot; v0.1.4</a></div>
+        <div class="pypi"><a class="badge-dark" href="https://pypi.org/project/pytracer-all/">Live on PyPI &middot; v0.1.4</a></div>
         <p class="fw-sub">Dedicated adapters for all four, or any Python agent you instrument by hand.</p>
       </div>
     </section>
@@ -295,59 +133,60 @@
     <section class="section" id="problem">
       <div class="wrap feature">
         <div class="f-text">
-          <h2 class="display">A green test does not mean your fix worked.</h2>
+          <h2>A green test does not mean your fix worked.</h2>
           <p>Agents are nondeterministic. Re-run a failed one and the model and tool responses come
           back different every time, so a green test might mean your change worked, or might just be
           the model drifting.</p>
           <p>pyTracer holds those responses <strong>frozen</strong> and replays the exact run, so the
           failure reproduces on demand instead of by luck.</p>
         </div>
-        <div class="f-media rise">
+        <div class="f-media">
           <div class="mock">
             <div class="mut"># the one-line bug, main vs fix</div>
             <div><span class="del">- return f"Reviewed {n_sources - 1} sources. {summary}"</span></div>
             <div><span class="add">+ return f"Reviewed {n_sources} sources. {summary}"</span></div>
-            <div class="mut" style="margin-top:10px">glue code between the model and its tools, not the model</div>
+            <div class="mut mock-note">glue code between the model and its tools, not the model</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- how it works: sticky scroll showcase -->
+    <!-- how it works: three steps -->
     <section class="section" id="how">
-      <div class="wrap showcase">
-        <h2 class="display sc-title">Capture a run once, replay it anywhere.</h2>
-        <div class="sc-steps">
-          <div class="sc-step" data-step="0"><b>Capture</b><p>Record the run, down to each model call and tool result, stamped with branch and commit.</p></div>
-          <div class="sc-step" data-step="1"><b>Freeze</b><p>Pin the recorded responses as mocks, along with the clock, timestamps, UUIDs and RNG.</p></div>
-          <div class="sc-step" data-step="2"><b>Replay</b><p>Re-run on any branch in full, partial or live mode, or freeze all but the step you changed.</p></div>
-          <div class="sc-step" data-step="3"><b>Classify</b><p>Get a fixed, still-failing or diverged verdict, or no verdict with the reason why.</p></div>
-        </div>
-        <div class="sc-stages">
-          <div class="stage" data-step="0"><div class="mock">
-            <div class="mut">run captured  ·  branch=main  commit=8a3f1c</div>
+      <div class="wrap">
+        <h2>Capture a run once, replay it anywhere.</h2>
+        <p class="intro">Three steps, from a failure in a recorded run to a verdict on your branch.</p>
+        <div class="row3 flow">
+          <div>
+            <h3>Record</h3>
+            <p>Capture the run, down to each model call and tool result, stamped with branch and commit. The clock, timestamps, UUIDs and random numbers are pinned too.</p>
+            <div class="mock">
+<div class="mut">run captured  ·  branch=main  commit=8a3f1c</div>
             <div><span class="k">agent</span> researcher</div>
             <div>&nbsp;&nbsp;<span class="k">llm</span> gpt-4o  <span class="mut">1,204 tok</span></div>
             <div>&nbsp;&nbsp;<span class="k">tool</span> search(query)  <span class="mut">3 results</span></div>
             <div>&nbsp;&nbsp;<span class="k">tool</span> summarize(docs)</div>
-          </div><div class="cap">Every model call, tool call and handoff, as structured spans.</div></div>
-          <div class="stage" data-step="1"><div class="mock">
-            <div class="mut">freezing recorded responses as mocks</div>
-            <div><span class="k">llm</span> gpt-4o        <span class="v ok">pinned</span></div>
-            <div><span class="k">tool</span> search       <span class="v ok">pinned</span></div>
-            <div><span class="k">clock / uuid / rng</span>  <span class="v ok">pinned</span></div>
-          </div><div class="cap">Nondeterminism is pinned, not just the model output.</div></div>
-          <div class="stage" data-step="2"><div class="mock">
-            <div class="mut">$ pytracer reproduce --branch fix</div>
+            </div>
+          </div>
+          <div>
+            <h3>Replay on your branch</h3>
+            <p>Re-run it on any branch with every recorded answer frozen, in full, partial or live mode, or freeze all but the step you changed.</p>
+            <div class="mock">
+<div class="mut">$ pytracer reproduce --branch fix</div>
             <div>replaying on <span class="k">fix</span>, mocks frozen&hellip;</div>
             <div>route  researcher &rarr; search &rarr; summarize  <span class="v ok">match</span></div>
-          </div><div class="cap">The exact recorded run, re-executed on your branch.</div></div>
-          <div class="stage" data-step="3"><div class="mock">
-            <div class="mut">SCENARIO              OUTCOME</div>
+            </div>
+          </div>
+          <div>
+            <h3>Get a verdict</h3>
+            <p>Fixed, still failing or diverged, or no verdict, with the reason why.</p>
+            <div class="mock">
+<div class="mut">SCENARIO              OUTCOME</div>
             <div>cites-every-source    <span class="v ok">fixed</span></div>
             <div>stale-id-passthrough  <span class="v fail">still_failing</span></div>
             <div>exchange-call-moved   <span class="v warn">cannot_judge</span></div>
-          </div><div class="cap">A verdict per scenario, or an honest abstention with the reason.</div></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -356,7 +195,7 @@
     <section class="section" id="verdict">
       <div class="wrap feature flip">
         <div class="f-text">
-          <h2 class="display">A verdict, not a lucky green run.</h2>
+          <h2>A verdict, not a lucky green run.</h2>
           <p>A verdict is only drawn from a run that stayed on its recording. If a branch makes a call
           the recording cannot serve, you get <strong>cannot judge</strong> with that call named, never
           a lucky fixed. If the baseline itself drifts, it is <strong>cannot reproduce</strong>.</p>
@@ -364,7 +203,7 @@
           changed. That is the question pass/fail cannot answer: did my change fix it, or break
           something?</p>
         </div>
-        <div class="f-media rise">
+        <div class="f-media">
           <div class="mock">
             <div class="mut">BRANCH     VERDICT         MEANING</div>
             <div>fix        <span class="add">fixed</span>           the branch actually fixed it</div>
@@ -383,16 +222,16 @@
           <div class="stat"><div class="big">81 to 88%</div><div class="lbl">Safe and nearly free: fewer tokens than rerunning live 3 times, and strict replay makes no model calls.</div><a href="/benchmarks#trust">How it was measured</a></div>
           <div class="stat"><div class="big">0 wrong</div><div class="lbl">Honest: strict verdicts on Claude Opus 5.5. Where it could not tell, it said cannot judge and named why.</div><a href="/benchmarks#trust">How it was measured</a></div>
         </div>
-        <p class="fw-sub" style="margin-top:28px">Keep the tracing and eval platform you use: it finds the problem and scores quality, and pyTracer proves the fix. Open source today: Apache-2.0 client toolchain, AGPL-3.0 server. Every number is on the <a href="/benchmarks" style="color:#c3c9d4;text-decoration:underline">benchmarks page</a> with its method.</p>
+        <p class="fw-sub proof-note">Keep the tracing and eval platform you use: it finds the problem and scores quality, and pyTracer proves the fix. Open source today: Apache-2.0 client toolchain, AGPL-3.0 server. Every number is on the <a href="/benchmarks">benchmarks page</a> with its method.</p>
       </div>
     </section>
 
     <!-- roadmap -->
     <section class="section" id="roadmap">
       <div class="wrap">
-        <h2 class="display" style="font-size:clamp(28px,4vw,42px);margin:0 0 10px">Where we are, and where we are going.</h2>
-        <p style="color:var(--muted);font-size:17px;max-width:620px;margin:0 0 36px">Shipped is on PyPI today; the rest is planned, not released. We build against real pilot feedback, so the order can shift.</p>
-        <div class="road">
+        <h2>Where we are, and where we are going.</h2>
+        <p class="intro">Shipped is on PyPI today; the rest is planned, not released. We build against real pilot feedback, so the order can shift.</p>
+        <div class="road row3">
           <div class="road-col shipped">
             <div class="road-tag">Shipped &middot; 0.1.4</div>
             <h3>Deterministic test &amp; replay</h3>
@@ -429,7 +268,7 @@
     <!-- faq -->
     <section class="section" id="faq">
       <div class="wrap">
-        <h2 class="display" style="font-size:clamp(28px,4vw,42px);margin:0 0 28px">Questions, answered.</h2>
+        <h2>Questions, answered.</h2>
         <div class="faq">
           <details class="q" open>
             <summary>How is pyTracer different from tracing or eval tools?</summary>
@@ -452,15 +291,15 @@
     </section>
 
     <!-- get started -->
-    <section class="section-tight get-started" style="padding-bottom:96px">
+    <section class="section-tight get-started">
       <div class="wrap">
-        <h2 class="display" style="font-size:clamp(28px,4vw,42px);margin:0 0 10px">Test your agents today.</h2>
-        <p style="color:var(--muted);font-size:17px;margin:0 0 24px">One package pulls in the whole platform, or install just the SDK.</p>
+        <h2>Test your agents today.</h2>
+        <p class="intro">One package pulls in the whole platform, or install just the SDK.</p>
         <div class="install">
           <div class="row"><code>pip install pytracer-all</code><button class="copy" type="button" data-copy="pip install pytracer-all" aria-label="Copy install command">Copy</button></div>
           <div class="row"><code>uv add pytracer-all</code><button class="copy" type="button" data-copy="uv add pytracer-all" aria-label="Copy install command">Copy</button></div>
         </div>
-        <div class="cta" style="margin-top:24px;display:inline-flex;gap:14px">
+        <div class="cta">
           <a class="btn primary lg" href="/docs">Read the docs</a>
           <a class="btn ghost lg" href="https://github.com/vi6120/pyTracer">View on GitHub</a>
         </div>
@@ -515,30 +354,6 @@
         }).catch(function () {});
       });
     });
-
-    // purposeful in-view fade for media panels only
-    (function () {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var els = [].slice.call(document.querySelectorAll('.rise'));
-      if (reduce || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-      var io = new IntersectionObserver(function (es) { es.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.2 });
-      els.forEach(function (e) { io.observe(e); });
-    })();
-
-    // sticky showcase: highlight the step whose stage is centered
-    (function () {
-      var steps = [].slice.call(document.querySelectorAll('.sc-step'));
-      var stages = [].slice.call(document.querySelectorAll('.sc-stages .stage'));
-      if (!steps.length || !stages.length) return;
-      function setActive(i) { steps.forEach(function (s, j) { s.classList.toggle('active', j === i); }); }
-      setActive(0);
-      if (!('IntersectionObserver' in window)) { return; }
-      var io = new IntersectionObserver(function (es) {
-        es.forEach(function (en) { if (en.isIntersecting) { setActive(+en.target.getAttribute('data-step')); } });
-      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-      stages.forEach(function (s) { io.observe(s); });
-    })();
   </script>
 </body>
 </html>

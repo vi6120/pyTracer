@@ -27,3 +27,37 @@
   });
   window.addEventListener('resize', function () { if (window.innerWidth > 760) setOpen(false); });
 })();
+
+// Section menu for three-column pages: fills .page-nav from the content's H2s that
+// carry an id, and marks the section in view. A no-op on pages without .page-nav.
+(function () {
+  var menu = document.querySelector('.page-nav ul');
+  var main = document.querySelector('.page-main');
+  if (!menu || !main) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll('h2[id]'));
+  if (!heads.length) return;
+  var links = heads.map(function (h) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    li.appendChild(a);
+    menu.appendChild(li);
+    return a;
+  });
+  function mark() {
+    var current = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === current); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+
+  // The menu is a disclosure: always open beside the content on desktop, closed
+  // above the content on smaller screens until the reader opens it.
+  var box = menu.closest('details');
+  var wide = window.matchMedia('(min-width: 1024px)');
+  function fit() { if (box) box.open = wide.matches; }
+  if (wide.addEventListener) wide.addEventListener('change', fit);
+  fit();
+})();

@@ -260,8 +260,9 @@ run, and the verdict says it came from one. If a write was served from the recor
 before the cut, the live run starts from a state the recording does not describe, so
 it still says `cannot judge`. Live tools can have real side effects: use it where the
 tools are safe to run (a test database, a sandboxed service). It works through the
-LangGraph, OpenAI Agents, CrewAI, Agent Framework and AutoGen adapters (each tested with
-a prompt fix that runs live from the changed model call). The Claude Agent SDK cannot
+LangGraph, OpenAI Agents, CrewAI and AutoGen adapters, and the Agent Framework adapter from
+0.1.5 (each tested with a prompt fix that runs live from the changed model call). The Claude
+Agent SDK adapter (from 0.1.5) cannot
 switch to live in the middle of a replayed session, since its CLI was never started, so
 there it says `cannot judge` and asks for a re-recording. Because a live run can
 answer differently next time, a verdict that rests on one (cut-point past its cut, or
@@ -356,7 +357,7 @@ These are standard PyPI wheels, so [uv](https://docs.astral.sh/uv/) works too
 library; there is no npm package (a TypeScript SDK is on the roadmap, not yet
 released).
 
-All twelve packages are on PyPI at 0.1.2 (each with a wheel and a source
+All twelve packages are on PyPI at 0.1.4 (each with a wheel and a source
 distribution); the full list is on the [docs site](https://pytracer.com/docs#packages).
 To hack on pyTracer itself instead, install from this repo (see below).
 
@@ -404,7 +405,7 @@ To run the gateway and its stores together as containers, see
 Every package is covered by tests and checked with `ruff` and `mypy --strict`:
 
 ```bash
-pytest packages            # 589 tests
+pytest packages            # the full suite; CI also runs each framework group
 ruff check packages
 mypy packages/*/src
 ```

@@ -114,7 +114,7 @@ uv pip install pytracer-all        # or into the active environment</code></pre>
         <tr><td><a href="https://pypi.org/project/pytracer-langgraph/"><code>pytracer-langgraph</code></a></td><td>Adapter - LangGraph / LangChain</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-openai-agents/"><code>pytracer-openai-agents</code></a></td><td>Adapter - OpenAI Agents SDK</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-crewai/"><code>pytracer-crewai</code></a></td><td>Adapter - CrewAI</td><td>Apache-2.0</td></tr>
-        <tr><td><a href="https://pypi.org/project/pytracer-autogen/"><code>pytracer-autogen</code></a></td><td>Adapter - AutoGen (deprecated: AutoGen is archived; use the Agent Framework adapter)</td><td>Apache-2.0</td></tr>
+        <tr><td><a href="https://pypi.org/project/pytracer-autogen/"><code>pytracer-autogen</code></a></td><td>Adapter - AutoGen (deprecated: AutoGen is archived; the Agent Framework adapter follows in 0.1.5)</td><td>Apache-2.0</td></tr>
         <tr><td><code>pytracer-otel</code> (from 0.1.5)</td><td>Bridge to OpenTelemetry: import traces from other tools, replay any framework's model calls, export verdicts (<a href="#otel">below</a>)</td><td>Apache-2.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-gateway/"><code>pytracer-gateway</code></a></td><td>Ingestion server (self-host or hosted)</td><td>AGPL-3.0</td></tr>
         <tr><td><a href="https://pypi.org/project/pytracer-registry/"><code>pytracer-registry</code></a></td><td>Collaboration registry engine</td><td>AGPL-3.0</td></tr>
@@ -462,8 +462,8 @@ pytest -v
       <li><strong>Live verdicts are repeated.</strong> The ref runs 3 times
       (<code>--live-repeats</code>), and the verdict stands only if every run gives it.</li>
       <li><strong>Where a framework cannot go live mid-run, it says so.</strong> It works
-      through the LangGraph, OpenAI Agents, CrewAI, Agent Framework and AutoGen adapters.
-      A replayed Claude Agent SDK session never started its CLI, so it cannot switch to
+      through the LangGraph, OpenAI Agents, CrewAI and AutoGen adapters, and the Agent Framework
+      adapter from 0.1.5. A replayed Claude Agent SDK session (adapter from 0.1.5) never started its CLI, so it cannot switch to
       live: <code>cannot judge</code>, with a request to re-record.</li>
     </ul>
     <p>On the seeded-bug benchmark it judged 32 of 36 verdicts correctly where strict
